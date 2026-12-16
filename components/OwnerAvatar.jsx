@@ -2,22 +2,37 @@
 
 import { useState } from "react";
 
-export default function OwnerAvatar({ owner, size = 36, className = "" }) {
+export default function OwnerAvatar({
+  owner,
+  ownerId = null,
+  size = 32,
+  className = "",
+}) {
   const cleanOwner = String(owner || "").trim();
-  const primarySrc = cleanOwner
+  const hasOwnerId = ownerId !== null && ownerId !== undefined && ownerId !== "";
+
+  const idSrc = hasOwnerId
+    ? `https://avatars.githubusercontent.com/u/${encodeURIComponent(String(ownerId))}?s=80&v=4`
+    : null;
+  const handleSrc = cleanOwner
     ? `https://github.com/${encodeURIComponent(cleanOwner)}.png?size=80`
-    : "";
-  const fallbackSrc = cleanOwner
-    ? `https://avatars.githubusercontent.com/${encodeURIComponent(cleanOwner)}?s=80`
-    : "";
+    : null;
 
-  const [tierState, setTierState] = useState({ owner: cleanOwner, tier: 0 });
-  const tier = tierState.owner === cleanOwner ? tierState.tier : 0;
+  const sources = [idSrc, handleSrc].filter(Boolean);
+  const cacheKey = `${cleanOwner}|${ownerId ?? ""}`;
+  const [errorState, setErrorState] = useState({ key: cacheKey, index: 0 });
+  const currentIndex = errorState.key === cacheKey ? errorState.index : 0;
 
-  const sizeClass = size >= 48 ? "h-12 w-12 text-sm" : "h-9 w-9 text-xs";
+  const sizeClass =
+    size >= 48
+      ? "h-12 w-12 text-sm"
+      : size >= 40
+        ? "h-10 w-10 text-xs"
+        : "h-8 w-8 text-[11px]";
+
   const initials = (cleanOwner || "GH").slice(0, 2).toUpperCase();
 
-  if (!cleanOwner || tier >= 2) {
+  if (sources.length === 0 || currentIndex >= sources.length) {
     return (
       <span
         aria-hidden="true"
@@ -28,21 +43,19 @@ export default function OwnerAvatar({ owner, size = 36, className = "" }) {
     );
   }
 
-  const src = tier === 0 ? primarySrc : fallbackSrc;
-
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
-      alt={`${cleanOwner} avatar`}
+      src={sources[currentIndex]}
+      alt={`${cleanOwner || "Repository owner"} avatar`}
       width={size}
       height={size}
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() =>
-        setTierState((prev) => {
-          const current = prev.owner === cleanOwner ? prev.tier : 0;
-          return { owner: cleanOwner, tier: current + 1 };
+        setErrorState((prev) => {
+          const idx = prev.key === cacheKey ? prev.index : 0;
+          return { key: cacheKey, index: idx + 1 };
         })
       }
       className={`shrink-0 rounded-md border border-[#1f1f23] bg-[#111114] object-cover ${sizeClass} ${className}`}

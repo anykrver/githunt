@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useRepos } from "@/components/RepoProvider";
-import { formatSlugTitle, SORT_OPTIONS } from "@/lib/repos";
+import { SORT_OPTIONS } from "@/lib/repos";
 
 export default function Header() {
   const pathname = usePathname();
   const {
-    repos,
     areas,
     searchQuery,
     setSearchQuery,
     sortBy,
     setSortBy,
-    activeSubarea,
-    setActiveSubarea,
+    activeFilterCount,
+    setFiltersOpen,
     setSubmitModalOpen,
+    closeRepo,
+    selectedRepo,
+    clearFilters,
   } = useRepos();
   const searchInputRef = useRef(null);
 
@@ -56,45 +58,21 @@ export default function Header() {
   const isTrendingActive = pathname === "/trending";
   const isAlternativesActive = pathname === "/alternatives";
   const isAreasIndexActive = pathname === "/areas";
-
-  const activeAreaSlug = useMemo(() => {
-    if (!pathname?.startsWith("/area/")) return null;
-    return decodeURIComponent(pathname.slice("/area/".length)).toLowerCase();
-  }, [pathname]);
-
-  const subareas = useMemo(() => {
-    if (!activeAreaSlug) return [];
-    const counts = new Map();
-    for (const item of repos) {
-      if ((item.area || "").toLowerCase() !== activeAreaSlug) continue;
-      if (!item.subarea) continue;
-      counts.set(item.subarea, (counts.get(item.subarea) || 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .map(([slug, count]) => ({
-        slug,
-        label: formatSlugTitle(slug),
-        count,
-      }))
-      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-  }, [repos, activeAreaSlug]);
-
-  const resolvedSubarea = useMemo(() => {
-    if (!activeAreaSlug || !activeSubarea) return null;
-    const exists = subareas.some(
-      (s) => s.slug.toLowerCase() === activeSubarea.toLowerCase()
-    );
-    return exists ? activeSubarea : null;
-  }, [activeAreaSlug, activeSubarea, subareas]);
+  const activeAreaSlug = pathname?.startsWith("/area/")
+    ? decodeURIComponent(pathname.slice("/area/".length)).toLowerCase()
+    : null;
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#1f1f23] bg-[#09090b]/95 backdrop-blur-sm">
-      <div className="mx-auto max-w-[880px] px-4">
-        {/* Top Row: Minimalist Githunt Mark + Tagline | Submit + RSS/JSON */}
+      <div className="mx-auto max-w-[1160px] px-4">
+        {/* Top Row: Brand + Tagline | RSS/JSON + Submit */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 pb-3">
           <Link
             href="/"
-            onClick={() => setActiveSubarea(null)}
+            onClick={() => {
+              if (selectedRepo) closeRepo();
+              clearFilters();
+            }}
             className="group flex items-start gap-2.5 focus:outline-none sm:items-center"
           >
             <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#1f1f23] bg-[#111114] sm:mt-0">
@@ -124,7 +102,7 @@ export default function Header() {
           </Link>
 
           <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden items-center gap-1.5 text-[11px] font-mono text-[#71717a] sm:flex">
+            <div className="hidden items-center gap-1.5 font-mono text-[11px] text-[#71717a] sm:flex">
               <a
                 href="/rss.xml"
                 target="_blank"
@@ -153,18 +131,14 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Top View Tabs */}
+        {/* Navigation Strip */}
         <nav
           aria-label="Primary navigation"
           className="flex items-center gap-5 overflow-x-auto border-b border-[#1f1f23] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {[
             { href: "/", label: "All Repos", active: isAllActive },
-            {
-              href: "/trending",
-              label: "🔥 Trending",
-              active: isTrendingActive,
-            },
+            { href: "/trending", label: "Trending", active: isTrendingActive },
             {
               href: "/alternatives",
               label: "Alternatives",
@@ -179,7 +153,9 @@ export default function Header() {
             <Link
               key={tab.href}
               href={tab.href}
-              onClick={() => setActiveSubarea(null)}
+              onClick={() => {
+                if (selectedRepo) closeRepo();
+              }}
               className={`relative shrink-0 py-2 text-xs font-medium transition-colors ${
                 tab.active
                   ? "text-[#fafafa]"
@@ -194,11 +170,13 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Horizontal Area Filter Strip */}
+        {/* Horizontal Area Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Link
             href="/"
-            onClick={() => setActiveSubarea(null)}
+            onClick={() => {
+              if (selectedRepo) closeRepo();
+            }}
             className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               isAllActive
                 ? "border-[#10b981]/50 bg-[#10b981]/10 text-[#10b981]"
@@ -214,7 +192,9 @@ export default function Header() {
               <Link
                 key={area.slug}
                 href={href}
-                onClick={() => setActiveSubarea(null)}
+                onClick={() => {
+                  if (selectedRepo) closeRepo();
+                }}
                 className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                   isAreaActive
                     ? "border-[#10b981]/50 bg-[#10b981]/10 text-[#10b981]"
@@ -228,46 +208,9 @@ export default function Header() {
           })}
         </div>
 
-        {/* Dynamic Subarea Pills (when an Area is selected) */}
-        {activeAreaSlug && subareas.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
-              onClick={() => setActiveSubarea(null)}
-              className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
-                !resolvedSubarea
-                  ? "border border-[#10b981]/50 bg-[#10b981]/10 text-[#10b981]"
-                  : "border border-transparent text-[#71717a] hover:bg-[#111114] hover:text-zinc-200"
-              }`}
-            >
-              All subareas
-            </button>
-            {subareas.map((sub) => {
-              const isSubActive =
-                resolvedSubarea?.toLowerCase() === sub.slug.toLowerCase();
-              return (
-                <button
-                  key={sub.slug}
-                  type="button"
-                  onClick={() =>
-                    setActiveSubarea(isSubActive ? null : sub.slug)
-                  }
-                  className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
-                    isSubActive
-                      ? "border border-[#10b981]/50 bg-[#10b981]/10 text-[#10b981]"
-                      : "border border-transparent text-[#71717a] hover:bg-[#111114] hover:text-zinc-200"
-                  }`}
-                >
-                  {sub.label} ({sub.count})
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Search & Sort Bar */}
-        <div className="flex items-center gap-2 pb-3">
-          <div className="relative flex-1">
+        {/* Search + Sort + Filters Drawer Trigger */}
+        <div className="flex flex-wrap items-center gap-2 pb-3 sm:flex-nowrap">
+          <div className="relative min-w-0 flex-1">
             <svg
               aria-hidden="true"
               viewBox="0 0 20 20"
@@ -284,8 +227,11 @@ export default function Header() {
               ref={searchInputRef}
               type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search repos, topics, languages, or tools..."
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (selectedRepo) closeRepo();
+              }}
+              placeholder="Search repos, forms, platforms, tools, or topics..."
               aria-label="Search repositories"
               className="h-8.5 w-full rounded-md border border-[#1f1f23] bg-[#09090b] pl-8 pr-14 text-xs text-[#fafafa] placeholder:text-[#71717a] transition-colors focus:border-zinc-600 focus:bg-[#111114] focus:outline-none"
             />
@@ -319,6 +265,23 @@ export default function Header() {
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(true)}
+            className={`inline-flex h-8.5 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+              activeFilterCount > 0
+                ? "border-[#10b981]/50 bg-[#10b981]/10 text-[#10b981]"
+                : "border-[#1f1f23] bg-[#111114] text-zinc-200 hover:border-zinc-700 hover:text-white"
+            }`}
+          >
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="rounded bg-[#10b981]/20 px-1.5 py-0.5 font-mono text-[10px] leading-none">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </header>

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import RepoDrawer from "@/components/RepoDrawer";
+import FiltersDrawer from "@/components/FiltersDrawer";
+import RepoPageView from "@/components/RepoPageView";
 import { useRepos } from "@/components/RepoProvider";
 import SubmitRepoModal from "@/components/SubmitRepoModal";
 import { formatSlugTitle } from "@/lib/repos";
 
 export default function AreasPage() {
-  const { repos, areas, loading, setActiveSubarea } = useRepos();
+  const { repos, areas, loading, selectedRepo, setFilters } = useRepos();
 
   const subareasByArea = useMemo(() => {
     const map = new Map();
@@ -22,8 +23,18 @@ export default function AreasPage() {
     return map;
   }, [repos]);
 
+  if (selectedRepo) {
+    return (
+      <>
+        <RepoPageView repo={selectedRepo} />
+        <FiltersDrawer />
+        <SubmitRepoModal />
+      </>
+    );
+  }
+
   return (
-    <main className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-4 pb-16">
+    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-4 pb-16">
       <div className="flex items-center justify-between border-b border-[#1f1f23] pb-2.5 text-xs text-[#71717a]">
         <span className="font-medium text-zinc-300">Browse by Area</span>
         <span className="font-mono tabular-nums">
@@ -62,7 +73,9 @@ export default function AreasPage() {
                 <div className="flex items-center justify-between gap-3">
                   <Link
                     href={`/area/${encodeURIComponent(area.slug)}`}
-                    onClick={() => setActiveSubarea(null)}
+                    onClick={() =>
+                      setFilters((prev) => ({ ...prev, subareas: [] }))
+                    }
                     className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#fafafa] hover:text-[#10b981]"
                   >
                     <span aria-hidden="true">{area.emoji}</span>
@@ -79,7 +92,12 @@ export default function AreasPage() {
                       <Link
                         key={sub.slug}
                         href={`/area/${encodeURIComponent(area.slug)}`}
-                        onClick={() => setActiveSubarea(sub.slug)}
+                        onClick={() =>
+                          setFilters((prev) => ({
+                            ...prev,
+                            subareas: [sub.slug],
+                          }))
+                        }
                         className="rounded border border-[#1f1f23] bg-[#09090b] px-2 py-0.5 text-[11px] text-[#a1a1aa] transition-colors hover:border-zinc-700 hover:bg-[#111114] hover:text-zinc-100"
                       >
                         {sub.label}{" "}
@@ -96,7 +114,7 @@ export default function AreasPage() {
         </div>
       )}
 
-      <RepoDrawer />
+      <FiltersDrawer />
       <SubmitRepoModal />
     </main>
   );

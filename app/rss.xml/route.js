@@ -27,10 +27,12 @@ export async function GET(request) {
     .map((repo) => {
       const link = `${origin}/?page=${encodeURIComponent(repo.repo)}`;
       const title = escapeXml(repo.repo);
+      const weekStars = repo.starsThisWeek ?? repo.stars_week ?? 0;
       const description = escapeXml(
-        `${repo.description || ""} (${repo.stars || 0} stars, +${repo.stars_week || 0}/wk)`
+        `${repo.line || repo.description || ""} (${repo.stars || 0} stars, +${weekStars}/wk)`
       );
-      const pubDate = repo.pushed_at || repo.picked_at;
+      const pubDate =
+        repo.pushedAt || repo.pushed_at || repo.firstSeen || repo.picked_at;
       const dateTag = pubDate
         ? `<pubDate>${new Date(pubDate).toUTCString()}</pubDate>`
         : "";

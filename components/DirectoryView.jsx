@@ -1,17 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import RepoDrawer from "@/components/RepoDrawer";
+import DiscoveryCards from "@/components/DiscoveryCards";
+import FiltersDrawer from "@/components/FiltersDrawer";
+import HeroRepoCard from "@/components/HeroRepoCard";
+import RepoPageView from "@/components/RepoPageView";
 import { useRepos } from "@/components/RepoProvider";
 import RepoRow from "@/components/RepoRow";
 import SubmitRepoModal from "@/components/SubmitRepoModal";
 import {
-  computeSearchRelevance,
+  calculateHeat,
   computeWorthScore,
   formatAreaLabel,
   formatRelativeTime,
-  formatSlugTitle,
-  isAlternativeRepo,
+  getLicenseBucket,
 } from "@/lib/repos";
 
 const PAGE_SIZE = 50;
@@ -36,6 +38,7 @@ export default function DirectoryView({ mode = "all", areaSlug = null }) {
     repos,
     totalRepos,
     syncedAt,
+    referenceNowMs,
     loading,
     syncing,
     error,
@@ -44,17 +47,29 @@ export default function DirectoryView({ mode = "all", areaSlug = null }) {
     searchQuery,
     setSearchQuery,
     sortBy,
-    activeSubarea,
-    setActiveSubarea,
+    filters,
+    clearFilters,
+    activeFilterCount,
+    alternativeFilter,
+    setAlternativeFilter,
+    savedMap,
+    selectedRepo,
   } = useRepos();
 
   const effectiveSort = useMemo(() => {
     if (mode === "trending" && sortBy === "worth") return "trending";
-    if (searchQuery.trim() && sortBy === "worth") return "best_match";
     return sortBy;
-  }, [mode, sortBy, searchQuery]);
+  }, [mode, sortBy]);
 
-  const filterKey = `${mode}|${areaSlug || ""}|${activeSubarea || ""}|${searchQuery}|${effectiveSort}`;
+  const filterKey = JSON.stringify({
+    mode,
+    areaSlug,
+    searchQuery,
+    effectiveSort,
+    filters,
+    alternativeFilter,
+  });
+
   const [pagination, setPagination] = useState({
     key: filterKey,
     count: PAGE_SIZE,
@@ -66,55 +81,101 @@ export default function DirectoryView({ mode = "all", areaSlug = null }) {
     ? decodeURIComponent(areaSlug).toLowerCase()
     : null;
 
-  const referenceTimeMs = useMemo(() => {
-    let maxTs = 0;
-    for (const item of repos) {
-      const candidate = item.picked_at || item.pushed_at;
-      if (!candidate) continue;
-      const ts = Date.parse(candidate);
-      if (!Number.isNaN(ts) && ts > maxTs) maxTs = ts;
-    }
-    return maxTs || Date.parse("2026-12-16T00:00:00Z");
-  }, [repos]);
-
   const filteredRepos = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    const nowMs = referenceNowMs;
 
     const matched = repos.filter((item) => {
       if (mode === "area" && normalizedArea) {
-        if ((item.area || "").toLowerCase() !== normalizedArea) {
-          return false;
-        }
+        if ((item.area || "").toLowerCase() !== normalizedArea) return false;
+      } else if (mode === "alternatives") {
         if (
-          activeSubarea &&
-          (item.subarea || "").toLowerCase() !== activeSubarea.toLowerCase()
+          (!item.alternativeTo || item.alternativeTo.length === 0) &&
+          !(item.line || "").toLowerCase().includes("alternative") &&
+          !(item.description || "").toLowerCase().includes("alternative")
         ) {
           return false;
         }
-      } else if (mode === "alternatives") {
-        if (!isAlternativeRepo(item)) {
-          return false;
-        }
+      }
+
+      if (effectiveSort === "trending") {
+        if (item.starsThisWeek < 50 && !item.trending) return false;
+      } else if (effectiveSort === "hidden_gems") {
+        if (item.stars >= 1000) return false;
+      } else if (effectiveSort === "recently_saved") {
+        if (!savedMap[item.repo]) return false;
+      }
+
+      if (
+        filters.areas.length > 0 &&
+        !filters.areas.includes(item.area || "")
+      ) {
+        return false;
+      }
+      if (
+        filters.subareas.length > 0 &&
+        !filters.subareas.includes(item.subarea || "")
+      ) {
+        return false;
+      }
+      if (
+        filters.forms.length > 0 &&
+        !filters.forms.some((f) => (item.forms || []).includes(f))
+      ) {
+        return false;
+      }
+      if (
+        filters.platforms.length > 0 &&
+        !filters.platforms.some((p) => (item.platforms || []).includes(p))
+      ) {
+        return false;
+      }
+      if (
+        filters.worksWith.length > 0 &&
+        !filters.worksWith.some((w) => (item.worksWith || []).includes(w))
+      ) {
+        return false;
+      }
+      if (
+        filters.licenses.length > 0 &&
+        !filters.licenses.includes(getLicenseBucket(item.license))
+      ) {
+        return false;
+      }
+
+      if (alternativeFilter) {
+        const altLower = alternativeFilter.toLowerCase();
+        const matchesAlt = (item.alternativeTo || []).some(
+          (a) => a.toLowerCase() === altLower
+        );
+        if (!matchesAlt) return false;
       }
 
       if (!query) return true;
 
       if (item.repo.toLowerCase().includes(query)) return true;
-      if (item.description && item.description.toLowerCase().includes(query)) {
+      if ((item.line || "").toLowerCase().includes(query)) return true;
+      if ((item.description || "").toLowerCase().includes(query)) return true;
+      if ((item.language || "").toLowerCase().includes(query)) return true;
+      if ((item.area || "").toLowerCase().includes(query)) return true;
+      if ((item.subarea || "").toLowerCase().includes(query)) return true;
+      if ((item.forms || []).some((f) => f.toLowerCase().includes(query))) {
         return true;
       }
-      if (item.language && item.language.toLowerCase().includes(query)) {
+      if ((item.platforms || []).some((p) => p.toLowerCase().includes(query))) {
         return true;
       }
-      if (item.area && item.area.toLowerCase().includes(query)) {
+      if ((item.worksWith || []).some((w) => w.toLowerCase().includes(query))) {
         return true;
       }
-      if (item.subarea && item.subarea.toLowerCase().includes(query)) {
+      if ((item.tags || []).some((t) => t.toLowerCase().includes(query))) {
+        return true;
+      }
+      if ((item.topics || []).some((t) => t.toLowerCase().includes(query))) {
         return true;
       }
       if (
-        Array.isArray(item.topics) &&
-        item.topics.some((topic) => topic.toLowerCase().includes(query))
+        (item.alternativeTo || []).some((a) => a.toLowerCase().includes(query))
       ) {
         return true;
       }
@@ -122,36 +183,44 @@ export default function DirectoryView({ mode = "all", areaSlug = null }) {
     });
 
     const sorted = [...matched];
-    if (effectiveSort === "trending") {
+    if (effectiveSort === "trending" || effectiveSort === "hidden_gems") {
       sorted.sort(
         (a, b) =>
-          b.heat - a.heat ||
-          b.stars_week - a.stars_week ||
-          b.stars - a.stars
+          calculateHeat(b.starsThisWeek, b.stars) -
+            calculateHeat(a.starsThisWeek, a.stars) ||
+          b.starsThisWeek - a.starsThisWeek
       );
-    } else if (effectiveSort === "stars_week") {
+    } else if (effectiveSort === "stars_today") {
       sorted.sort(
-        (a, b) => b.stars_week - a.stars_week || b.heat - a.heat
+        (a, b) => b.starsThisWeek - a.starsThisWeek || b.stars - a.stars
       );
     } else if (effectiveSort === "most_picked") {
-      sorted.sort(
-        (a, b) => b.stars - a.stars || b.picks - a.picks || b.heat - a.heat
-      );
-    } else if (effectiveSort === "best_match" && query) {
+      sorted.sort((a, b) => b.picks - a.picks || b.stars - a.stars);
+    } else if (effectiveSort === "most_stars") {
+      sorted.sort((a, b) => b.stars - a.stars);
+    } else if (effectiveSort === "newest_picks") {
       sorted.sort((a, b) => {
-        const scoreDiff =
-          computeSearchRelevance(b, query) - computeSearchRelevance(a, query);
-        if (scoreDiff !== 0) return scoreDiff;
-        return b.heat - a.heat || b.stars - a.stars;
+        const dB = b.firstSeen || "";
+        const dA = a.firstSeen || "";
+        if (dB !== dA) return dB.localeCompare(dA);
+        return (
+          calculateHeat(b.starsThisWeek, b.stars) -
+          calculateHeat(a.starsThisWeek, a.stars)
+        );
       });
+    } else if (effectiveSort === "recently_updated") {
+      sorted.sort((a, b) => {
+        const dB = b.pushedAt || "";
+        const dA = a.pushedAt || "";
+        if (dB !== dA) return dB.localeCompare(dA);
+        return b.stars - a.stars;
+      });
+    } else if (effectiveSort === "recently_saved") {
+      sorted.sort((a, b) => (savedMap[b.repo] || 0) - (savedMap[a.repo] || 0));
     } else {
-      sorted.sort((a, b) => {
-        const scoreDiff =
-          computeWorthScore(b, referenceTimeMs) -
-          computeWorthScore(a, referenceTimeMs);
-        if (scoreDiff !== 0) return scoreDiff;
-        return b.heat - a.heat;
-      });
+      sorted.sort(
+        (a, b) => computeWorthScore(b, nowMs) - computeWorthScore(a, nowMs)
+      );
     }
 
     return sorted;
@@ -159,33 +228,46 @@ export default function DirectoryView({ mode = "all", areaSlug = null }) {
     repos,
     mode,
     normalizedArea,
-    activeSubarea,
     searchQuery,
     effectiveSort,
-    referenceTimeMs,
+    filters,
+    alternativeFilter,
+    savedMap,
+    referenceNowMs,
   ]);
 
-  const visibleRepos = useMemo(
-    () => filteredRepos.slice(0, visibleCount),
-    [filteredRepos, visibleCount]
-  );
+  if (selectedRepo) {
+    return (
+      <>
+        <RepoPageView repo={selectedRepo} />
+        <FiltersDrawer />
+        <SubmitRepoModal />
+      </>
+    );
+  }
 
-  const sectionLabel = useMemo(() => {
-    if (mode === "trending") return "Trending";
-    if (mode === "alternatives") return "Open-Source Alternatives";
-    if (mode === "area" && normalizedArea) {
-      const base = formatAreaLabel(normalizedArea);
-      return activeSubarea ? `${base} › ${formatSlugTitle(activeSubarea)}` : base;
-    }
-    return "All Repos";
-  }, [mode, normalizedArea, activeSubarea]);
+  const visibleRepos = filteredRepos.slice(0, visibleCount);
+  const heroRepo = visibleRepos[0] || null;
+  const listRepos = visibleRepos.slice(1);
+  const splitIndex = Math.min(5, listRepos.length);
+  const firstChunk = listRepos.slice(0, splitIndex);
+  const restChunk = listRepos.slice(splitIndex);
+
+  const sectionLabel =
+    mode === "trending"
+      ? "Trending"
+      : mode === "alternatives"
+        ? "Open-Source Alternatives"
+        : mode === "area" && normalizedArea
+          ? formatAreaLabel(normalizedArea)
+          : "Worth a look";
 
   const displayTotal = totalRepos || repos.length;
 
   return (
-    <main className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-3 pb-16">
+    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-4 pb-16">
       {/* Subtle Sync Status Bar */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#1f1f23] bg-[#111114]/70 px-3 py-2 text-xs text-[#71717a]">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#1f1f23] bg-[#111114]/70 px-3 py-2 text-xs text-[#71717a]">
         <div className="min-w-0 truncate">
           {loading ? (
             <span>Loading starwire catalog…</span>
@@ -219,120 +301,155 @@ export default function DirectoryView({ mode = "all", areaSlug = null }) {
       </div>
 
       {syncError && (
-        <div className="mb-3 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+        <div className="mb-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
           Sync error: {syncError}
         </div>
       )}
 
-      {/* Minimal Section Line */}
-      <div className="flex items-center justify-between border-b border-[#1f1f23] pb-2.5 text-xs text-[#71717a]">
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-zinc-300">{sectionLabel}</span>
-          {activeSubarea && mode === "area" && (
-            <button
-              type="button"
-              onClick={() => setActiveSubarea(null)}
-              className="text-[11px] text-[#71717a] hover:text-zinc-200"
-            >
-              (clear subarea)
-            </button>
-          )}
-        </div>
-        <span className="font-mono tabular-nums">
-          {loading
-            ? "Loading…"
-            : `Showing ${visibleRepos.length.toLocaleString()} of ${filteredRepos.length.toLocaleString()} ${
-                filteredRepos.length === 1 ? "repo" : "repos"
-              }`}
-        </span>
-      </div>
-
-      {/* Explicit Fetch Error State */}
-      {error && !loading && (
-        <div className="mt-6 rounded-md border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200">
-          <p className="font-medium">Could not load repositories.</p>
-          <p className="mt-1 text-rose-300/80">{error}</p>
+      {/* Active Alternative Filter Chip */}
+      {alternativeFilter && (
+        <div className="mb-3 flex items-center justify-between rounded-md border border-[#10b981]/50 bg-[#10b981]/10 px-3 py-2 text-xs text-[#10b981]">
+          <span>
+            Showing open-source alternatives to{" "}
+            <strong className="font-semibold">{alternativeFilter}</strong>
+          </span>
           <button
             type="button"
-            onClick={syncRepos}
-            disabled={syncing}
-            className="mt-3 rounded border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 font-mono text-[11px] font-medium text-rose-100 hover:bg-rose-500/30"
+            onClick={() => setAlternativeFilter(null)}
+            className="font-mono text-[11px] underline"
           >
-            {syncing ? "Syncing…" : "↻ Retry Sync"}
+            Clear
           </button>
         </div>
       )}
 
-      {/* Loading Skeleton */}
-      {loading && !error && (
-        <div className="divide-y divide-[#1f1f23]">
-          {Array.from({ length: 10 }).map((_, idx) => (
-            <div key={idx} className="flex gap-3.5 py-4">
-              <div className="h-9 w-9 shrink-0 animate-pulse rounded-md bg-[#111114]" />
-              <div className="flex-1">
-                <div className="h-4 w-48 animate-pulse rounded bg-[#111114]" />
-                <div className="mt-2 h-3.5 w-3/4 animate-pulse rounded bg-[#111114]" />
-                <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-[#111114]" />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!loading && !error && filteredRepos.length === 0 && (
-        <div className="border-b border-[#1f1f23] py-14 text-center">
-          <p className="text-sm font-medium text-zinc-200">
-            No matching repositories
-          </p>
-          <p className="mt-1 text-xs text-[#71717a]">
-            Try clearing your search or switching category.
-          </p>
-          {(searchQuery || activeSubarea) && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setActiveSubarea(null);
-              }}
-              className="mt-4 rounded-md border border-[#1f1f23] bg-[#111114] px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-zinc-700 hover:text-white"
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Directory Rows */}
-      {!loading && !error && visibleRepos.length > 0 && (
-        <>
-          <div>
-            {visibleRepos.map((repo) => (
-              <RepoRow key={repo.repo} repo={repo} />
-            ))}
+      {/* Main Content + Desktop Right Rail */}
+      <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
+        {/* Left/Center Main List */}
+        <div className="min-w-0 flex-1">
+          <div className="mb-3 flex items-center justify-between border-b border-[#1f1f23] pb-2 text-xs text-[#71717a]">
+            <span className="font-medium text-zinc-300">{sectionLabel}</span>
+            <span className="font-mono tabular-nums">
+              {loading
+                ? "Loading…"
+                : `Showing ${visibleRepos.length.toLocaleString()} of ${filteredRepos.length.toLocaleString()} repos`}
+            </span>
           </div>
 
-          {visibleCount < filteredRepos.length && (
-            <div className="pt-5 text-center">
+          {error && !loading && (
+            <div className="rounded-md border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200">
+              <p className="font-medium">Could not load repositories.</p>
+              <p className="mt-1 text-rose-300/80">{error}</p>
               <button
                 type="button"
-                onClick={() =>
-                  setPagination({
-                    key: filterKey,
-                    count: visibleCount + PAGE_SIZE,
-                  })
-                }
-                className="rounded-md border border-[#1f1f23] bg-[#111114] px-4 py-2 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+                onClick={syncRepos}
+                disabled={syncing}
+                className="mt-3 rounded border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 font-mono text-[11px] font-medium text-rose-100 hover:bg-rose-500/30"
               >
-                Load More ({(filteredRepos.length - visibleCount).toLocaleString()}{" "}
-                remaining)
+                {syncing ? "Syncing…" : "↻ Retry Sync"}
               </button>
             </div>
           )}
-        </>
-      )}
 
-      <RepoDrawer />
+          {loading && !error && (
+            <div className="space-y-3">
+              <div className="h-44 animate-pulse rounded-md border border-[#1f1f23] bg-[#111114]" />
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex gap-3 border-b border-[#1f1f23] py-3.5"
+                >
+                  <div className="h-8 w-8 shrink-0 animate-pulse rounded-md bg-[#111114]" />
+                  <div className="flex-1">
+                    <div className="h-4 w-48 animate-pulse rounded bg-[#111114]" />
+                    <div className="mt-2 h-3.5 w-3/4 animate-pulse rounded bg-[#111114]" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!loading && !error && filteredRepos.length === 0 && (
+            <div className="border-b border-[#1f1f23] py-14 text-center">
+              <p className="text-sm font-medium text-zinc-200">
+                No matching repositories
+              </p>
+              <p className="mt-1 text-xs text-[#71717a]">
+                {effectiveSort === "recently_saved"
+                  ? "Bookmark repositories with ☆ Save to see them here."
+                  : "Try adjusting your search query or filters."}
+              </p>
+              {(searchQuery || activeFilterCount > 0) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    clearFilters();
+                  }}
+                  className="mt-4 rounded-md border border-[#1f1f23] bg-[#111114] px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-zinc-700 hover:text-white"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          )}
+
+          {!loading && !error && heroRepo && (
+            <>
+              <HeroRepoCard repo={heroRepo} />
+
+              <div>
+                {firstChunk.map((repo, idx) => (
+                  <RepoRow key={repo.repo} repo={repo} rank={idx + 2} />
+                ))}
+              </div>
+
+              {/* Inline Discovery Cards on Mobile/Tablet (< xl) */}
+              <div className="my-5 xl:hidden">
+                <DiscoveryCards />
+              </div>
+
+              <div>
+                {restChunk.map((repo, idx) => (
+                  <RepoRow
+                    key={repo.repo}
+                    repo={repo}
+                    rank={splitIndex + idx + 2}
+                  />
+                ))}
+              </div>
+
+              {visibleCount < filteredRepos.length && (
+                <div className="pt-5 text-center">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPagination({
+                        key: filterKey,
+                        count: visibleCount + PAGE_SIZE,
+                      })
+                    }
+                    className="rounded-md border border-[#1f1f23] bg-[#111114] px-4 py-2 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+                  >
+                    Load More (
+                    {(filteredRepos.length - visibleCount).toLocaleString()}{" "}
+                    remaining)
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Right Rail Discovery Cards on Desktop (xl+) */}
+        {!loading && !error && (
+          <aside className="hidden xl:block xl:w-[310px] xl:shrink-0">
+            <DiscoveryCards />
+          </aside>
+        )}
+      </div>
+
+      <FiltersDrawer />
       <SubmitRepoModal />
     </main>
   );

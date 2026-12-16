@@ -32,7 +32,7 @@ export async function GET() {
       await fs.mkdir(path.dirname(outputPath), { recursive: true });
       await fs.writeFile(
         outputPath,
-        `${JSON.stringify({ synced_at: syncedAt, total: count, repos }, null, 2)}\n`,
+        `${JSON.stringify(repos, null, 2)}\n`,
         "utf-8"
       );
       return NextResponse.json({
