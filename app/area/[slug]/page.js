@@ -36,18 +36,8 @@ export default function AreaPage({ params }) {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-4 pb-16">
-          <div className="divide-y divide-[#1f1f23] border-t border-[#1f1f23]">
-            {Array.from({ length: 8 }).map((_, idx) => (
-              <div key={idx} className="flex gap-3.5 py-4">
-                <div className="h-9 w-9 shrink-0 animate-pulse rounded-md bg-[#111114]" />
-                <div className="flex-1">
-                  <div className="h-4 w-48 animate-pulse rounded bg-[#111114]" />
-                  <div className="mt-2 h-3.5 w-3/4 animate-pulse rounded bg-[#111114]" />
-                </div>
-              </div>
-            ))}
-          </div>
+        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-16">
+          <div className="h-48 animate-pulse rounded-2xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
         </main>
       }
     >

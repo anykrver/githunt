@@ -5,30 +5,38 @@ import { useState } from "react";
 export default function OwnerAvatar({
   owner,
   ownerId = null,
-  size = 32,
+  size = 40,
   className = "",
 }) {
   const cleanOwner = String(owner || "").trim();
   const hasOwnerId = ownerId !== null && ownerId !== undefined && ownerId !== "";
 
   const idSrc = hasOwnerId
-    ? `https://avatars.githubusercontent.com/u/${encodeURIComponent(String(ownerId))}?s=80&v=4`
+    ? `https://avatars.githubusercontent.com/u/${encodeURIComponent(String(ownerId))}?s=96&v=4`
     : null;
   const handleSrc = cleanOwner
-    ? `https://github.com/${encodeURIComponent(cleanOwner)}.png?size=80`
+    ? `https://github.com/${encodeURIComponent(cleanOwner)}.png?size=96`
     : null;
 
   const sources = [idSrc, handleSrc].filter(Boolean);
   const cacheKey = `${cleanOwner}|${ownerId ?? ""}`;
-  const [errorState, setErrorState] = useState({ key: cacheKey, index: 0 });
-  const currentIndex = errorState.key === cacheKey ? errorState.index : 0;
+  const [state, setState] = useState({ key: cacheKey, index: 0, loaded: false });
+
+  const currentIndex = state.key === cacheKey ? state.index : 0;
+  const isLoaded = state.key === cacheKey ? state.loaded : false;
 
   const sizeClass =
-    size >= 48
-      ? "h-12 w-12 text-sm"
-      : size >= 40
-        ? "h-10 w-10 text-xs"
-        : "h-8 w-8 text-[11px]";
+    size >= 56
+      ? "h-14 w-14 text-base"
+      : size >= 48
+        ? "h-12 w-12 text-sm"
+        : size >= 40
+          ? "h-10 w-10 text-xs"
+          : size >= 36
+            ? "h-9 w-9 text-xs"
+            : size >= 32
+              ? "h-8 w-8 text-[11px]"
+              : "h-5 w-5 text-[9px]";
 
   const initials = (cleanOwner || "GH").slice(0, 2).toUpperCase();
 
@@ -36,7 +44,7 @@ export default function OwnerAvatar({
     return (
       <span
         aria-hidden="true"
-        className={`flex shrink-0 items-center justify-center rounded-md border border-[#1f1f23] bg-[#111114] font-mono font-semibold text-[#a1a1aa] ${sizeClass} ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] font-mono font-semibold text-[#6b7280] dark:border-[#26292e] dark:bg-[#26292e] dark:text-[#9ca3af] ${sizeClass} ${className}`}
       >
         {initials}
       </span>
@@ -44,21 +52,31 @@ export default function OwnerAvatar({
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={sources[currentIndex]}
-      alt={`${cleanOwner || "Repository owner"} avatar`}
-      width={size}
-      height={size}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() =>
-        setErrorState((prev) => {
-          const idx = prev.key === cacheKey ? prev.index : 0;
-          return { key: cacheKey, index: idx + 1 };
-        })
-      }
-      className={`shrink-0 rounded-md border border-[#1f1f23] bg-[#111114] object-cover ${sizeClass} ${className}`}
-    />
+    <span
+      className={`relative inline-flex shrink-0 overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] dark:border-[#26292e] dark:bg-[#26292e] ${sizeClass} ${className}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={sources[currentIndex]}
+        alt={`${cleanOwner || "Repository owner"} avatar`}
+        width={size}
+        height={size}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onLoad={() =>
+          setState({ key: cacheKey, index: currentIndex, loaded: true })
+        }
+        onError={() =>
+          setState({
+            key: cacheKey,
+            index: currentIndex + 1,
+            loaded: false,
+          })
+        }
+        className={`h-full w-full object-cover transition-opacity duration-150 ${
+          isLoaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </span>
   );
 }

@@ -12,26 +12,43 @@ import {
 import {
   getAreaMeta,
   getLicenseBucket,
+  getSetupEffort,
   LICENSE_BUCKETS,
   loadLocalRepos,
   loadReposOrSync,
   normalizeRepo,
+  SETUP_EFFORTS,
   triggerSyncApi,
 } from "@/lib/repos";
 
 const SAVED_KEY = "githunt:saved:v1";
-const SUBMITTED_KEY = "githunt:submitted:v1";
+const THEME_KEY = "githunt:theme:v1";
+const SETTINGS_KEY = "githunt:settings:v1";
 
 const EMPTY_OBJ = {};
-const EMPTY_ARR = [];
 
-const EMPTY_FILTERS = {
-  areas: [],
-  subareas: [],
-  forms: [],
-  platforms: [],
-  worksWith: [],
-  licenses: [],
+export const DEFAULT_SETTINGS = {
+  sidebarShows: "areas",
+  hideAi: false,
+  defaultSort: "worth",
+  showTopics: true,
+  showStarsGained: true,
+  showPicksCount: true,
+  showGithubListCard: true,
+  showDiscoveryCards: true,
+};
+
+export const EMPTY_FILTERS = {
+  form: "",
+  platform: "",
+  worksWith: "",
+  theme: "",
+  license: "",
+  setup: "",
+  language: "",
+  area: "",
+  subarea: "",
+  alternativeTo: "",
 };
 
 function createLocalStorageStore(key, fallbackValue, isValid) {
@@ -91,13 +108,49 @@ const isPlainObject = (val) =>
   Boolean(val) && typeof val === "object" && !Array.isArray(val);
 
 const savedStore = createLocalStorageStore(SAVED_KEY, EMPTY_OBJ, isPlainObject);
-const submittedStore = createLocalStorageStore(
-  SUBMITTED_KEY,
-  EMPTY_ARR,
-  Array.isArray
+const settingsStore = createLocalStorageStore(
+  SETTINGS_KEY,
+  DEFAULT_SETTINGS,
+  isPlainObject
 );
 
-const RepoContext = createContext(null);
+const themeListeners = new Set();
+function subscribeTheme(listener) {
+  themeListeners.add(listener);
+  const onStorage = (e) => {
+    if (e.key === THEME_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    themeListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+function getThemeSnapshot() {
+  try {
+    const val = window.localStorage.getItem(THEME_KEY);
+    if (val === "light" || val === "dark" || val === "system") return val;
+  } catch {
+    // ignore
+  }
+  return "light";
+}
+function getThemeServerSnapshot() {
+  return "light";
+}
+
+function collectCounts(items, extractor) {
+  const map = new Map();
+  for (const item of items) {
+    for (const val of extractor(item)) {
+      if (!val) continue;
+      map.set(val, (map.get(val) || 0) + 1);
+    }
+  }
+  return Array.from(map.entries())
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+}
 
 function readPageParamFromLocation() {
   if (typeof window === "undefined") return null;
@@ -114,26 +167,13 @@ function writePageParamToUrl(repoSlug) {
   } else {
     url.searchParams.delete("page");
   }
-  const nextHref = `${url.pathname}${url.search}${url.hash}`;
-  window.history.pushState(null, "", nextHref);
+  window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
-function collectFacetCounts(items, extractor) {
-  const map = new Map();
-  for (const item of items) {
-    const values = extractor(item);
-    for (const val of values) {
-      if (!val) continue;
-      map.set(val, (map.get(val) || 0) + 1);
-    }
-  }
-  return Array.from(map.entries())
-    .map(([value, count]) => ({ value, count }))
-    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
-}
+const RepoContext = createContext(null);
 
 export function RepoProvider({ children }) {
-  const [baseRepos, setBaseRepos] = useState([]);
+  const [repos, setRepos] = useState([]);
   const [totalRepos, setTotalRepos] = useState(0);
   const [syncedAt, setSyncedAt] = useState(null);
   const [referenceNowMs, setReferenceNowMs] = useState(() =>
@@ -143,13 +183,24 @@ export function RepoProvider({ children }) {
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState(null);
   const [syncError, setSyncError] = useState(null);
+
+  const [browseMode, setBrowseMode] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("worth");
+  const [sortOverride, setSortOverride] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [alternativeFilter, setAlternativeFilter] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [leftDrawerOpen, setLeftDrawerOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [newsletterOpen, setNewsletterOpen] = useState(false);
+
+  const [previewRepo, setPreviewRepo] = useState(null);
   const [activePageSlug, setActivePageSlug] = useState(null);
-  const [submitModalOpen, setSubmitModalOpen] = useState(false);
+
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
 
   const savedMap = useSyncExternalStore(
     savedStore.subscribe,
@@ -157,11 +208,49 @@ export function RepoProvider({ children }) {
     savedStore.getServerSnapshot
   );
 
-  const submittedRepos = useSyncExternalStore(
-    submittedStore.subscribe,
-    submittedStore.getSnapshot,
-    submittedStore.getServerSnapshot
+  const rawSettings = useSyncExternalStore(
+    settingsStore.subscribe,
+    settingsStore.getSnapshot,
+    settingsStore.getServerSnapshot
   );
+
+  const settings = useMemo(
+    () => ({ ...DEFAULT_SETTINGS, ...rawSettings }),
+    [rawSettings]
+  );
+
+  const sortBy = sortOverride || settings.defaultSort || "worth";
+
+  const setSortBy = useCallback((nextSort) => {
+    setSortOverride(nextSort);
+  }, []);
+
+  const setTheme = useCallback((nextTheme) => {
+    try {
+      window.localStorage.setItem(THEME_KEY, nextTheme);
+    } catch {
+      // ignore
+    }
+    for (const listener of themeListeners) listener();
+  }, []);
+
+  useEffect(() => {
+    const applyTheme = () => {
+      const prefersDark = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+      ).matches;
+      const shouldBeDark =
+        theme === "dark" || (theme === "system" && prefersDark);
+      document.documentElement.classList.toggle("dark", shouldBeDark);
+    };
+    applyTheme();
+    if (theme === "system") {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      mq.addEventListener("change", applyTheme);
+      return () => mq.removeEventListener("change", applyTheme);
+    }
+    return undefined;
+  }, [theme]);
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -177,7 +266,7 @@ export function RepoProvider({ children }) {
 
     loadReposOrSync(controller.signal)
       .then(({ repos: loadedRepos, total, syncedAt: loadedSyncedAt }) => {
-        setBaseRepos(loadedRepos);
+        setRepos(loadedRepos);
         setTotalRepos(total);
         setSyncedAt(loadedSyncedAt);
         setReferenceNowMs(Date.now());
@@ -202,33 +291,25 @@ export function RepoProvider({ children }) {
       const syncResult = await triggerSyncApi();
       if (syncResult.persisted === false && Array.isArray(syncResult.repos)) {
         const normalized = syncResult.repos.map(normalizeRepo);
-        setBaseRepos(normalized);
+        setRepos(normalized);
         setTotalRepos(syncResult.count || normalized.length);
         setSyncedAt(syncResult.synced_at || null);
       } else {
         const refreshed = await loadLocalRepos();
-        setBaseRepos(refreshed.repos);
+        setRepos(refreshed.repos);
         setTotalRepos(
           refreshed.total || syncResult.count || refreshed.repos.length
         );
         setSyncedAt(syncResult.synced_at || refreshed.syncedAt || null);
       }
+      setReferenceNowMs(Date.now());
       setError(null);
     } catch (err) {
-      setSyncError(err?.message || "Failed to sync repositories from starwire.");
+      setSyncError(err?.message || "Failed to sync repositories.");
     } finally {
       setSyncing(false);
     }
   }, []);
-
-  const repos = useMemo(() => {
-    if (submittedRepos.length === 0) return baseRepos;
-    const seen = new Set(baseRepos.map((r) => r.repo.toLowerCase()));
-    const extras = submittedRepos
-      .map(normalizeRepo)
-      .filter((r) => r.repo && !seen.has(r.repo.toLowerCase()));
-    return [...extras, ...baseRepos];
-  }, [baseRepos, submittedRepos]);
 
   const selectedRepo = useMemo(() => {
     if (!activePageSlug) return null;
@@ -241,9 +322,19 @@ export function RepoProvider({ children }) {
     return null;
   }, [activePageSlug, repos, loading]);
 
-  const openRepo = useCallback((repoOrSlug) => {
+  const openPreview = useCallback((repo) => {
+    if (!repo) return;
+    setPreviewRepo(repo);
+  }, []);
+
+  const closePreview = useCallback(() => {
+    setPreviewRepo(null);
+  }, []);
+
+  const openFullPage = useCallback((repoOrSlug) => {
     const slug =
       typeof repoOrSlug === "string" ? repoOrSlug : repoOrSlug?.repo || null;
+    setPreviewRepo(null);
     if (!slug) {
       setActivePageSlug(null);
       writePageParamToUrl(null);
@@ -256,7 +347,7 @@ export function RepoProvider({ children }) {
     }
   }, []);
 
-  const closeRepo = useCallback(() => {
+  const closeFullPage = useCallback(() => {
     setActivePageSlug(null);
     writePageParamToUrl(null);
   }, []);
@@ -278,125 +369,116 @@ export function RepoProvider({ children }) {
     [savedMap]
   );
 
-  const toggleFilter = useCallback((group, value) => {
-    setFilters((prev) => {
-      const list = prev[group] || [];
-      const exists = list.includes(value);
-      return {
-        ...prev,
-        [group]: exists ? list.filter((v) => v !== value) : [...list, value],
-      };
-    });
+  const updateSettings = useCallback((patch) => {
+    const current = { ...DEFAULT_SETTINGS, ...settingsStore.getSnapshot() };
+    settingsStore.setSnapshot({ ...current, ...patch });
+  }, []);
+
+  const resetSettings = useCallback(() => {
+    settingsStore.setSnapshot(DEFAULT_SETTINGS);
+    setTheme("light");
+    setSortOverride(null);
+  }, [setTheme]);
+
+  const setFilter = useCallback((key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
   }, []);
 
   const clearFilters = useCallback(() => {
     setFilters(EMPTY_FILTERS);
-    setAlternativeFilter(null);
   }, []);
 
-  const activeFilterCount = useMemo(() => {
-    return (
-      filters.areas.length +
-      filters.subareas.length +
-      filters.forms.length +
-      filters.platforms.length +
-      filters.worksWith.length +
-      filters.licenses.length +
-      (alternativeFilter ? 1 : 0)
-    );
-  }, [filters, alternativeFilter]);
+  const activeFilterCount = useMemo(
+    () => Object.values(filters).filter(Boolean).length,
+    [filters]
+  );
 
   const facetOptions = useMemo(() => {
-    const areaCounts = collectFacetCounts(repos, (r) =>
-      r.area ? [r.area] : []
-    ).map((item) => {
-      const meta = getAreaMeta(item.value);
-      return {
-        ...item,
-        label: `${meta.emoji} ${meta.label}`,
-        order: meta.order,
-      };
-    });
+    const areaCounts = collectCounts(repos, (r) => (r.area ? [r.area] : [])).map(
+      (item) => {
+        const meta = getAreaMeta(item.value);
+        return {
+          ...item,
+          label: meta.label,
+          emoji: meta.emoji,
+          order: meta.order,
+        };
+      }
+    );
     areaCounts.sort((a, b) => a.order - b.order || b.count - a.count);
 
-    const licenseMap = new Map(LICENSE_BUCKETS.map((bucket) => [bucket, 0]));
+    const licenseMap = new Map(LICENSE_BUCKETS.map((b) => [b, 0]));
+    const setupMap = new Map(SETUP_EFFORTS.map((s) => [s, 0]));
     for (const r of repos) {
-      const bucket = getLicenseBucket(r.license);
-      licenseMap.set(bucket, (licenseMap.get(bucket) || 0) + 1);
+      const lb = getLicenseBucket(r.license);
+      licenseMap.set(lb, (licenseMap.get(lb) || 0) + 1);
+      const se = getSetupEffort(r);
+      setupMap.set(se, (setupMap.get(se) || 0) + 1);
     }
 
     return {
       areas: areaCounts,
-      subareas: collectFacetCounts(repos, (r) => (r.subarea ? [r.subarea] : [])),
-      forms: collectFacetCounts(repos, (r) => r.forms || []),
-      platforms: collectFacetCounts(repos, (r) => r.platforms || []),
-      worksWith: collectFacetCounts(repos, (r) => r.worksWith || []),
+      forms: collectCounts(repos, (r) => r.forms || []),
+      platforms: collectCounts(repos, (r) => r.platforms || []),
+      worksWith: collectCounts(repos, (r) => r.worksWith || []),
+      themes: collectCounts(repos, (r) => [
+        ...(r.tags || []),
+        ...(r.topics || []),
+      ]).slice(0, 60),
+      languages: collectCounts(repos, (r) =>
+        r.language ? [r.language] : []
+      ).slice(0, 40),
       licenses: Array.from(licenseMap.entries()).map(([value, count]) => ({
+        value,
+        count,
+      })),
+      setups: Array.from(setupMap.entries()).map(([value, count]) => ({
         value,
         count,
       })),
     };
   }, [repos]);
 
-  const areas = useMemo(
-    () =>
-      facetOptions.areas.map((item) => {
-        const meta = getAreaMeta(item.value);
-        return {
-          slug: item.value,
-          label: meta.label,
-          emoji: meta.emoji,
-          count: item.count,
-        };
-      }),
-    [facetOptions.areas]
-  );
+  const browseCounts = useMemo(() => {
+    let trending = 0;
+    let hiddenGems = 0;
+    let newWeek = 0;
+    let multiPicked = 0;
+    let alternatives = 0;
+    let collections = 0;
 
-  const submitRepo = useCallback(
-    ({ repo, description, area, language }) => {
-      const cleanRepo = String(repo || "")
-        .trim()
-        .replace(/^https?:\/\/github\.com\//i, "")
-        .replace(/\.git$/i, "")
-        .replace(/^\/+|\/+$/g, "");
-      if (!cleanRepo.includes("/")) {
-        return { ok: false, error: "Enter repository as owner/repo." };
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    const ninetyDaysMs = 90 * 24 * 60 * 60 * 1000;
+
+    for (const r of repos) {
+      if (r.starsThisWeek >= 50 || r.trending) trending += 1;
+      if (r.stars < 1000 && r.starsThisWeek > 0) hiddenGems += 1;
+      const seenTs = r.firstSeen ? Date.parse(r.firstSeen) : NaN;
+      const createdTs = r.createdAt ? Date.parse(r.createdAt) : NaN;
+      if (
+        !Number.isNaN(seenTs) &&
+        !Number.isNaN(createdTs) &&
+        referenceNowMs - seenTs <= sevenDaysMs &&
+        referenceNowMs - createdTs <= ninetyDaysMs
+      ) {
+        newWeek += 1;
       }
+      if (r.picks > 1) multiPicked += 1;
+      if ((r.alternativeTo || []).length > 0) alternatives += 1;
+      if (r.stars >= 100 && r.picks > 1) collections += 1;
+    }
 
-      const today = new Date().toISOString().slice(0, 10);
-      const record = normalizeRepo({
-        repo: cleanRepo,
-        line: String(description || "").trim(),
-        description: String(description || "").trim(),
-        stars: 0,
-        starsThisWeek: 0,
-        forks: 0,
-        language: language || null,
-        license: null,
-        area: area || "dev",
-        subarea: "community",
-        forms: [],
-        platforms: [],
-        worksWith: [],
-        tags: [],
-        alternativeTo: [],
-        topics: [],
-        firstSeen: today,
-        createdAt: new Date().toISOString(),
-        pushedAt: new Date().toISOString(),
-        picks: 1,
-      });
-
-      const current = submittedStore.getSnapshot();
-      const filtered = current.filter(
-        (item) => item.repo.toLowerCase() !== cleanRepo.toLowerCase()
-      );
-      submittedStore.setSnapshot([record, ...filtered]);
-      openRepo(record);
-      return { ok: true, repo: record };
-    },
-    [openRepo]
-  );
+    return {
+      all: repos.length,
+      trending,
+      hidden_gems: hiddenGems,
+      new_week: newWeek,
+      multi_picked: multiPicked,
+      alternatives,
+      collections,
+      saved: Object.keys(savedMap).length,
+    };
+  }, [repos, referenceNowMs, savedMap]);
 
   const value = useMemo(
     () => ({
@@ -404,64 +486,84 @@ export function RepoProvider({ children }) {
       totalRepos,
       syncedAt,
       referenceNowMs,
-      areas,
-      facetOptions,
       loading,
       syncing,
       error,
       syncError,
       syncRepos,
+      theme,
+      setTheme,
+      settings,
+      updateSettings,
+      resetSettings,
+      browseMode,
+      setBrowseMode,
+      browseCounts,
       searchQuery,
       setSearchQuery,
       sortBy,
       setSortBy,
       filters,
-      setFilters,
-      toggleFilter,
+      setFilter,
       clearFilters,
       activeFilterCount,
-      alternativeFilter,
-      setAlternativeFilter,
       filtersOpen,
       setFiltersOpen,
+      leftDrawerOpen,
+      setLeftDrawerOpen,
+      settingsOpen,
+      setSettingsOpen,
+      newsletterOpen,
+      setNewsletterOpen,
+      facetOptions,
       savedMap,
       toggleSaved,
       isSaved,
-      submitRepo,
+      previewRepo,
+      openPreview,
+      closePreview,
       selectedRepo,
-      openRepo,
-      closeRepo,
-      submitModalOpen,
-      setSubmitModalOpen,
+      openFullPage,
+      closeFullPage,
     }),
     [
       repos,
       totalRepos,
       syncedAt,
       referenceNowMs,
-      areas,
-      facetOptions,
       loading,
       syncing,
       error,
       syncError,
       syncRepos,
+      theme,
+      setTheme,
+      settings,
+      updateSettings,
+      resetSettings,
+      browseMode,
+      browseCounts,
       searchQuery,
       sortBy,
+      setSortBy,
       filters,
-      toggleFilter,
+      setFilter,
       clearFilters,
       activeFilterCount,
-      alternativeFilter,
       filtersOpen,
+      leftDrawerOpen,
+      settingsOpen,
+      newsletterOpen,
+      facetOptions,
       savedMap,
       toggleSaved,
       isSaved,
-      submitRepo,
+      previewRepo,
+      openPreview,
+      closePreview,
       selectedRepo,
-      openRepo,
-      closeRepo,
-      submitModalOpen,
+      openFullPage,
+      closeFullPage,
     ]
   );
 

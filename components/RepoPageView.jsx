@@ -2,76 +2,36 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import rehypeRaw from "rehype-raw";
-import remarkGfm from "remark-gfm";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
 import {
   calculateHeat,
+  computeVitalSigns,
   evaluateSignals,
+  fetchRepoReadme,
+  formatAreaLabel,
   formatCompactNumber,
   formatNumber,
-  formatRelativeTime,
   formatSlugTitle,
-  getActivityStatus,
-  getAreaMeta,
-  getInstallCommands,
-  rewriteMarkdownUrl,
+  getLanguageColor,
+  getSetupEffort,
   splitRepoName,
 } from "@/lib/repos";
 
-const readmeCache = new Map();
-
-async function fetchRepoReadme(owner, repoName, signal) {
-  const cacheKey = `${owner}/${repoName}`.toLowerCase();
-  if (readmeCache.has(cacheKey)) {
-    return readmeCache.get(cacheKey);
-  }
-
-  const candidates = [
-    {
-      branch: "HEAD",
-      url: `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/HEAD/README.md`,
-    },
-    {
-      branch: "main",
-      url: `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/main/README.md`,
-    },
-    {
-      branch: "master",
-      url: `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/master/README.md`,
-    },
-    {
-      branch: "HEAD",
-      url: `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/HEAD/readme.md`,
-    },
-  ];
-
-  for (const candidate of candidates) {
-    try {
-      const res = await fetch(candidate.url, { signal });
-      if (res.ok) {
-        const text = await res.text();
-        const result = { content: text, branch: candidate.branch };
-        readmeCache.set(cacheKey, result);
-        return result;
-      }
-    } catch (err) {
-      if (err?.name === "AbortError") throw err;
-    }
-  }
-
-  throw new Error("README.md not found on HEAD, main, or master.");
-}
-
 export default function RepoPageView({ repo }) {
-  const { closeRepo, isSaved, toggleSaved, setSearchQuery } = useRepos();
-  const [methodSelection, setMethodSelection] = useState({
-    repo: null,
-    method: null,
-  });
+  const {
+    repos,
+    referenceNowMs,
+    closeFullPage,
+    openFullPage,
+    isSaved,
+    toggleSaved,
+    setSearchQuery,
+  } = useRepos();
+
   const [copiedKey, setCopiedKey] = useState(null);
+  const [showReadmeRepo, setShowReadmeRepo] = useState(null);
   const [readmeState, setReadmeState] = useState({
     repo: null,
     status: "idle",
@@ -81,17 +41,7 @@ export default function RepoPageView({ repo }) {
   });
 
   useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        closeRepo();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [closeRepo]);
-
-  useEffect(() => {
-    if (!repo?.repo) return undefined;
+    if (!repo || showReadmeRepo !== repo.repo) return undefined;
     const { owner, name } = splitRepoName(repo.repo);
     if (!owner || !name) return undefined;
 
@@ -120,482 +70,530 @@ export default function RepoPageView({ repo }) {
       });
 
     return () => controller.abort();
-  }, [repo]);
+  }, [repo, showReadmeRepo]);
 
-  const installMeta = useMemo(
-    () => (repo ? getInstallCommands(repo.repo, repo.language) : null),
-    [repo]
+  const vitals = useMemo(
+    () => (repo ? computeVitalSigns(repo, repos, referenceNowMs) : null),
+    [repo, repos, referenceNowMs]
   );
 
-  const markdownComponents = useMemo(() => {
-    if (!repo?.repo) return {};
-    const { owner, name } = splitRepoName(repo.repo);
-    const branch = readmeState.repo === repo.repo ? readmeState.branch : "HEAD";
+  const signals = useMemo(
+    () => (repo ? evaluateSignals(repo, referenceNowMs) : null),
+    [repo, referenceNowMs]
+  );
 
-    return {
-      h1: ({ children }) => (
-        <h1 className="mt-6 mb-3 border-b border-[#1f1f23] pb-2 text-xl font-semibold text-[#fafafa] first:mt-0">
-          {children}
-        </h1>
-      ),
-      h2: ({ children }) => (
-        <h2 className="mt-5 mb-2.5 border-b border-[#1f1f23] pb-1.5 text-base font-semibold text-[#fafafa]">
-          {children}
-        </h2>
-      ),
-      h3: ({ children }) => (
-        <h3 className="mt-4 mb-2 text-sm font-semibold text-zinc-100">
-          {children}
-        </h3>
-      ),
-      p: ({ children }) => (
-        <p className="my-2.5 text-sm leading-6 text-[#a1a1aa]">{children}</p>
-      ),
-      a: ({ href, children }) => {
-        const isAnchor = href?.startsWith("#");
-        const resolved =
-          !href || isAnchor || href.startsWith("http")
-            ? href
-            : `https://github.com/${owner}/${name}/blob/${branch}/${href.replace(/^\.\//, "").replace(/^\/+/, "")}`;
-        return (
-          <a
-            href={resolved}
-            target={isAnchor ? undefined : "_blank"}
-            rel={isAnchor ? undefined : "noopener noreferrer"}
-            className="text-[#10b981] underline decoration-[#10b981]/40 underline-offset-2 hover:decoration-[#10b981]"
-          >
-            {children}
-          </a>
-        );
-      },
-      img: ({ src, alt }) => {
-        const resolvedSrc = rewriteMarkdownUrl(src, owner, name, branch);
-        if (!resolvedSrc) return null;
-        return (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={resolvedSrc}
-            alt={alt || ""}
-            loading="lazy"
-            className="my-2 inline-block max-w-full rounded border border-[#1f1f23] bg-[#111114]"
-          />
-        );
-      },
-      ul: ({ children }) => (
-        <ul className="my-2.5 list-disc space-y-1 pl-5 text-sm text-[#a1a1aa]">
-          {children}
-        </ul>
-      ),
-      ol: ({ children }) => (
-        <ol className="my-2.5 list-decimal space-y-1 pl-5 text-sm text-[#a1a1aa]">
-          {children}
-        </ol>
-      ),
-      li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-      blockquote: ({ children }) => (
-        <blockquote className="my-3 border-l-2 border-[#1f1f23] pl-3 text-sm italic text-[#71717a]">
-          {children}
-        </blockquote>
-      ),
-      pre: ({ children }) => (
-        <pre className="my-3 overflow-x-auto rounded-md border border-[#1f1f23] bg-[#111114] p-3.5 font-mono text-xs leading-relaxed text-zinc-200">
-          {children}
-        </pre>
-      ),
-      code: ({ className, children }) => {
-        if (className) return <code className={className}>{children}</code>;
-        return (
-          <code className="rounded border border-[#1f1f23] bg-[#111114] px-1.5 py-0.5 font-mono text-xs text-zinc-200">
-            {children}
-          </code>
-        );
-      },
-      table: ({ children }) => (
-        <div className="my-3 overflow-x-auto">
-          <table className="w-full border-collapse border border-[#1f1f23] text-left text-xs text-[#a1a1aa]">
-            {children}
-          </table>
-        </div>
-      ),
-      th: ({ children }) => (
-        <th className="border border-[#1f1f23] bg-[#111114] px-3 py-1.5 font-medium text-zinc-200">
-          {children}
-        </th>
-      ),
-      td: ({ children }) => (
-        <td className="border border-[#1f1f23] px-3 py-1.5">{children}</td>
-      ),
-      hr: () => <hr className="my-5 border-[#1f1f23]" />,
-    };
-  }, [repo, readmeState]);
-
-  if (!repo || !installMeta) return null;
+  if (!repo || !vitals || !signals) return null;
 
   const { owner, name } = splitRepoName(repo.repo);
-  const areaMeta = repo.area ? getAreaMeta(repo.area) : null;
   const saved = isSaved(repo.repo);
   const githubUrl = `https://github.com/${repo.repo}`;
-  const heat = calculateHeat(repo.starsThisWeek, repo.stars);
-  const activity = getActivityStatus(repo.pushedAt);
-  const { checks } = evaluateSignals(repo);
+  const cloneCmd = `git clone ${githubUrl}.git`;
+  const badgeSnippet = `[![Featured on Githunt](https://img.shields.io/badge/Githunt-worth%20a%20look-15803d)](${typeof window !== "undefined" ? `${window.location.origin}/?page=${encodeURIComponent(repo.repo)}` : `https://githunt-vert.vercel.app/?page=${encodeURIComponent(repo.repo)}`})`;
+  const setupEffort = getSetupEffort(repo);
+  const readmeOpen = showReadmeRepo === repo.repo;
+  const isReadmeLoading = readmeOpen && readmeState.repo !== repo.repo;
 
-  const activeMethod =
-    methodSelection.repo === repo.repo && methodSelection.method
-      ? methodSelection.method
-      : installMeta.recommended;
-  const activeInstall =
-    installMeta.commands[activeMethod] || installMeta.commands.git;
-  const currentCopyToken = `${repo.repo}:${activeInstall.command}`;
-  const isCopied = copiedKey === currentCopyToken;
+  const comparisonRows = (() => {
+    const others = vitals.topPeers
+      .filter((p) => p.repo !== repo.repo)
+      .slice(0, 3);
+    const combined = [repo, ...others];
+    combined.sort(
+      (a, b) =>
+        calculateHeat(b.starsThisWeek, b.stars) -
+        calculateHeat(a.starsThisWeek, a.stars)
+    );
+    const maxStars = Math.max(1, ...combined.map((r) => r.stars));
+    return combined.map((item) => ({
+      item,
+      isCurrent: item.repo === repo.repo,
+      starsPct: Math.max(6, Math.round((item.stars / maxStars) * 100)),
+      commits12w: computeVitalSigns(item, repos, referenceNowMs).commits12w,
+    }));
+  })();
 
-  const isReadmeLoading = readmeState.repo !== repo.repo;
-  const activeBranch =
-    readmeState.repo === repo.repo ? readmeState.branch : "HEAD";
-
-  const handleCopy = async () => {
+  const handleCopyText = async (key, value) => {
     try {
-      await navigator.clipboard.writeText(activeInstall.command);
-      setCopiedKey(currentCopyToken);
-      setTimeout(() => {
-        setCopiedKey((prev) => (prev === currentCopyToken ? null : prev));
-      }, 1800);
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1800);
     } catch {
-      // Clipboard unavailable.
+      // ignore
     }
   };
 
-  return (
-    <div className="mx-auto w-full max-w-[880px] px-4 pt-4 pb-16">
-      {/* Back Button */}
-      <button
-        type="button"
-        onClick={closeRepo}
-        className="mb-4 inline-flex items-center gap-1.5 rounded-md border border-[#1f1f23] bg-[#111114] px-3 py-1.5 font-mono text-xs text-zinc-200 transition-colors hover:border-zinc-700 hover:text-white"
-      >
-        <span aria-hidden="true">←</span>
-        <span>Back to the list</span>
-      </button>
+  const donutRadius = 18;
+  const donutCircumference = 2 * Math.PI * donutRadius;
+  const donutOffset =
+    donutCircumference - (vitals.issueHealthPct / 100) * donutCircumference;
 
-      {/* Repo Header Card */}
-      <div className="rounded-md border border-[#1f1f23] bg-[#111114] p-5">
+  return (
+    <div className="mx-auto w-full max-w-[920px] px-4 py-6">
+      {/* Top Breadcrumb */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={closeFullPage}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+        >
+          <span aria-hidden="true">‹</span>
+          <span>Back to the list</span>
+        </button>
+
+        {repo.area && (
+          <div className="text-xs text-[#6b7280] dark:text-[#9ca3af]">
+            <span>{formatAreaLabel(repo.area)}</span>
+            {repo.subarea && (
+              <>
+                <span className="mx-1.5">/</span>
+                <span className="font-medium text-[#111827] dark:text-[#f3f4f6]">
+                  {formatSlugTitle(repo.subarea)}
+                </span>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Main Header Card */}
+      <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <OwnerAvatar owner={owner} ownerId={repo.ownerId} size={48} />
+          <div className="flex min-w-0 items-center gap-4">
+            <OwnerAvatar owner={owner} ownerId={repo.ownerId} size={56} />
             <div className="min-w-0">
-              {areaMeta && (
-                <div className="flex flex-wrap items-center gap-1 text-xs text-[#71717a]">
-                  <Link
-                    href={`/area/${encodeURIComponent(repo.area)}`}
-                    onClick={closeRepo}
-                    className="inline-flex items-center gap-1 hover:text-zinc-200"
-                  >
-                    <span aria-hidden="true">{areaMeta.emoji}</span>
-                    <span>{areaMeta.label}</span>
-                  </Link>
-                  {repo.subarea && (
-                    <>
-                      <span aria-hidden="true">›</span>
-                      <span>{formatSlugTitle(repo.subarea)}</span>
-                    </>
-                  )}
-                </div>
-              )}
-              <h1 className="mt-0.5 break-all font-mono text-xl font-semibold tracking-tight text-[#fafafa]">
-                {owner ? (
-                  <>
-                    <span className="font-normal text-[#71717a]">{owner}/</span>
-                    <span>{name}</span>
-                  </>
-                ) : (
-                  repo.repo
-                )}
+              <h1 className="break-all text-2xl font-bold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                {name}
               </h1>
+              <div className="text-sm text-[#6b7280] dark:text-[#9ca3af]">
+                by {owner}
+              </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => toggleSaved(repo.repo)}
-              aria-pressed={saved}
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 font-mono text-xs font-medium transition-colors ${
-                saved
-                  ? "border-[#10b981]/60 bg-[#10b981]/10 text-[#10b981]"
-                  : "border-[#1f1f23] bg-[#09090b] text-[#a1a1aa] hover:border-zinc-700 hover:text-zinc-100"
-              }`}
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg bg-[#111827] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 dark:bg-[#f3f4f6] dark:text-[#111827]"
             >
-              <span aria-hidden="true">{saved ? "★" : "☆"}</span>
-              <span>{saved ? "Saved" : "Save"}</span>
-            </button>
+              GitHub ↗
+            </a>
 
             {repo.homepage && (
               <a
                 href={repo.homepage}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-md border border-[#1f1f23] bg-[#09090b] px-2.5 py-1.5 font-mono text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:text-white"
+                className="rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
               >
-                <span>Homepage ↗</span>
+                Homepage ↗
               </a>
             )}
 
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md border border-[#10b981]/50 bg-[#10b981]/15 px-3 py-1.5 font-mono text-xs font-semibold text-[#10b981] transition-colors hover:bg-[#10b981]/25"
+            <button
+              type="button"
+              onClick={() => handleCopyText("share", window.location.href)}
+              className="rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 py-2 text-xs font-medium text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
             >
-              <span>Open on GitHub ↗</span>
-            </a>
+              {copiedKey === "share" ? "Copied" : "Share"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleSaved(repo.repo)}
+              aria-pressed={saved}
+              className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                saved
+                  ? "border-[#15803d]/40 bg-[#dcfce7] text-[#15803d] dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-400"
+                  : "border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+              }`}
+            >
+              {saved ? "★ Saved" : "☆ Save"}
+            </button>
           </div>
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-zinc-200">
+        <p className="mt-4 text-sm leading-relaxed text-[#111827] dark:text-[#f3f4f6]">
           {repo.line || repo.description}
         </p>
         {repo.description && repo.line && repo.description !== repo.line && (
-          <p className="mt-1.5 text-xs leading-relaxed text-[#a1a1aa]">
+          <p className="mt-1.5 text-xs leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
             {repo.description}
           </p>
         )}
 
-        {/* Facet Badges */}
-        {(repo.forms?.length > 0 ||
-          repo.platforms?.length > 0 ||
-          repo.worksWith?.length > 0 ||
-          repo.alternativeTo?.length > 0 ||
-          repo.topics?.length > 0) && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {repo.forms?.map((f) => (
-              <span
-                key={`form-${f}`}
-                className="rounded border border-[#1f1f23] bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-zinc-300"
-              >
-                {f}
-              </span>
-            ))}
-            {repo.platforms?.map((p) => (
-              <span
-                key={`plat-${p}`}
-                className="rounded border border-[#1f1f23] bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-[#71717a]"
-              >
-                {p}
-              </span>
-            ))}
-            {repo.worksWith?.map((w) => (
-              <span
-                key={`ww-${w}`}
-                className="rounded border border-[#1f1f23] bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-[#a1a1aa]"
-              >
-                works with {w}
-              </span>
-            ))}
-            {repo.alternativeTo?.map((alt) => (
-              <span
-                key={`alt-${alt}`}
-                className="rounded border border-[#1f1f23] bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-[#a1a1aa]"
-              >
-                replaces {alt}
-              </span>
-            ))}
-            {repo.topics?.map((topic) => (
-              <button
-                key={`topic-${topic}`}
-                type="button"
-                onClick={() => {
-                  setSearchQuery(topic);
-                  closeRepo();
-                }}
-                className="rounded border border-[#1f1f23] bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-[#71717a] hover:border-zinc-700 hover:text-zinc-200"
-              >
-                #{topic}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Signal Checks & Vital Signs Bar */}
-      <section className="mt-4 rounded-md border border-[#1f1f23] bg-[#09090b]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f1f23] px-4 py-2.5">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717a]">
-            Vital Signs & Signal Checks
+        {/* Full Inline Metrics */}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#e5e7eb] pt-3 text-xs text-[#6b7280] tabular-nums dark:border-[#26292e] dark:text-[#9ca3af]">
+          <span className="font-semibold text-[#111827] dark:text-[#f3f4f6]">
+            ☆ {formatNumber(repo.stars)}
           </span>
-          {repo.starsWhenPicked !== null && (
-            <span className="font-mono text-xs text-zinc-300 tabular-nums">
-              Picked at ⭐ {formatNumber(repo.starsWhenPicked)} → Now ⭐{" "}
-              {formatNumber(repo.stars)}
-              {repo.firstSeen ? ` (since ${repo.firstSeen})` : ""}
+          <span className="font-semibold text-[#15803d] dark:text-emerald-400">
+            ↗ +{formatNumber(repo.starsThisWeek)}/wk
+          </span>
+          <span>⑂ {formatNumber(repo.forks)}</span>
+          {repo.language && (
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: getLanguageColor(repo.language) }}
+              />
+              <span>{repo.language}</span>
             </span>
           )}
+          <span>⚖ {repo.license || "No license"}</span>
+          <span>📶 {setupEffort}</span>
+          {repo.platforms?.length > 0 && (
+            <span>🖥 {repo.platforms.map(formatSlugTitle).join(", ")}</span>
+          )}
         </div>
+      </section>
 
-        <div className="grid grid-cols-2 border-b border-[#1f1f23] sm:grid-cols-4">
-          {checks.map((check) => (
+      {/* Vital Signs 2x2 Grid */}
+      <section className="mt-5">
+        <h2 className="mb-2.5 text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
+          Vital signs
+        </h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Momentum */}
+          <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#6b7280] dark:text-[#9ca3af]">
+                Momentum
+              </span>
+              <span className="font-mono text-xs font-bold text-[#15803d] dark:text-emerald-400">
+                #{vitals.subareaRank} of {vitals.subareaTotal}
+              </span>
+            </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#e5e7eb] dark:bg-[#26292e]">
+              <div
+                className="h-full rounded-full bg-[#15803d] dark:bg-emerald-500"
+                style={{ width: `${vitals.momentumPct}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+              {repo.subarea
+                ? `Ranked #${vitals.subareaRank} in ${formatSlugTitle(repo.subarea)}`
+                : "Subarea momentum percentile"}
+            </p>
+          </div>
+
+          {/* Activity 12-week Sparkline */}
+          <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#6b7280] dark:text-[#9ca3af]">
+                Activity (12 weeks)
+              </span>
+              <span className="font-mono text-xs font-bold text-[#111827] dark:text-[#f3f4f6]">
+                {vitals.commits12w} commits
+              </span>
+            </div>
+            <div className="mt-3 flex h-8 items-end gap-1">
+              {vitals.bars.map((val, idx) => (
+                <div
+                  key={idx}
+                  className="flex-1 rounded-xs bg-[#15803d]/75 dark:bg-emerald-500/80"
+                  style={{ height: `${Math.min(100, val * 10)}%` }}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Releases Timeline */}
+          <div className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+            <div className="text-xs font-semibold text-[#6b7280] dark:text-[#9ca3af]">
+              Releases & timeline
+            </div>
+            <div className="mt-3 flex items-center gap-2 text-xs">
+              <span className="font-mono text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
+                {repo.createdAt ? repo.createdAt.slice(0, 10) : "—"}
+              </span>
+              <span className="h-px flex-1 bg-[#e5e7eb] dark:bg-[#26292e]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#15803d] dark:bg-emerald-500" />
+              <span className="h-px flex-1 bg-[#e5e7eb] dark:bg-[#26292e]" />
+              <span className="font-mono text-[11px] font-semibold text-[#111827] dark:text-[#f3f4f6]">
+                {repo.pushedAt ? repo.pushedAt.slice(0, 10) : "—"}
+              </span>
+            </div>
+            <div className="mt-1.5 flex justify-between text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
+              <span>Created</span>
+              <span>Latest push</span>
+            </div>
+          </div>
+
+          {/* Issues Donut */}
+          <div className="flex items-center justify-between rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+            <div>
+              <div className="text-xs font-semibold text-[#6b7280] dark:text-[#9ca3af]">
+                Issues & community health
+              </div>
+              <div className="mt-1 text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
+                {vitals.issueHealthPct}% responsive
+              </div>
+              {repo.starsWhenPicked !== null && (
+                <div className="mt-1 font-mono text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
+                  Picked at ★ {formatCompactNumber(repo.starsWhenPicked)} → Now ★{" "}
+                  {formatCompactNumber(repo.stars)}
+                </div>
+              )}
+            </div>
+
+            <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+              <circle
+                cx="24"
+                cy="24"
+                r={donutRadius}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="5"
+                className="text-[#e5e7eb] dark:text-[#26292e]"
+              />
+              <circle
+                cx="24"
+                cy="24"
+                r={donutRadius}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="5"
+                strokeDasharray={donutCircumference}
+                strokeDashoffset={donutOffset}
+                strokeLinecap="round"
+                transform="rotate(-90 24 24)"
+                className="text-[#15803d] dark:text-emerald-500"
+              />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* Signal Checks */}
+      <section className="mt-5">
+        <h2 className="mb-2.5 text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
+          Signal checks
+        </h2>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {signals.checks.map((check) => (
             <div
               key={check.id}
-              className="border-r border-[#1f1f23] px-3.5 py-2.5 last:border-r-0"
+              className="flex items-center justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-3.5 py-2.5 dark:border-[#26292e] dark:bg-[#17191b]"
             >
-              <div className="flex items-center gap-1.5 text-xs font-medium">
-                <span
-                  aria-hidden="true"
-                  className={
-                    !check.applicable
-                      ? "text-[#71717a]"
-                      : check.passed
-                        ? "text-[#10b981]"
-                        : "text-amber-400"
-                  }
-                >
-                  {!check.applicable ? "—" : check.passed ? "✓" : "✕"}
-                </span>
-                <span className="text-zinc-200">{check.label}</span>
+              <div>
+                <div className="text-xs font-bold text-[#111827] dark:text-[#f3f4f6]">
+                  {check.label}{" "}
+                  <span className="font-normal text-[#6b7280] dark:text-[#9ca3af]">
+                    ({check.rule})
+                  </span>
+                </div>
+                <div className="mt-0.5 font-mono text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
+                  {check.detail}
+                </div>
               </div>
-              <div className="mt-0.5 font-mono text-[11px] text-[#71717a]">
-                {check.detail}
-              </div>
+              <span
+                aria-hidden="true"
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                  !check.applicable
+                    ? "bg-[#f4f5f6] text-[#6b7280] dark:bg-[#26292e] dark:text-[#9ca3af]"
+                    : check.passed
+                      ? "bg-[#dcfce7] text-[#15803d] dark:bg-emerald-950/70 dark:text-emerald-400"
+                      : "bg-[#fef3c7] text-[#b45309] dark:bg-amber-950/70 dark:text-amber-300"
+                }`}
+              >
+                {!check.applicable ? "—" : check.passed ? "✓" : "✗"}
+              </span>
             </div>
           ))}
         </div>
-
-        <div className="grid grid-cols-3 sm:grid-cols-6">
-          <div className="border-r border-[#1f1f23] p-3">
-            <div className="text-[11px] text-[#71717a]">Stars</div>
-            <div className="mt-0.5 font-mono text-xs font-semibold text-[#fafafa] tabular-nums">
-              ⭐ {formatCompactNumber(repo.stars)}
-            </div>
-          </div>
-          <div className="border-r border-[#1f1f23] p-3">
-            <div className="text-[11px] text-[#71717a]">Weekly Gain</div>
-            <div className="mt-0.5 font-mono text-xs font-semibold text-zinc-200 tabular-nums">
-              {repo.starsThisWeek >= 0 ? "+" : ""}
-              {formatNumber(repo.starsThisWeek)}/wk
-            </div>
-          </div>
-          <div className="border-r border-[#1f1f23] p-3">
-            <div className="text-[11px] text-[#71717a]">Heat Score</div>
-            <div className="mt-0.5 font-mono text-xs font-semibold text-zinc-200 tabular-nums">
-              {heat.toFixed(2)}
-            </div>
-          </div>
-          <div className="border-r border-[#1f1f23] p-3">
-            <div className="text-[11px] text-[#71717a]">Forks</div>
-            <div className="mt-0.5 font-mono text-xs font-semibold text-zinc-200 tabular-nums">
-              {formatNumber(repo.forks)}
-            </div>
-          </div>
-          <div className="border-r border-[#1f1f23] p-3">
-            <div className="text-[11px] text-[#71717a]">License</div>
-            <div className="mt-0.5 truncate font-mono text-xs font-semibold text-zinc-200">
-              {repo.license || "—"}
-            </div>
-          </div>
-          <div className="p-3">
-            <div className="text-[11px] text-[#71717a]">Updated</div>
-            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-zinc-200">
-              <span
-                aria-hidden="true"
-                className={`inline-block h-1.5 w-1.5 rounded-full ${activity.dotClass}`}
-              />
-              <span>{formatRelativeTime(repo.pushedAt || repo.firstSeen)}</span>
-            </div>
-          </div>
-        </div>
       </section>
 
-      {/* Install Snippet */}
-      <section className="mt-4 rounded-md border border-[#1f1f23] bg-[#111114]">
-        <div className="flex items-center justify-between border-b border-[#1f1f23] px-3.5 py-2">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#71717a]">
-            Install
-          </span>
-          <div className="flex items-center gap-1">
-            {Object.values(installMeta.commands).map((item) => {
-              const isActive = activeMethod === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() =>
-                    setMethodSelection({ repo: repo.repo, method: item.id })
+      {/* How it compares Table */}
+      <section className="mt-5 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+        <h2 className="mb-3 text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
+          How it compares{" "}
+          {repo.subarea ? `in ${formatSlugTitle(repo.subarea)}` : ""}
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#e5e7eb] text-[#6b7280] dark:border-[#26292e] dark:text-[#9ca3af]">
+                <th className="py-2 pr-3 font-medium">Repository</th>
+                <th className="py-2 pr-3 font-medium">Stars</th>
+                <th className="py-2 font-medium">Commits, 12 weeks</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e5e7eb] dark:divide-[#26292e]">
+              {comparisonRows.map(({ item, isCurrent, starsPct, commits12w }) => (
+                <tr
+                  key={item.repo}
+                  className={
+                    isCurrent
+                      ? "bg-[#dcfce7]/55 dark:bg-emerald-950/35"
+                      : "hover:bg-[#f4f5f6] dark:hover:bg-[#1f2226]/50"
                   }
-                  className={`rounded px-2 py-0.5 font-mono text-[11px] transition-colors ${
-                    isActive
-                      ? "border border-[#10b981]/50 bg-[#10b981]/10 text-[#10b981]"
-                      : "border border-transparent text-[#71717a] hover:text-zinc-200"
-                  }`}
                 >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
-          <code className="overflow-x-auto whitespace-nowrap font-mono text-xs text-zinc-200">
-            {activeInstall.command}
-          </code>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className={`shrink-0 rounded border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
-              isCopied
-                ? "border-[#10b981]/60 bg-[#10b981]/15 text-[#10b981]"
-                : "border-[#1f1f23] bg-[#09090b] text-zinc-300 hover:border-zinc-700 hover:text-white"
-            }`}
-          >
-            {isCopied ? "Copied" : "Copy"}
-          </button>
+                  <td className="py-2.5 pr-3">
+                    <button
+                      type="button"
+                      onClick={() => openFullPage(item)}
+                      className="flex items-center gap-2 text-left font-semibold text-[#111827] hover:underline dark:text-[#f3f4f6]"
+                    >
+                      <OwnerAvatar
+                        owner={splitRepoName(item.repo).owner}
+                        ownerId={item.ownerId}
+                        size={24}
+                        className="h-6 w-6"
+                      />
+                      <span>{item.repo}</span>
+                      {isCurrent && (
+                        <span className="rounded bg-[#dcfce7] px-1.5 py-0.5 text-[10px] font-semibold text-[#15803d] dark:bg-emerald-950 dark:text-emerald-400">
+                          this repo
+                        </span>
+                      )}
+                    </button>
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#e5e7eb] dark:bg-[#26292e]">
+                        <div
+                          className="h-full rounded-full bg-[#15803d] dark:bg-emerald-500"
+                          style={{ width: `${starsPct}%` }}
+                        />
+                      </div>
+                      <span className="font-mono tabular-nums">
+                        {formatCompactNumber(item.stars)}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-2.5 font-mono tabular-nums">
+                    {commits12w}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
-      {/* Live Rendered GitHub README */}
-      <section className="mt-6 border-t border-[#1f1f23] pt-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-200">
-            README.md
+      {/* Discussed on + Get started 2x2 Grid */}
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+          <h2 className="text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
+            Discussed on
           </h2>
-          <span className="font-mono text-[11px] text-[#71717a]">
-            branch: {activeBranch}
-          </span>
-        </div>
-
-        {isReadmeLoading && (
-          <div className="space-y-3 py-2">
-            <div className="h-5 w-1/3 animate-pulse rounded bg-[#111114]" />
-            <div className="h-3.5 w-full animate-pulse rounded bg-[#111114]" />
-            <div className="h-3.5 w-5/6 animate-pulse rounded bg-[#111114]" />
-            <div className="h-32 w-full animate-pulse rounded bg-[#111114]" />
-          </div>
-        )}
-
-        {!isReadmeLoading && readmeState.status === "error" && (
-          <div className="rounded-md border border-[#1f1f23] bg-[#111114] p-4 text-xs text-[#71717a]">
-            {readmeState.error}{" "}
+          <p className="mt-1 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+            Picked {repo.picks}× across developer feeds
+            {repo.firstSeen ? ` · First seen ${repo.firstSeen}` : ""}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
             <a
-              href={githubUrl}
+              href={`https://hn.algolia.com/?q=${encodeURIComponent(repo.repo)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#10b981] underline"
+              className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 text-xs font-semibold text-orange-700 hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-orange-300"
             >
-              Open on GitHub ↗
+              Y Hacker News ↗
+            </a>
+            <a
+              href={`https://www.reddit.com/search/?q=${encodeURIComponent(repo.repo)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-amber-300"
+            >
+              r/opensource ↗
             </a>
           </div>
-        )}
+        </section>
 
-        {!isReadmeLoading && readmeState.status === "loaded" && (
-          <article className="overflow-x-hidden rounded-md border border-[#1f1f23] bg-[#09090b] p-5">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw]}
-              urlTransform={(url) =>
-                rewriteMarkdownUrl(url, owner, name, activeBranch)
-              }
-              components={markdownComponents}
+        <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+          <h2 className="text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
+            Get started
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+            <a
+              href={`${githubUrl}/archive/refs/heads/main.zip`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 text-center font-medium hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:hover:bg-[#1f2226]"
             >
-              {readmeState.content}
-            </ReactMarkdown>
-          </article>
+              Download ZIP
+            </a>
+            <button
+              type="button"
+              onClick={() => handleCopyText("clone", cloneCmd)}
+              className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 font-medium hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:hover:bg-[#1f2226]"
+            >
+              {copiedKey === "clone" ? "Copied clone!" : "Copy clone"}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopyText("badge", badgeSnippet)}
+              className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 font-medium hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:hover:bg-[#1f2226]"
+            >
+              {copiedKey === "badge" ? "Copied badge!" : "Copy badge"}
+            </button>
+            <a
+              href={`${githubUrl}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 text-center font-medium hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:hover:bg-[#1f2226]"
+            >
+              Good first issues
+            </a>
+          </div>
+        </section>
+      </div>
+
+      {/* Topic Pills + Show README Button */}
+      <section className="mt-5 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5">
+            {Array.from(
+              new Set([...(repo.tags || []), ...(repo.topics || [])])
+            ).map((topic) => (
+              <Link
+                key={topic}
+                href="/"
+                onClick={() => {
+                  setSearchQuery(topic);
+                  closeFullPage();
+                }}
+                className="rounded-full border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 py-0.5 text-xs text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+              >
+                {topic}
+              </Link>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowReadmeRepo(readmeOpen ? null : repo.repo)}
+            className="shrink-0 rounded-lg bg-[#15803d] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
+          >
+            {readmeOpen ? "Hide README" : "Show README"}
+          </button>
+        </div>
+
+        {readmeOpen && (
+          <div className="mt-4 border-t border-[#e5e7eb] pt-4 dark:border-[#26292e]">
+            {isReadmeLoading ? (
+              <div className="space-y-2.5 py-2">
+                <div className="h-5 w-1/3 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                <div className="h-3.5 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                <div className="h-3.5 w-5/6 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+              </div>
+            ) : readmeState.status === "error" ? (
+              <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                {readmeState.error}
+              </p>
+            ) : (
+              <MarkdownRenderer
+                content={readmeState.content}
+                owner={owner}
+                repoName={name}
+                branch={readmeState.branch}
+              />
+            )}
+          </div>
         )}
       </section>
     </div>

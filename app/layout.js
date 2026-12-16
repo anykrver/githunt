@@ -1,6 +1,10 @@
 import { Geist, Geist_Mono } from "next/font/google";
-import Header from "@/components/Header";
+import LeftDrawer from "@/components/LeftDrawer";
+import Navbar from "@/components/Navbar";
+import NewsletterModal from "@/components/NewsletterModal";
+import QuickPreviewModal from "@/components/QuickPreviewModal";
 import { RepoProvider } from "@/components/RepoProvider";
+import SettingsModal from "@/components/SettingsModal";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,8 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title:
-    "Githunt — Open-source repos worth a look, gathered from across the web and refreshed every two days.",
+  title: "Githunt — Open-source repos worth a look",
   description:
     "Open-source repos worth a look, gathered from across the web and refreshed every two days.",
 };
@@ -24,12 +27,17 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#09090b] text-[#fafafa]">
+      <body className="min-h-full flex flex-col bg-[#f4f5f6] text-[#111827] dark:bg-[#0f1112] dark:text-[#f3f4f6]">
         <RepoProvider>
-          <Header />
+          <Navbar />
           {children}
+          <LeftDrawer />
+          <QuickPreviewModal />
+          <SettingsModal />
+          <NewsletterModal />
         </RepoProvider>
       </body>
     </html>
