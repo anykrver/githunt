@@ -11,7 +11,7 @@ export default function HowItWorksPage() {
     <main className="mx-auto w-full max-w-[880px] flex-1 px-4 py-8">
       <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#e5e7eb] pb-4 dark:border-[#26292e]">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
             How Githunt works
           </h1>
           <p className="mt-1 text-sm text-[#6b7280] dark:text-[#9ca3af]">
@@ -21,15 +21,15 @@ export default function HowItWorksPage() {
 
         <Link
           href="/"
-          className="shrink-0 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3.5 py-2 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+          className="shrink-0 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3.5 py-2 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
         >
           Back to the list
         </Link>
       </div>
 
-      <div className="space-y-6">
-        <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="text-base font-bold text-[#111827] dark:text-[#f3f4f6]">
+      <div className="space-y-4">
+        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
+          <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
             1. Data sources & refresh cadence
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
@@ -50,8 +50,8 @@ export default function HowItWorksPage() {
           </p>
         </section>
 
-        <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="text-base font-bold text-[#111827] dark:text-[#f3f4f6]">
+        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
+          <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
             2. The Heat formula
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
@@ -59,13 +59,13 @@ export default function HowItWorksPage() {
             fast-growing projects of every size, <strong>Trending</strong> ranks
             repositories by heat:
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-xl border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6]">
+          <pre className="mt-3 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6]">
             heat = starsThisWeek / sqrt(stars + 100)
           </pre>
         </section>
 
-        <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="text-base font-bold text-[#111827] dark:text-[#f3f4f6]">
+        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
+          <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
             3. Five &ldquo;Worth a look&rdquo; signal checks
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
@@ -99,8 +99,8 @@ export default function HowItWorksPage() {
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="text-base font-bold text-[#111827] dark:text-[#f3f4f6]">
+        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
+          <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
             4. Vital signs & setup effort
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">

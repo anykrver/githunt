@@ -1,10 +1,11 @@
-import DirectoryView from "@/components/DirectoryView";
+import AlternativesDirectory from "@/components/alternatives/AlternativesDirectory";
 
 export const metadata = {
-  title: "Alternatives — Githunt",
-  description: "Open-source alternatives to proprietary software and tools.",
+  title: "Open-Source Alternatives — Githunt",
+  description:
+    "Browse commercial software products mapped to open-source GitHub alternatives.",
 };
 
 export default function AlternativesPage() {
-  return <DirectoryView mode="alternatives" />;
+  return <AlternativesDirectory />;
 }

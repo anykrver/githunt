@@ -7,6 +7,7 @@ export default function FiltersPanel() {
   const {
     filtersOpen,
     filters,
+    effectiveArea,
     setFilter,
     clearFilters,
     activeFilterCount,
@@ -30,7 +31,7 @@ export default function FiltersPanel() {
         {activeFilterCount > 0 && (
           <button
             type="button"
-            onClick={clearFilters}
+            onClick={() => clearFilters({ preserveArea: true })}
             className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
           >
             Clear all ({activeFilterCount})
@@ -39,6 +40,30 @@ export default function FiltersPanel() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {effectiveArea && facetOptions.subareas.length > 0 && (
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="filter-subarea"
+              className="block text-[11px] font-medium text-[#6b7280] dark:text-[#9ca3af]"
+            >
+              Subarea
+            </label>
+            <select
+              id="filter-subarea"
+              value={filters.subarea}
+              onChange={(e) => setFilter("subarea", e.target.value)}
+              className={selectClass}
+            >
+              <option value="">All subareas</option>
+              {facetOptions.subareas.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {formatSlugTitle(item.value)} ({item.count})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div>
           <label
             htmlFor="filter-form"
@@ -162,7 +187,7 @@ export default function FiltersPanel() {
             onChange={(e) => setFilter("setup", e.target.value)}
             className={selectClass}
           >
-            <option value="">Any setup effort</option>
+            <option value="">Any setup</option>
             {facetOptions.setups.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.value} ({item.count})

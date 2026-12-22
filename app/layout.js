@@ -2,7 +2,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import LeftDrawer from "@/components/LeftDrawer";
 import Navbar from "@/components/Navbar";
 import NewsletterModal from "@/components/NewsletterModal";
-import QuickPreviewModal from "@/components/QuickPreviewModal";
 import { RepoProvider } from "@/components/RepoProvider";
 import SettingsModal from "@/components/SettingsModal";
 import "./globals.css";
@@ -35,7 +34,6 @@ export default function RootLayout({ children }) {
           <Navbar />
           {children}
           <LeftDrawer />
-          <QuickPreviewModal />
           <SettingsModal />
           <NewsletterModal />
         </RepoProvider>

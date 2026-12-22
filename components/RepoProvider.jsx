@@ -1,7 +1,9 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -10,16 +12,26 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
-  getAreaMeta,
-  getLicenseBucket,
-  getSetupEffort,
-  LICENSE_BUCKETS,
+  buildAlternativesCatalog,
+  computeAreaCounts,
+  computeBrowseCounts,
+  computeContextualFacets,
+  EMPTY_FILTERS,
+  filterRepos,
+  getAvailableSortOptions,
+  sortRepos,
+} from "@/lib/catalogEngine";
+import {
+  getAlternativePath,
+  getRepoPath,
   loadLocalRepos,
   loadReposOrSync,
   normalizeRepo,
-  SETUP_EFFORTS,
   triggerSyncApi,
 } from "@/lib/repos";
+import { buildCatalogSearchParams, parseCatalogUrlState } from "@/lib/urlState";
+
+export { EMPTY_FILTERS };
 
 const SAVED_KEY = "githunt:saved:v1";
 const THEME_KEY = "githunt:theme:v1";
@@ -36,19 +48,6 @@ export const DEFAULT_SETTINGS = {
   showPicksCount: true,
   showGithubListCard: true,
   showDiscoveryCards: true,
-};
-
-export const EMPTY_FILTERS = {
-  form: "",
-  platform: "",
-  worksWith: "",
-  theme: "",
-  license: "",
-  setup: "",
-  language: "",
-  area: "",
-  subarea: "",
-  alternativeTo: "",
 };
 
 function createLocalStorageStore(key, fallbackValue, isValid) {
@@ -139,62 +138,55 @@ function getThemeServerSnapshot() {
   return "light";
 }
 
-function collectCounts(items, extractor) {
-  const map = new Map();
-  for (const item of items) {
-    for (const val of extractor(item)) {
-      if (!val) continue;
-      map.set(val, (map.get(val) || 0) + 1);
-    }
-  }
-  return Array.from(map.entries())
-    .map(([value, count]) => ({ value, count }))
-    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
-}
-
-function readPageParamFromLocation() {
-  if (typeof window === "undefined") return null;
-  const params = new URLSearchParams(window.location.search);
-  const page = params.get("page");
-  return page ? page.trim() : null;
-}
-
-function writePageParamToUrl(repoSlug) {
+function syncWindowUrl(nextState, { push = false } = {}) {
   if (typeof window === "undefined") return;
-  const url = new URL(window.location.href);
-  if (repoSlug) {
-    url.searchParams.set("page", repoSlug);
+  const query = buildCatalogSearchParams({
+    pathname: window.location.pathname,
+    ...nextState,
+  });
+  const nextHref = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+  const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextHref === currentHref) return;
+  if (push) {
+    window.history.pushState(null, "", nextHref);
   } else {
-    url.searchParams.delete("page");
+    window.history.replaceState(null, "", nextHref);
   }
-  window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
 const RepoContext = createContext(null);
 
+function PathnameSync({ onPathnameChange }) {
+  const livePathname = usePathname() || "/";
+  useEffect(() => {
+    onPathnameChange(livePathname);
+  }, [livePathname, onPathnameChange]);
+  return null;
+}
+
 export function RepoProvider({ children }) {
+  const [pathname, setPathname] = useState("/");
+  const router = useRouter();
+
   const [repos, setRepos] = useState([]);
   const [totalRepos, setTotalRepos] = useState(0);
   const [syncedAt, setSyncedAt] = useState(null);
   const [referenceNowMs, setReferenceNowMs] = useState(() =>
-    Date.parse("2026-12-17T00:00:00Z")
+    Date.parse("2026-12-22T00:00:00Z")
   );
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState(null);
   const [syncError, setSyncError] = useState(null);
 
-  const [browseMode, setBrowseMode] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortOverride, setSortOverride] = useState(null);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [browseMode, setBrowseModeState] = useState("all");
+  const [searchQuery, setSearchQueryState] = useState("");
+  const [sortOverride, setSortOverrideState] = useState(null);
+  const [filters, setFiltersState] = useState(EMPTY_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [leftDrawerOpen, setLeftDrawerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [newsletterOpen, setNewsletterOpen] = useState(false);
-
-  const [previewRepo, setPreviewRepo] = useState(null);
-  const [activePageSlug, setActivePageSlug] = useState(null);
 
   const theme = useSyncExternalStore(
     subscribeTheme,
@@ -219,11 +211,43 @@ export function RepoProvider({ children }) {
     [rawSettings]
   );
 
-  const sortBy = sortOverride || settings.defaultSort || "worth";
+  const applyUrlState = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const parsed = parseCatalogUrlState(
+      window.location.search,
+      window.location.pathname
+    );
 
-  const setSortBy = useCallback((nextSort) => {
-    setSortOverride(nextSort);
-  }, []);
+    if (parsed.activePageSlug && parsed.activePageSlug.includes("/")) {
+      router.replace(getRepoPath(parsed.activePageSlug));
+      return;
+    }
+
+    if (
+      parsed.filters.alternativeTo &&
+      !window.location.pathname.startsWith("/alternatives/")
+    ) {
+      router.replace(getAlternativePath(parsed.filters.alternativeTo));
+      return;
+    }
+
+    setBrowseModeState(parsed.browseMode);
+    setSortOverrideState(parsed.sortOverride);
+    setSearchQueryState(parsed.searchQuery);
+    setFiltersState(parsed.filters);
+  }, [router]);
+
+  useEffect(() => {
+    const syncInitial = () => applyUrlState();
+    syncInitial();
+    window.addEventListener("popstate", syncInitial);
+    return () => window.removeEventListener("popstate", syncInitial);
+  }, [applyUrlState]);
+
+  useEffect(() => {
+    const syncRoute = () => applyUrlState();
+    syncRoute();
+  }, [pathname, applyUrlState]);
 
   const setTheme = useCallback((nextTheme) => {
     try {
@@ -251,15 +275,6 @@ export function RepoProvider({ children }) {
     }
     return undefined;
   }, [theme]);
-
-  useEffect(() => {
-    const syncFromUrl = () => {
-      setActivePageSlug(readPageParamFromLocation());
-    };
-    syncFromUrl();
-    window.addEventListener("popstate", syncFromUrl);
-    return () => window.removeEventListener("popstate", syncFromUrl);
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -311,46 +326,169 @@ export function RepoProvider({ children }) {
     }
   }, []);
 
-  const selectedRepo = useMemo(() => {
-    if (!activePageSlug) return null;
-    const lower = activePageSlug.toLowerCase();
-    const matched = repos.find((item) => item.repo.toLowerCase() === lower);
-    if (matched) return matched;
-    if (!loading && activePageSlug.includes("/")) {
-      return normalizeRepo({ repo: activePageSlug });
+  const routeMode = useMemo(() => {
+    if (pathname === "/trending") return "trending";
+    if (pathname.startsWith("/alternatives")) return "alternatives";
+    if (pathname.startsWith("/area/")) return "area";
+    return "all";
+  }, [pathname]);
+
+  const effectiveBrowse =
+    routeMode === "trending"
+      ? "trending"
+      : routeMode === "alternatives"
+        ? "alternatives"
+        : browseMode;
+
+  const effectiveArea = useMemo(() => {
+    if (routeMode === "area") {
+      return decodeURIComponent(pathname.slice("/area/".length)).toLowerCase();
     }
-    return null;
-  }, [activePageSlug, repos, loading]);
+    return filters.area ? filters.area.toLowerCase() : null;
+  }, [routeMode, pathname, filters.area]);
 
-  const openPreview = useCallback((repo) => {
-    if (!repo) return;
-    setPreviewRepo(repo);
-  }, []);
-
-  const closePreview = useCallback(() => {
-    setPreviewRepo(null);
-  }, []);
-
-  const openFullPage = useCallback((repoOrSlug) => {
-    const slug =
-      typeof repoOrSlug === "string" ? repoOrSlug : repoOrSlug?.repo || null;
-    setPreviewRepo(null);
-    if (!slug) {
-      setActivePageSlug(null);
-      writePageParamToUrl(null);
-      return;
+  const effectiveSort = useMemo(() => {
+    if (sortOverride) {
+      if (sortOverride === "best_match" && !searchQuery.trim()) {
+        return effectiveBrowse === "trending"
+          ? "trending"
+          : settings.defaultSort || "worth";
+      }
+      return sortOverride;
     }
-    setActivePageSlug(slug);
-    writePageParamToUrl(slug);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    if (searchQuery.trim()) return "best_match";
+    if (effectiveBrowse === "trending") return "trending";
+    return settings.defaultSort || "worth";
+  }, [sortOverride, searchQuery, effectiveBrowse, settings.defaultSort]);
+
+  const availableSortOptions = useMemo(
+    () => getAvailableSortOptions(searchQuery),
+    [searchQuery]
+  );
+
+  const setSortBy = useCallback(
+    (nextSort) => {
+      setSortOverrideState(nextSort);
+      syncWindowUrl({
+        browseMode,
+        sortOverride: nextSort,
+        searchQuery,
+        filters,
+      });
+    },
+    [browseMode, searchQuery, filters]
+  );
+
+  const setBrowseMode = useCallback(
+    (nextBrowse) => {
+      if (nextBrowse === "alternatives") {
+        router.push("/alternatives");
+        return;
+      }
+      if (nextBrowse === "trending" && pathname !== "/trending") {
+        router.push("/trending");
+        return;
+      }
+      setBrowseModeState(nextBrowse);
+      if (pathname !== "/") {
+        router.push(
+          nextBrowse === "all" ? "/" : `/?f=${encodeURIComponent(nextBrowse)}`
+        );
+        return;
+      }
+      syncWindowUrl(
+        {
+          browseMode: nextBrowse,
+          sortOverride,
+          searchQuery,
+          filters,
+        },
+        { push: true }
+      );
+    },
+    [router, pathname, sortOverride, searchQuery, filters]
+  );
+
+  const setSearchQuery = useCallback(
+    (nextQuery) => {
+      setSearchQueryState(nextQuery);
+      const nextSortOverride =
+        !String(nextQuery || "").trim() && sortOverride === "best_match"
+          ? null
+          : sortOverride;
+      if (nextSortOverride !== sortOverride) {
+        setSortOverrideState(nextSortOverride);
+      }
+      syncWindowUrl({
+        browseMode,
+        sortOverride: nextSortOverride,
+        searchQuery: nextQuery,
+        filters,
+      });
+    },
+    [browseMode, sortOverride, filters]
+  );
+
+  const setFilter = useCallback(
+    (key, value) => {
+      if (key === "alternativeTo") {
+        router.push(value ? getAlternativePath(value) : "/alternatives");
+        return;
+      }
+      setFiltersState((prev) => {
+        const next = { ...prev, [key]: value };
+        if (key === "area" && value !== prev.area) {
+          next.subarea = "";
+        }
+        syncWindowUrl({
+          browseMode,
+          sortOverride,
+          searchQuery,
+          filters: next,
+        });
+        return next;
+      });
+    },
+    [router, browseMode, sortOverride, searchQuery]
+  );
+
+  const clearFilters = useCallback(
+    ({ preserveArea = false } = {}) => {
+      setFiltersState((prev) => {
+        const next = preserveArea
+          ? { ...EMPTY_FILTERS, area: prev.area }
+          : EMPTY_FILTERS;
+        syncWindowUrl({
+          browseMode,
+          sortOverride,
+          searchQuery,
+          filters: next,
+        });
+        return next;
+      });
+    },
+    [browseMode, sortOverride, searchQuery]
+  );
+
+  const resetView = useCallback(() => {
+    setFiltersState(EMPTY_FILTERS);
+    setSearchQueryState("");
+    setBrowseModeState("all");
+    setSortOverrideState(null);
+    syncWindowUrl({
+      browseMode: "all",
+      sortOverride: null,
+      searchQuery: "",
+      filters: EMPTY_FILTERS,
+    });
   }, []);
 
-  const closeFullPage = useCallback(() => {
-    setActivePageSlug(null);
-    writePageParamToUrl(null);
-  }, []);
+  const activeFilterCount = useMemo(() => {
+    return Object.entries(filters).filter(([key, val]) => {
+      if (key === "area" && routeMode === "area") return false;
+      return Boolean(val);
+    }).length;
+  }, [filters, routeMode]);
 
   const toggleSaved = useCallback((repoName) => {
     if (!repoName) return;
@@ -377,112 +515,75 @@ export function RepoProvider({ children }) {
   const resetSettings = useCallback(() => {
     settingsStore.setSnapshot(DEFAULT_SETTINGS);
     setTheme("light");
-    setSortOverride(null);
+    setSortOverrideState(null);
   }, [setTheme]);
 
-  const setFilter = useCallback((key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-  }, []);
-
-  const clearFilters = useCallback(() => {
-    setFilters(EMPTY_FILTERS);
-  }, []);
-
-  const activeFilterCount = useMemo(
-    () => Object.values(filters).filter(Boolean).length,
-    [filters]
+  const catalogFilterState = useMemo(
+    () => ({
+      hideAi: settings.hideAi,
+      effectiveArea,
+      browseMode: effectiveBrowse,
+      filters,
+      searchQuery,
+      referenceNowMs,
+      savedMap,
+    }),
+    [
+      settings.hideAi,
+      effectiveArea,
+      effectiveBrowse,
+      filters,
+      searchQuery,
+      referenceNowMs,
+      savedMap,
+    ]
   );
 
-  const facetOptions = useMemo(() => {
-    const areaCounts = collectCounts(repos, (r) => (r.area ? [r.area] : [])).map(
-      (item) => {
-        const meta = getAreaMeta(item.value);
-        return {
-          ...item,
-          label: meta.label,
-          emoji: meta.emoji,
-          order: meta.order,
-        };
-      }
-    );
-    areaCounts.sort((a, b) => a.order - b.order || b.count - a.count);
+  const filteredRepos = useMemo(() => {
+    const matched = filterRepos(repos, catalogFilterState);
+    return sortRepos(matched, effectiveSort, {
+      searchQuery,
+      referenceNowMs,
+      savedMap,
+    });
+  }, [
+    repos,
+    catalogFilterState,
+    effectiveSort,
+    searchQuery,
+    referenceNowMs,
+    savedMap,
+  ]);
 
-    const licenseMap = new Map(LICENSE_BUCKETS.map((b) => [b, 0]));
-    const setupMap = new Map(SETUP_EFFORTS.map((s) => [s, 0]));
-    for (const r of repos) {
-      const lb = getLicenseBucket(r.license);
-      licenseMap.set(lb, (licenseMap.get(lb) || 0) + 1);
-      const se = getSetupEffort(r);
-      setupMap.set(se, (setupMap.get(se) || 0) + 1);
-    }
+  const facetOptions = useMemo(
+    () => computeContextualFacets(repos, catalogFilterState),
+    [repos, catalogFilterState]
+  );
 
-    return {
-      areas: areaCounts,
-      forms: collectCounts(repos, (r) => r.forms || []),
-      platforms: collectCounts(repos, (r) => r.platforms || []),
-      worksWith: collectCounts(repos, (r) => r.worksWith || []),
-      themes: collectCounts(repos, (r) => [
-        ...(r.tags || []),
-        ...(r.topics || []),
-      ]).slice(0, 60),
-      languages: collectCounts(repos, (r) =>
-        r.language ? [r.language] : []
-      ).slice(0, 40),
-      licenses: Array.from(licenseMap.entries()).map(([value, count]) => ({
-        value,
-        count,
-      })),
-      setups: Array.from(setupMap.entries()).map(([value, count]) => ({
-        value,
-        count,
-      })),
-    };
-  }, [repos]);
+  const globalAreas = useMemo(
+    () => computeAreaCounts(repos, { hideAi: settings.hideAi }),
+    [repos, settings.hideAi]
+  );
 
-  const browseCounts = useMemo(() => {
-    let trending = 0;
-    let hiddenGems = 0;
-    let newWeek = 0;
-    let multiPicked = 0;
-    let alternatives = 0;
-    let collections = 0;
+  const alternativesCatalog = useMemo(
+    () => buildAlternativesCatalog(repos, { hideAi: settings.hideAi }),
+    [repos, settings.hideAi]
+  );
 
-    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-    const ninetyDaysMs = 90 * 24 * 60 * 60 * 1000;
-
-    for (const r of repos) {
-      if (r.starsThisWeek >= 50 || r.trending) trending += 1;
-      if (r.stars < 1000 && r.starsThisWeek > 0) hiddenGems += 1;
-      const seenTs = r.firstSeen ? Date.parse(r.firstSeen) : NaN;
-      const createdTs = r.createdAt ? Date.parse(r.createdAt) : NaN;
-      if (
-        !Number.isNaN(seenTs) &&
-        !Number.isNaN(createdTs) &&
-        referenceNowMs - seenTs <= sevenDaysMs &&
-        referenceNowMs - createdTs <= ninetyDaysMs
-      ) {
-        newWeek += 1;
-      }
-      if (r.picks > 1) multiPicked += 1;
-      if ((r.alternativeTo || []).length > 0) alternatives += 1;
-      if (r.stars >= 100 && r.picks > 1) collections += 1;
-    }
-
-    return {
-      all: repos.length,
-      trending,
-      hidden_gems: hiddenGems,
-      new_week: newWeek,
-      multi_picked: multiPicked,
-      alternatives,
-      collections,
-      saved: Object.keys(savedMap).length,
-    };
-  }, [repos, referenceNowMs, savedMap]);
+  const browseCounts = useMemo(
+    () =>
+      computeBrowseCounts(repos, {
+        hideAi: settings.hideAi,
+        savedMap,
+        referenceNowMs,
+      }),
+    [repos, settings.hideAi, savedMap, referenceNowMs]
+  );
 
   const value = useMemo(
     () => ({
       repos,
+      filteredRepos,
       totalRepos,
       syncedAt,
       referenceNowMs,
@@ -496,17 +597,27 @@ export function RepoProvider({ children }) {
       settings,
       updateSettings,
       resetSettings,
+      pathname,
+      routeMode,
       browseMode,
+      effectiveBrowse,
+      effectiveArea,
       setBrowseMode,
       browseCounts,
       searchQuery,
       setSearchQuery,
-      sortBy,
+      sortBy: effectiveSort,
+      sortOverride,
+      availableSortOptions,
       setSortBy,
       filters,
       setFilter,
       clearFilters,
+      resetView,
       activeFilterCount,
+      facetOptions,
+      globalAreas,
+      alternativesCatalog,
       filtersOpen,
       setFiltersOpen,
       leftDrawerOpen,
@@ -515,19 +626,13 @@ export function RepoProvider({ children }) {
       setSettingsOpen,
       newsletterOpen,
       setNewsletterOpen,
-      facetOptions,
       savedMap,
       toggleSaved,
       isSaved,
-      previewRepo,
-      openPreview,
-      closePreview,
-      selectedRepo,
-      openFullPage,
-      closeFullPage,
     }),
     [
       repos,
+      filteredRepos,
       totalRepos,
       syncedAt,
       referenceNowMs,
@@ -541,33 +646,45 @@ export function RepoProvider({ children }) {
       settings,
       updateSettings,
       resetSettings,
+      pathname,
+      routeMode,
       browseMode,
+      effectiveBrowse,
+      effectiveArea,
+      setBrowseMode,
       browseCounts,
       searchQuery,
-      sortBy,
+      setSearchQuery,
+      effectiveSort,
+      sortOverride,
+      availableSortOptions,
       setSortBy,
       filters,
       setFilter,
       clearFilters,
+      resetView,
       activeFilterCount,
+      facetOptions,
+      globalAreas,
+      alternativesCatalog,
       filtersOpen,
       leftDrawerOpen,
       settingsOpen,
       newsletterOpen,
-      facetOptions,
       savedMap,
       toggleSaved,
       isSaved,
-      previewRepo,
-      openPreview,
-      closePreview,
-      selectedRepo,
-      openFullPage,
-      closeFullPage,
     ]
   );
 
-  return <RepoContext.Provider value={value}>{children}</RepoContext.Provider>;
+  return (
+    <RepoContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <PathnameSync onPathnameChange={setPathname} />
+      </Suspense>
+      {children}
+    </RepoContext.Provider>
+  );
 }
 
 export function useRepos() {

@@ -1,14 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import GithuntLogo from "@/components/GithuntLogo";
+import {
+  CloseIcon,
+  InfoIcon,
+  MailIcon,
+  MenuIcon,
+  MoonIcon,
+  SearchIcon,
+  SettingsIcon,
+  SunIcon,
+} from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 
 export default function Navbar() {
-  const pathname = usePathname();
   const router = useRouter();
   const {
+    pathname,
     theme,
     setTheme,
     searchQuery,
@@ -18,8 +29,6 @@ export default function Navbar() {
     setNewsletterOpen,
     setBrowseMode,
     clearFilters,
-    closeFullPage,
-    selectedRepo,
   } = useRepos();
   const searchInputRef = useRef(null);
 
@@ -51,7 +60,6 @@ export default function Navbar() {
     setBrowseMode("all");
     clearFilters();
     setSearchQuery("");
-    if (selectedRepo) closeFullPage();
   };
 
   const handleToggleTheme = () => {
@@ -69,94 +77,91 @@ export default function Navbar() {
 
   const isDarkUi = theme === "dark";
 
+  const iconBtnClass =
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]";
+
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-[#e5e7eb] bg-[#ffffff]/95 backdrop-blur-sm dark:border-[#26292e] dark:bg-[#17191b]/95">
-      <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-3 px-4">
-        {/* Left: Hamburger + Logo */}
-        <div className="flex shrink-0 items-center gap-2.5">
+      <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
+        {/* Left: Menu + Githunt Logo */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setLeftDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] text-base text-[#111827] transition-colors hover:bg-[#e5e7eb] dark:border-[#26292e] dark:bg-[#1f2226] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] text-[#4b5563] transition-colors hover:bg-[#e5e7eb] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:border-[#26292e] dark:bg-[#1f2226] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
           >
-            ≡
+            <MenuIcon size={16} />
           </button>
 
           <Link
             href="/"
             onClick={handleLogoClick}
-            className="flex items-center gap-2 focus:outline-none"
+            aria-label="Githunt home"
+            className="rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#ca8a04] text-xs font-bold text-white shadow-xs">
-              ★
-            </span>
-            <span className="text-[15px] font-bold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
-              Githunt
-            </span>
+            <GithuntLogo size={26} />
           </Link>
         </div>
 
-        {/* Center: Pill Search Input */}
-        <div className="relative max-w-md flex-1">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b7280] dark:text-[#9ca3af]"
-          >
-            <path
-              fillRule="evenodd"
-              d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
-              clipRule="evenodd"
-            />
-          </svg>
+        {/* Center: Search Input */}
+        <div className="relative min-w-0 flex-1 sm:max-w-md">
+          <SearchIcon
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280] dark:text-[#9ca3af]"
+          />
           <input
             ref={searchInputRef}
-            type="search"
+            type="text"
             value={searchQuery}
             onChange={(e) => {
-              setSearchQuery(e.target.value);
-              if (selectedRepo) closeFullPage();
+              const nextVal = e.target.value;
+              setSearchQuery(nextVal);
               if (pathname !== "/" && !pathname?.startsWith("/area/")) {
-                router.push("/");
+                router.push(
+                  nextVal.trim() ? `/?q=${encodeURIComponent(nextVal)}` : "/"
+                );
               }
             }}
-            placeholder="Search repos, topics, languages..."
+            placeholder="Search repos, topics, or languages"
             aria-label="Search repositories"
-            className="h-9 w-full rounded-full bg-[#eaeced] pr-10 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none dark:bg-[#1f2226] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af]"
+            className="h-9 w-full min-w-0 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none sm:pr-12 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-700 dark:focus:bg-[#17191b]"
           />
-          {searchQuery && (
+          {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+              className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
             >
-              ✕
+              <CloseIcon size={13} />
             </button>
+          ) : (
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-[#e5e7eb] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] text-[#6b7280] sm:inline-block dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af]">
+              ⌘K
+            </kbd>
           )}
         </div>
 
-        {/* Right: 4 Icon Buttons */}
+        {/* Right: Secondary Utilities (hidden on mobile -> in LeftDrawer) + Theme Toggle */}
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => setNewsletterOpen(true)}
             aria-label="Newsletter"
             title="Newsletter"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-sm text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+            className={`hidden sm:flex ${iconBtnClass}`}
           >
-            ✉
+            <MailIcon size={16} />
           </button>
 
           <Link
             href="/how"
             aria-label="How Githunt works"
             title="How Githunt works"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-sm text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+            className={`hidden sm:flex ${iconBtnClass}`}
           >
-            ⓘ
+            <InfoIcon size={16} />
           </Link>
 
           <button
@@ -164,9 +169,9 @@ export default function Navbar() {
             onClick={() => setSettingsOpen(true)}
             aria-label="Settings"
             title="Settings"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-sm text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+            className={`hidden sm:flex ${iconBtnClass}`}
           >
-            ⚙
+            <SettingsIcon size={16} />
           </button>
 
           <button
@@ -174,9 +179,9 @@ export default function Navbar() {
             onClick={handleToggleTheme}
             aria-label="Toggle theme"
             title="Toggle light/dark theme"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-sm text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+            className={iconBtnClass}
           >
-            {isDarkUi ? "☀" : "☾"}
+            {isDarkUi ? <SunIcon size={16} /> : <MoonIcon size={16} />}
           </button>
         </div>
       </div>

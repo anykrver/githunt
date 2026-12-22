@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractReposList } from "@/lib/repos";
+import { extractReposList, getRepoPath } from "@/lib/repos";
 
 function escapeXml(value) {
   return String(value || "")
@@ -25,7 +25,7 @@ export async function GET(request) {
 
   const itemsXml = repos
     .map((repo) => {
-      const link = `${origin}/?page=${encodeURIComponent(repo.repo)}`;
+      const link = `${origin}${getRepoPath(repo.repo)}`;
       const title = escapeXml(repo.repo);
       const weekStars = repo.starsThisWeek ?? repo.stars_week ?? 0;
       const description = escapeXml(

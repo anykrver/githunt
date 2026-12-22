@@ -6,6 +6,54 @@ import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { rewriteMarkdownUrl } from "@/lib/repos";
 
+const ALLOWED_HTML_TAGS = new Set([
+  "a", "abbr", "b", "blockquote", "br", "code", "dd", "del", "details",
+  "div", "dl", "dt", "em", "figcaption", "figure", "h1", "h2", "h3", "h4",
+  "h5", "h6", "hr", "i", "img", "ins", "kbd", "li", "mark", "ol", "p",
+  "picture", "pre", "q", "s", "samp", "section", "small", "source", "span",
+  "strong", "sub", "summary", "sup", "table", "tbody", "td", "tfoot", "th",
+  "thead", "tr", "u", "ul", "var", "video",
+]);
+
+function flattenUnknownTags(node) {
+  if (!node || !Array.isArray(node.children)) return;
+  const nextChildren = [];
+  for (const child of node.children) {
+    flattenUnknownTags(child);
+    if (
+      child.type === "element" &&
+      !ALLOWED_HTML_TAGS.has(String(child.tagName || "").toLowerCase())
+    ) {
+      nextChildren.push({ type: "text", value: `<${child.tagName}>` });
+      if (Array.isArray(child.children) && child.children.length > 0) {
+        nextChildren.push(...child.children);
+      }
+    } else {
+      nextChildren.push(child);
+    }
+  }
+  node.children = nextChildren;
+}
+
+function rehypeEscapeUnknownTags() {
+  return (tree) => {
+    flattenUnknownTags(tree);
+  };
+}
+
+function rewriteSrcSet(srcSet, owner, repoName, branch) {
+  if (!srcSet || typeof srcSet !== "string") return srcSet;
+  return srcSet
+    .split(",")
+    .map((entry) => {
+      const parts = entry.trim().split(/\s+/);
+      if (!parts[0]) return entry;
+      const rewritten = rewriteMarkdownUrl(parts[0], owner, repoName, branch);
+      return parts.length > 1 ? `${rewritten} ${parts.slice(1).join(" ")}` : rewritten;
+    })
+    .join(", ");
+}
+
 export default function MarkdownRenderer({
   content,
   owner,
@@ -15,12 +63,12 @@ export default function MarkdownRenderer({
   const components = useMemo(
     () => ({
       h1: ({ children }) => (
-        <h1 className="mt-5 mb-3 border-b border-[#e5e7eb] pb-2 text-lg font-bold text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]">
+        <h1 className="mt-6 mb-3 border-b border-[#e5e7eb] pb-2 text-lg font-semibold text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]">
           {children}
         </h1>
       ),
       h2: ({ children }) => (
-        <h2 className="mt-5 mb-2.5 border-b border-[#e5e7eb] pb-1.5 text-base font-bold text-[#111827] dark:border-[#26292e] dark:text-[#f3f4f6]">
+        <h2 className="mt-5 mb-2.5 border-b border-[#e5e7eb] pb-1.5 text-base font-semibold text-[#111827] dark:border-[#26292e] dark:text-[#f3f4f6]">
           {children}
         </h2>
       ),
@@ -45,11 +93,21 @@ export default function MarkdownRenderer({
             href={resolved}
             target={isAnchor ? undefined : "_blank"}
             rel={isAnchor ? undefined : "noopener noreferrer"}
-            className="text-[#15803d] underline underline-offset-2 hover:opacity-80 dark:text-emerald-400"
+            className="break-words text-[#15803d] underline underline-offset-2 hover:opacity-80 dark:text-emerald-400"
           >
             {children}
           </a>
         );
+      },
+      picture: ({ children, ...props }) => (
+        <picture {...props} className="inline-block max-w-full">
+          {children}
+        </picture>
+      ),
+      source: ({ srcSet, srcset, ...props }) => {
+        const rawSet = srcSet || srcset;
+        const resolvedSet = rewriteSrcSet(rawSet, owner, repoName, branch);
+        return <source {...props} srcSet={resolvedSet} />;
       },
       img: ({ src, alt }) => {
         const resolvedSrc = rewriteMarkdownUrl(src, owner, repoName, branch);
@@ -76,12 +134,12 @@ export default function MarkdownRenderer({
       ),
       li: ({ children }) => <li className="leading-relaxed">{children}</li>,
       blockquote: ({ children }) => (
-        <blockquote className="my-3 border-l-2 border-[#e5e7eb] pl-3 text-sm italic text-[#6b7280] dark:border-[#26292e] dark:text-[#9ca3af]">
+        <blockquote className="my-3 border-l-2 border-[#e5e7eb] pl-3 text-sm text-[#6b7280] dark:border-[#26292e] dark:text-[#9ca3af]">
           {children}
         </blockquote>
       ),
       pre: ({ children }) => (
-        <pre className="my-3 overflow-x-auto rounded-xl border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs leading-relaxed text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6]">
+        <pre className="my-3 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs leading-relaxed text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6]">
           {children}
         </pre>
       ),
@@ -118,13 +176,15 @@ export default function MarkdownRenderer({
   );
 
   return (
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
-      rehypePlugins={[rehypeRaw]}
-      urlTransform={(url) => rewriteMarkdownUrl(url, owner, repoName, branch)}
-      components={components}
-    >
-      {content}
-    </ReactMarkdown>
+    <div className="min-w-0 max-w-full overflow-x-hidden break-words">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw, rehypeEscapeUnknownTags]}
+        urlTransform={(url) => rewriteMarkdownUrl(url, owner, repoName, branch)}
+        components={components}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
   );
 }

@@ -1,11 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
+import { LayersIcon, MessageIcon, SwapIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
 import {
   calculateHeat,
   evaluateSignals,
+  getAlternativePath,
+  getRepoPath,
   splitRepoName,
 } from "@/lib/repos";
 
@@ -21,68 +25,56 @@ const FEATURED_COMMERCIAL = [
 ];
 
 export function AlternativesDiscoveryCard() {
-  const { repos, filters, setFilter, setBrowseMode } = useRepos();
+  const { alternativesCatalog, filters } = useRepos();
 
   const { productList, totalProducts } = useMemo(() => {
-    const byProduct = new Map();
-    for (const r of repos) {
-      for (const prod of r.alternativeTo || []) {
-        const key = prod.trim();
-        if (!key) continue;
-        if (!byProduct.has(key)) byProduct.set(key, []);
-        byProduct.get(key).push(r);
-      }
-    }
-
     const chosen = [];
     const used = new Set();
 
     for (const target of FEATURED_COMMERCIAL) {
-      const matchKey = Array.from(byProduct.keys()).find(
-        (k) => k.toLowerCase() === target.toLowerCase()
+      const match = alternativesCatalog.find(
+        (p) => p.name.toLowerCase() === target.toLowerCase()
       );
-      if (matchKey) {
-        const list = byProduct.get(matchKey);
-        chosen.push({ name: matchKey, count: list.length, repos: list.slice(0, 3) });
-        used.add(matchKey);
+      if (match) {
+        chosen.push(match);
+        used.add(match.name.toLowerCase());
       }
     }
 
-    const remaining = Array.from(byProduct.entries())
-      .filter(([k]) => !used.has(k))
-      .sort((a, b) => b[1].length - a[1].length);
-
-    while (chosen.length < 8 && remaining.length > 0) {
-      const [name, list] = remaining.shift();
-      chosen.push({ name, count: list.length, repos: list.slice(0, 3) });
+    for (const item of alternativesCatalog) {
+      if (chosen.length >= 8) break;
+      if (!used.has(item.name.toLowerCase())) {
+        chosen.push(item);
+        used.add(item.name.toLowerCase());
+      }
     }
 
-    return { productList: chosen.slice(0, 8), totalProducts: byProduct.size };
-  }, [repos]);
+    return {
+      productList: chosen.slice(0, 8),
+      totalProducts: alternativesCatalog.length,
+    };
+  }, [alternativesCatalog]);
 
   if (productList.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+    <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-semibold text-[#15803d] dark:text-emerald-400">
-            ⇄ Alternatives
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#15803d] dark:text-emerald-400">
+            <SwapIcon size={13} />
+            <span>Alternatives</span>
           </div>
-          <h3 className="text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
-            Open source instead of...
+          <h3 className="mt-0.5 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+            Open source instead of
           </h3>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setFilter("alternativeTo", "");
-            setBrowseMode("alternatives");
-          }}
+        <Link
+          href="/alternatives"
           className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
         >
           All {totalProducts} products
-        </button>
+        </Link>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -90,28 +82,25 @@ export function AlternativesDiscoveryCard() {
           const active =
             filters.alternativeTo?.toLowerCase() === prod.name.toLowerCase();
           return (
-            <button
+            <Link
               key={prod.name}
-              type="button"
-              onClick={() =>
-                setFilter("alternativeTo", active ? "" : prod.name)
-              }
-              className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors ${
+              href={getAlternativePath(prod.name)}
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors ${
                 active
-                  ? "border-[#15803d] bg-[#dcfce7]/70 dark:border-emerald-600 dark:bg-emerald-950/50"
+                  ? "border-[#15803d] bg-[#eef7f1] dark:border-emerald-600 dark:bg-[#18281f]"
                   : "border-[#e5e7eb] bg-[#f4f5f6] hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:hover:bg-[#1f2226]"
               }`}
             >
               <div className="min-w-0">
-                <div className="truncate text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
+                <div className="truncate text-xs font-medium text-[#111827] dark:text-[#f3f4f6]">
                   {prod.name}
                 </div>
-                <div className="font-mono text-[10px] text-[#6b7280] dark:text-[#9ca3af]">
+                <div className="font-mono text-[10px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
                   {prod.count} repos
                 </div>
               </div>
               <div className="flex shrink-0 -space-x-1.5">
-                {prod.repos.map((r) => (
+                {prod.repos.slice(0, 3).map((r) => (
                   <OwnerAvatar
                     key={r.repo}
                     owner={splitRepoName(r.repo).owner}
@@ -121,7 +110,7 @@ export function AlternativesDiscoveryCard() {
                   />
                 ))}
               </div>
-            </button>
+            </Link>
           );
         })}
       </div>
@@ -130,7 +119,7 @@ export function AlternativesDiscoveryCard() {
 }
 
 export function BeingDiscussedCard() {
-  const { repos, openPreview } = useRepos();
+  const { repos } = useRepos();
 
   const discussed = useMemo(() => {
     return repos
@@ -147,12 +136,13 @@ export function BeingDiscussedCard() {
   if (discussed.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-      <div className="text-xs font-semibold text-[#b45309] dark:text-amber-400">
-        💬 Being discussed
+    <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+      <div className="flex items-center gap-1.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]">
+        <MessageIcon size={13} />
+        <span>Being discussed</span>
       </div>
-      <h3 className="text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
-        What people are talking about
+      <h3 className="mt-0.5 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        Multiple community picks
       </h3>
 
       <div className="mt-3 divide-y divide-[#e5e7eb] dark:divide-[#26292e]">
@@ -160,33 +150,26 @@ export function BeingDiscussedCard() {
           const { owner, name } = splitRepoName(r.repo);
           const isHn = idx % 2 === 0;
           return (
-            <button
+            <Link
               key={r.repo}
-              type="button"
-              onClick={() => openPreview(r)}
-              className="flex w-full items-start gap-2.5 py-2.5 text-left transition-colors first:pt-0 last:pb-0 hover:opacity-85"
+              href={getRepoPath(r.repo)}
+              className="flex w-full items-start gap-2.5 py-2.5 text-left transition-opacity first:pt-0 last:pb-0 hover:opacity-80"
             >
               <OwnerAvatar owner={owner} ownerId={r.ownerId} size={32} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-bold text-[#111827] dark:text-[#f3f4f6]">
+                  <span className="truncate text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
                     {name}
                   </span>
-                  <span
-                    className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                      isHn
-                        ? "bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300"
-                        : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                    }`}
-                  >
-                    {isHn ? "Y Hacker News" : `r/${r.area || "opensource"}`}
+                  <span className="shrink-0 rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-1.5 py-0.5 text-[10px] font-medium text-[#4b5563] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+                    {isHn ? "Hacker News" : `r/${r.area || "opensource"}`}
                   </span>
                 </div>
                 <p className="mt-0.5 line-clamp-1 text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
                   {r.line || r.description}
                 </p>
               </div>
-            </button>
+            </Link>
           );
         })}
       </div>
@@ -195,8 +178,7 @@ export function BeingDiscussedCard() {
 }
 
 export function CollectionDiscoveryCard() {
-  const { repos, referenceNowMs, setBrowseMode, openPreview, settings } =
-    useRepos();
+  const { repos, referenceNowMs, setBrowseMode, settings } = useRepos();
 
   const stack = useMemo(() => {
     return repos
@@ -220,35 +202,35 @@ export function CollectionDiscoveryCard() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-        <div className="text-xs font-semibold text-[#15803d] dark:text-emerald-400">
-          📚 Collection
+      <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-[#15803d] dark:text-emerald-400">
+          <LayersIcon size={13} />
+          <span>Collection</span>
         </div>
-        <h3 className="text-sm font-bold text-[#111827] dark:text-[#f3f4f6]">
+        <h3 className="mt-0.5 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
           High-signal open-source stack
         </h3>
         <p className="mt-1 text-xs text-[#6b7280] dark:text-[#9ca3af]">
-          Established tools passing every health check.
+          Established tools passing every health check
         </p>
 
         <div className="mt-3 flex items-center gap-1.5">
           {previewItems.map((r) => (
-            <button
+            <Link
               key={r.repo}
-              type="button"
-              onClick={() => openPreview(r)}
+              href={getRepoPath(r.repo)}
               title={r.repo}
-              className="transition-transform hover:scale-105"
+              className="transition-opacity hover:opacity-80"
             >
               <OwnerAvatar
                 owner={splitRepoName(r.repo).owner}
                 ownerId={r.ownerId}
                 size={32}
               />
-            </button>
+            </Link>
           ))}
           {extraCount > 0 && (
-            <span className="flex h-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-2 font-mono text-[11px] font-semibold text-[#6b7280] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+            <span className="flex h-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-2 font-mono text-[11px] font-medium text-[#6b7280] tabular-nums dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
               +{extraCount}
             </span>
           )}
@@ -258,7 +240,7 @@ export function CollectionDiscoveryCard() {
           <button
             type="button"
             onClick={() => setBrowseMode("collections")}
-            className="font-semibold text-[#15803d] hover:underline dark:text-emerald-400"
+            className="font-medium text-[#15803d] hover:underline dark:text-emerald-400"
           >
             See the stack →
           </button>
@@ -273,18 +255,18 @@ export function CollectionDiscoveryCard() {
       </section>
 
       {settings.showGithubListCard && (
-        <section className="rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-          <div className="text-xs font-bold text-[#111827] dark:text-[#f3f4f6]">
+        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+          <div className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
             Source catalog on GitHub
           </div>
           <p className="mt-1 text-xs text-[#6b7280] dark:text-[#9ca3af]">
-            Powered by the open starwire dataset, refreshed every two days.
+            Powered by the open starwire dataset, refreshed every two days
           </p>
           <a
             href="https://github.com/boffti/starwire"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#15803d] hover:underline dark:text-emerald-400"
+            className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
           >
             boffti/starwire ↗
           </a>

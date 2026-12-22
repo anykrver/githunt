@@ -1,5 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import {
+  BookmarkIcon,
+  GitHubIcon,
+  StarIcon,
+  TrendUpIcon,
+} from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
 import {
@@ -7,17 +14,18 @@ import {
   formatRelativeTime,
   getActivityStatus,
   getLanguageColor,
+  getRepoPath,
   isNewRepo,
   splitRepoName,
 } from "@/lib/repos";
 
 export default function RepoRow({ repo, rank }) {
+  const router = useRouter();
   const {
     referenceNowMs,
     settings,
     isSaved,
     toggleSaved,
-    openPreview,
     setSearchQuery,
   } = useRepos();
 
@@ -30,6 +38,7 @@ export default function RepoRow({ repo, rank }) {
     referenceNowMs
   );
   const githubUrl = `https://github.com/${repo.repo}`;
+  const detailPath = getRepoPath(repo.repo);
 
   const topics = Array.from(
     new Set([...(repo.tags || []), ...(repo.topics || [])])
@@ -39,20 +48,20 @@ export default function RepoRow({ repo, rank }) {
     <div
       role="button"
       tabIndex={0}
-      onClick={() => openPreview(repo)}
+      onClick={() => router.push(detailPath)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openPreview(repo);
+          router.push(detailPath);
         }
       }}
-      aria-label={`Preview ${repo.repo}`}
-      className="group cursor-pointer px-4 py-3.5 transition-colors hover:bg-[#f9fafb] focus:bg-[#f9fafb] focus:outline-none dark:hover:bg-[#1f2226]/50 dark:focus:bg-[#1f2226]/50"
+      aria-label={`View ${repo.repo}`}
+      className="group cursor-pointer px-4 py-3.5 transition-colors hover:bg-[#f9fafb] focus-visible:bg-[#f9fafb] focus-visible:outline-none dark:hover:bg-[#1f2226]/50 dark:focus-visible:bg-[#1f2226]/50"
     >
       <div className="flex items-start gap-3">
         {/* Rank + 40x40 Avatar */}
         <div className="flex shrink-0 items-center gap-2.5 pt-0.5">
-          <span className="w-6 text-right font-mono text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+          <span className="w-7 text-right font-mono text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
             {rank}
           </span>
           <OwnerAvatar owner={owner} ownerId={repo.ownerId} size={40} />
@@ -63,11 +72,11 @@ export default function RepoRow({ repo, rank }) {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="truncate text-[15px] font-bold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                <h3 className="truncate text-[15px] font-semibold tracking-tight text-[#111827] group-hover:text-[#15803d] dark:text-[#f3f4f6] dark:group-hover:text-emerald-400">
                   {name}
                 </h3>
                 {isNew && (
-                  <span className="shrink-0 rounded-full bg-[#fef3c7] px-2 py-0.5 text-[10px] font-semibold text-[#b45309] dark:bg-amber-950/70 dark:text-amber-300">
+                  <span className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300">
                     new
                   </span>
                 )}
@@ -80,7 +89,7 @@ export default function RepoRow({ repo, rank }) {
             {/* Right Controls */}
             <div className="flex shrink-0 items-center gap-1.5">
               {settings.showPicksCount && repo.picks > 1 && (
-                <span className="rounded-full bg-[#dcfce7] px-2 py-0.5 text-[11px] font-semibold text-[#15803d] dark:bg-emerald-950/80 dark:text-emerald-400">
+                <span className="rounded-md bg-[#eef7f1] px-2 py-0.5 font-mono text-[11px] font-medium text-[#15803d] tabular-nums dark:bg-[#18281f] dark:text-emerald-400">
                   picked {repo.picks}×
                 </span>
               )}
@@ -94,13 +103,13 @@ export default function RepoRow({ repo, rank }) {
                 onKeyDown={(e) => e.stopPropagation()}
                 aria-pressed={saved}
                 aria-label={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
-                className={`flex h-7 w-7 items-center justify-center rounded-md border text-xs transition-colors ${
+                className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
                   saved
                     ? "border-[#15803d]/40 bg-[#dcfce7] text-[#15803d] dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-400"
                     : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
                 }`}
               >
-                {saved ? "★" : "☆"}
+                <BookmarkIcon size={13} filled={saved} />
               </button>
 
               <a
@@ -110,29 +119,22 @@ export default function RepoRow({ repo, rank }) {
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
                 aria-label={`Open ${repo.repo} on GitHub`}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
               >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                  className="h-3.5 w-3.5"
-                >
-                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-                </svg>
+                <GitHubIcon size={14} />
               </a>
             </div>
           </div>
 
           {/* 1-2 line summary */}
           <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#4b5563] dark:text-[#d1d5db]">
-            {repo.line || repo.description || "No summary available."}
+            {repo.line || repo.description || "No summary available"}
           </p>
 
           {/* Bottom Metadata Line */}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
             <span className="inline-flex items-center gap-1 font-medium text-[#111827] dark:text-[#f3f4f6]">
-              <span className="text-[#ca8a04]">★</span>
+              <StarIcon size={12} filled className="text-[#ca8a04]" />
               <span>{formatNumber(repo.stars)}</span>
             </span>
 
@@ -148,8 +150,9 @@ export default function RepoRow({ repo, rank }) {
             )}
 
             {settings.showStarsGained && (
-              <span className="font-medium text-[#15803d] dark:text-emerald-400">
-                ▲ +{formatNumber(repo.starsThisWeek)} a week
+              <span className="inline-flex items-center gap-1 font-medium text-[#15803d] dark:text-emerald-400">
+                <TrendUpIcon size={12} />
+                <span>+{formatNumber(repo.starsThisWeek)} a week</span>
               </span>
             )}
 
@@ -162,7 +165,7 @@ export default function RepoRow({ repo, rank }) {
             </span>
           </div>
 
-          {/* Topic Pills */}
+          {/* Topic Chips */}
           {settings.showTopics && topics.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {topics.map((topic) => (
@@ -174,7 +177,7 @@ export default function RepoRow({ repo, rank }) {
                     setSearchQuery(topic);
                   }}
                   onKeyDown={(e) => e.stopPropagation()}
-                  className="rounded-full border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-[11px] text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                  className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-[11px] text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
                 >
                   {topic}
                 </button>

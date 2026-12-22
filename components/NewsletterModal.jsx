@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CloseIcon, MailIcon } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 
 export default function NewsletterModal() {
@@ -41,25 +42,25 @@ export default function NewsletterModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-6 text-[#111827] shadow-xl dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
+        className="w-full max-w-md rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-6 text-[#111827] shadow-xl dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
       >
         <div className="flex items-start justify-between">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#dcfce7] text-base text-[#15803d] dark:bg-emerald-950/70 dark:text-emerald-400">
-            ✉
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
+            <MailIcon size={17} />
           </span>
           <button
             type="button"
             onClick={() => setNewsletterOpen(false)}
             aria-label="Close newsletter modal"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-[#6b7280] hover:bg-[#f4f5f6] dark:text-[#9ca3af] dark:hover:bg-[#26292e]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#f4f5f6] dark:text-[#9ca3af] dark:hover:bg-[#26292e]"
           >
-            ✕
+            <CloseIcon size={14} />
           </button>
         </div>
 
         <h2
           id="newsletter-modal-title"
-          className="mt-4 text-lg font-bold tracking-tight"
+          className="mt-4 text-lg font-semibold tracking-tight"
         >
           The best new open source, once a week
         </h2>
@@ -94,7 +95,7 @@ export default function NewsletterModal() {
 
         <div className="mt-4 flex items-center justify-between border-t border-[#e5e7eb] pt-3 text-xs dark:border-[#26292e]">
           <Link
-            href="/"
+            href="/trending"
             onClick={() => {
               setBrowseMode("trending");
               setNewsletterOpen(false);
