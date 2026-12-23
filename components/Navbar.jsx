@@ -123,7 +123,7 @@ export default function Navbar() {
                 );
               }
             }}
-            placeholder="Search repos, topics, or languages"
+            placeholder="Search repos..."
             aria-label="Search repositories"
             className="h-9 w-full min-w-0 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none sm:pr-12 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-700 dark:focus:bg-[#17191b]"
           />

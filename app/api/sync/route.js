@@ -81,6 +81,12 @@ export async function GET() {
           starsThisWeek,
           trendingScore,
           prevRank,
+          lastVerified: normalized.lastVerified || existing?.lastVerified || null,
+          breakdown: normalized.breakdown || existing?.breakdown || null,
+          alternativeTo:
+            normalized.alternativeTo?.length > 0
+              ? normalized.alternativeTo
+              : existing?.alternativeTo || [],
         };
       })
       .filter((item) => Boolean(item.repo));

@@ -15,8 +15,9 @@ import {
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import RankDeltaBadge from "@/components/RankDeltaBadge";
+import RepoBreakdownSection from "@/components/repo/RepoBreakdownSection";
 import { useRepos } from "@/components/RepoProvider";
-import { getSetupWorkflows } from "@/lib/catalogEngine";
+import { buildRepoDescription } from "@/lib/repoDescriptionSchema";
 import {
   calculateTrendingScore,
   computeVitalSigns,
@@ -28,7 +29,6 @@ import {
   formatSlugTitle,
   getActivityStatus,
   getAlternativePath,
-  getInstallCommands,
   getLanguageColor,
   getRepoPath,
   getStarsToday,
@@ -36,39 +36,23 @@ import {
   splitRepoName,
 } from "@/lib/repos";
 
-function buildTldrSummary(repo, setupWorkflows) {
-  const { name } = splitRepoName(repo.repo);
-  const category = repo.subarea
-    ? formatSlugTitle(repo.subarea)
-    : repo.area
-      ? formatAreaLabel(repo.area)
-      : "open-source";
-  const licenseText = repo.license ? `${repo.license}-licensed` : "open-source";
-  const formList = (repo.forms || []).slice(0, 2).map(formatSlugTitle);
-  const formText =
-    formList.length > 0 ? formList.join(" / ").toLowerCase() : "project";
-  const platformText =
-    repo.platforms?.length > 0
-      ? ` for ${repo.platforms.slice(0, 3).map(formatSlugTitle).join(", ")}`
-      : "";
-  const langText = repo.language ? ` written in ${repo.language}` : "";
-  const altText =
-    repo.alternativeTo?.length > 0
-      ? ` Built as an open-source alternative to ${repo.alternativeTo.slice(0, 3).join(", ")}.`
-      : "";
-  const worksText =
-    repo.worksWith?.length > 0
-      ? ` Integrates with ${repo.worksWith.slice(0, 3).map(formatSlugTitle).join(", ")}.`
-      : "";
-  const workflowText =
-    setupWorkflows.length > 0
-      ? ` Workflow: ${setupWorkflows.slice(0, 3).join(", ").toLowerCase()}.`
-      : "";
-
-  return `${name} is a ${licenseText} ${category.toLowerCase()} ${formText}${langText}${platformText}.${altText}${worksText}${workflowText}`.trim();
+function formatVerifiedDate(dateInput) {
+  if (!dateInput) return null;
+  const ts = Date.parse(dateInput);
+  if (Number.isNaN(ts)) return String(dateInput).slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(ts));
+  } catch {
+    return String(dateInput).slice(0, 10);
+  }
 }
 
-export default function RepoDetailView({ repoSlug }) {
+export default function RepoDetailView({ repoSlug, initialRepo = null }) {
   const router = useRouter();
   const {
     repos,
@@ -83,19 +67,23 @@ export default function RepoDetailView({ repoSlug }) {
   } = useRepos();
 
   const repo = useMemo(() => {
-    if (!repoSlug) return null;
+    if (!repoSlug) return initialRepo;
     const lower = repoSlug.toLowerCase();
     const match = repos.find((item) => item.repo.toLowerCase() === lower);
     if (match) return match;
+    if (initialRepo) return initialRepo;
     if (!loading && repoSlug.includes("/")) {
       return normalizeRepo({ repo: repoSlug });
     }
     return null;
-  }, [repos, repoSlug, loading]);
+  }, [repos, repoSlug, initialRepo, loading]);
 
+  const hasCuratedBreakdown = Boolean(repo?.breakdown);
   const [copiedKey, setCopiedKey] = useState(null);
-  const [selectedInstallTab, setSelectedInstallTab] = useState(null);
-  const [readmeExpanded, setReadmeExpanded] = useState(true);
+  const [readmeToggleState, setReadmeToggleState] = useState({
+    repo: null,
+    expanded: null,
+  });
   const [readmeState, setReadmeState] = useState({
     repo: null,
     status: "idle",
@@ -136,41 +124,54 @@ export default function RepoDetailView({ repoSlug }) {
     return () => controller.abort();
   }, [repo]);
 
+  const structured = useMemo(
+    () => (repo ? buildRepoDescription(repo, referenceNowMs) : null),
+    [repo, referenceNowMs]
+  );
+
   const vitals = useMemo(
     () => (repo ? computeVitalSigns(repo, repos) : null),
     [repo, repos]
   );
 
-  const installMeta = useMemo(
-    () => (repo ? getInstallCommands(repo.repo, repo.language) : null),
-    [repo]
-  );
-
   const primaryAlternativeEntry = useMemo(() => {
     if (!repo?.alternativeTo?.length) return null;
-    const target = repo.alternativeTo[0].toLowerCase();
+    for (const altName of repo.alternativeTo) {
+      const target = altName.toLowerCase();
+      const entry = alternativesCatalog.find(
+        (cand) => cand.name.toLowerCase() === target
+      );
+      if (entry && entry.repos.some((item) => item.repo !== repo.repo)) {
+        return entry;
+      }
+    }
+    const firstTarget = repo.alternativeTo[0].toLowerCase();
     return (
-      alternativesCatalog.find((entry) => entry.name.toLowerCase() === target) ||
-      null
+      alternativesCatalog.find(
+        (entry) => entry.name.toLowerCase() === firstTarget
+      ) || null
     );
   }, [repo, alternativesCatalog]);
 
-  const relatedDiscoveryRepos = useMemo(() => {
-    if (!repo) return [];
-    if (primaryAlternativeEntry) {
-      return primaryAlternativeEntry.repos
-        .filter((item) => item.repo !== repo.repo)
-        .slice(0, 4);
+  const alternativeCards = useMemo(() => {
+    if (!repo || !repo.alternativeTo?.length) return [];
+    const seen = new Set([repo.repo.toLowerCase()]);
+    const collected = [];
+    for (const altName of repo.alternativeTo) {
+      const entry = alternativesCatalog.find(
+        (cand) => cand.name.toLowerCase() === altName.toLowerCase()
+      );
+      if (!entry) continue;
+      for (const peer of entry.repos) {
+        if (collected.length >= 4) break;
+        const lower = peer.repo.toLowerCase();
+        if (seen.has(lower)) continue;
+        seen.add(lower);
+        collected.push(peer);
+      }
     }
-    return (vitals?.topPeers || [])
-      .filter((item) => item.repo !== repo.repo)
-      .slice(0, 4);
-  }, [repo, primaryAlternativeEntry, vitals]);
-
-  const sidebarSpotlightRepos = useMemo(
-    () => relatedDiscoveryRepos.slice(0, 3),
-    [relatedDiscoveryRepos]
-  );
+    return collected;
+  }, [repo, alternativesCatalog]);
 
   const categoryCards = useMemo(() => {
     if (!repo || !globalAreas?.length) return [];
@@ -184,7 +185,7 @@ export default function RepoDetailView({ repoSlug }) {
     );
     if (currentArea) ordered.push(currentArea);
     for (const areaItem of globalAreas) {
-      if (ordered.length >= 2) break;
+      if (ordered.length >= 3) break;
       const candidateSlug = getAreaSlug(areaItem);
       if (
         candidateSlug &&
@@ -222,13 +223,13 @@ export default function RepoDetailView({ repoSlug }) {
             <div className="h-44 rounded-xl bg-[#ffffff] dark:bg-[#17191b]" />
             <div className="h-64 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
           </div>
-          <div className="h-80 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+          <div className="h-72 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
         </div>
       </main>
     );
   }
 
-  if (!repo || !vitals || !installMeta) {
+  if (!repo || !structured || !vitals) {
     return (
       <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-12 text-center">
         <h1 className="text-lg font-semibold text-[#111827] dark:text-[#f3f4f6]">
@@ -249,26 +250,26 @@ export default function RepoDetailView({ repoSlug }) {
 
   const { owner, name } = splitRepoName(repo.repo);
   const saved = isSaved(repo.repo);
-  const githubUrl = `https://github.com/${repo.repo}`;
+  const githubUrl = structured.header.githubUrl;
   const activity = getActivityStatus(repo.pushedAt, referenceNowMs);
   const updatedLabel = formatRelativeTime(
     repo.pushedAt || repo.firstSeen,
     referenceNowMs
   );
+  const verifiedLabel = formatVerifiedDate(structured.header.lastVerified);
   const starsToday = getStarsToday(repo);
-  const setupWorkflows = getSetupWorkflows(repo);
   const allTopics = Array.from(
     new Set([...(repo.tags || []), ...(repo.topics || [])])
   );
 
-  const activeTab = selectedInstallTab || installMeta.recommended;
-  const activeInstall =
-    installMeta.commands[activeTab] || installMeta.commands.git;
+  const readmeExpanded =
+    readmeToggleState.repo === repo.repo && readmeToggleState.expanded !== null
+      ? readmeToggleState.expanded
+      : !hasCuratedBreakdown;
+
   const isReadmeLoading = readmeState.repo !== repo.repo;
 
   const badgeSnippet = `[![Featured on Githunt](https://img.shields.io/badge/Githunt-worth%20a%20look-15803d)](${typeof window !== "undefined" ? window.location.href : `https://githunt-vert.vercel.app${getRepoPath(repo.repo)}`})`;
-
-  const tldrText = buildTldrSummary(repo, setupWorkflows);
 
   const comparisonRows = (() => {
     const others = vitals.topPeers
@@ -309,7 +310,7 @@ export default function RepoDetailView({ repoSlug }) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-16">
+    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
       {/* Breadcrumb Bar */}
       <nav
         aria-label="Breadcrumb"
@@ -366,11 +367,11 @@ export default function RepoDetailView({ repoSlug }) {
         </button>
       </nav>
 
-      {/* Two-Column Editorial Grid */}
+      {/* Top Two-Column Editorial Zone */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-14">
-        {/* Left Main Editorial Column */}
+        {/* Left Primary Column */}
         <div className="min-w-0 space-y-8">
-          {/* Borderless Product Hero */}
+          {/* 1. Header & Metadata */}
           <header className="min-w-0">
             <div className="flex items-start gap-4 sm:gap-5">
               <OwnerAvatar
@@ -381,15 +382,18 @@ export default function RepoDetailView({ repoSlug }) {
               />
               <div className="min-w-0 flex-1 pt-0.5">
                 <h1 className="break-words text-3xl font-semibold leading-tight tracking-tight text-[#111827] sm:text-4xl dark:text-[#f3f4f6]">
-                  {name}
+                  {structured.header.name}
                 </h1>
 
-                {repo.alternativeTo?.length > 0 ? (
+                {structured.header.alternativeTo.length > 0 ? (
                   <p className="mt-1.5 text-base font-medium leading-7 text-[#4b5563] dark:text-[#9ca3af]">
-                    Open-source alternative to{" "}
-                    {repo.alternativeTo.map((product, idx) => (
+                    Open source alternative to{" "}
+                    {structured.header.alternativeTo.map((product, idx) => (
                       <Fragment key={product}>
-                        {idx > 0 && ", "}
+                        {idx > 0 &&
+                          (idx === structured.header.alternativeTo.length - 1
+                            ? " and "
+                            : ", ")}
                         <Link
                           href={getAlternativePath(product)}
                           className="border-b border-[#d1d5db] text-[#111827] transition-colors hover:border-[#15803d] hover:text-[#15803d] dark:border-[#4b5563] dark:text-[#f3f4f6] dark:hover:border-emerald-400 dark:hover:text-emerald-400"
@@ -407,7 +411,7 @@ export default function RepoDetailView({ repoSlug }) {
               </div>
             </div>
 
-            {/* Project Facts (2 clean lines, tabular-nums) */}
+            {/* Project Facts Badges */}
             <div
               aria-label="Project facts"
               className="mt-5 space-y-1.5 text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]"
@@ -415,7 +419,7 @@ export default function RepoDetailView({ repoSlug }) {
               <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
                 <span className="inline-flex items-center gap-1 font-medium text-[#111827] dark:text-[#f3f4f6]">
                   <StarIcon size={13} filled className="text-[#ca8a04]" />
-                  <span>{formatNumber(repo.stars)} stars</span>
+                  <span>{formatCompactNumber(repo.stars)} stars</span>
                 </span>
 
                 {(starsToday > 0 || repo.starsThisWeek > 0) && (
@@ -443,17 +447,18 @@ export default function RepoDetailView({ repoSlug }) {
                         : ""
                     }
                   >
-                    Updated {updatedLabel}
+                    {structured.header.activityLabel}
                   </span>
                 </span>
 
-                <span>{formatNumber(repo.forks)} forks</span>
+                {repo.pushedAt && <span>Last push {updatedLabel}</span>}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px]">
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-[11px]">
+                {verifiedLabel && <span>Last verified {verifiedLabel}</span>}
                 {repo.rank && (
                   <span className="inline-flex items-center gap-1.5 text-[#111827] dark:text-[#e5e7eb]">
-                    <span>Rank #{repo.rank}</span>
+                    <span>Global rank #{repo.rank}</span>
                     <RankDeltaBadge delta={repo.rankDelta} />
                   </span>
                 )}
@@ -467,30 +472,19 @@ export default function RepoDetailView({ repoSlug }) {
                     <span>{repo.language}</span>
                   </span>
                 )}
-                {repo.firstSeen && <span>Picked {repo.firstSeen}</span>}
-                {repo.createdAt && (
-                  <span>Created {repo.createdAt.slice(0, 10)}</span>
-                )}
               </div>
             </div>
 
-            {/* Pitch */}
-            <div className="mt-4 max-w-[68ch] space-y-2">
-              <p className="text-base leading-7 text-[#111827] dark:text-[#e5e7eb]">
-                {repo.line || repo.description || "No summary provided."}
-              </p>
-              {repo.description && repo.line && repo.description !== repo.line && (
-                <p className="text-sm leading-6 text-[#4b5563] dark:text-[#9ca3af]">
-                  {repo.description}
-                </p>
-              )}
-            </div>
+            {/* Single Concise Tagline */}
+            <p className="mt-4 max-w-[68ch] text-base leading-7 text-[#111827] dark:text-[#e5e7eb]">
+              {structured.header.tagline}
+            </p>
 
-            {/* CTA Action Row (Freefall split-button pattern) */}
+            {/* Primary CTA Buttons */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              {repo.homepage && (
+              {structured.header.websiteUrl && (
                 <a
-                  href={repo.homepage}
+                  href={structured.header.websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-10 items-center gap-2 rounded-md bg-[#15803d] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
@@ -505,7 +499,7 @@ export default function RepoDetailView({ repoSlug }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`inline-flex h-10 items-center overflow-hidden rounded-md text-xs font-medium transition-colors ${
-                  repo.homepage
+                  structured.header.websiteUrl
                     ? "border border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
                     : "bg-[#15803d] font-semibold text-white hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
                 }`}
@@ -516,12 +510,12 @@ export default function RepoDetailView({ repoSlug }) {
                 </span>
                 <span
                   className={`inline-flex h-full items-center gap-1 border-l px-3 font-mono tabular-nums ${
-                    repo.homepage
+                    structured.header.websiteUrl
                       ? "border-[#e5e7eb] text-[#4b5563] dark:border-[#26292e] dark:text-[#d1d5db]"
                       : "border-white/20 dark:border-[#09120c]/20"
                   }`}
                 >
-                  <StarIcon size={12} filled={!repo.homepage} />
+                  <StarIcon size={12} filled={!structured.header.websiteUrl} />
                   <span>{formatCompactNumber(repo.stars)}</span>
                 </span>
               </a>
@@ -557,120 +551,53 @@ export default function RepoDetailView({ repoSlug }) {
             </div>
           </header>
 
-          {/* TL;DR Left-Accent Callout (matching Freefall TL;DR) */}
+          {/* 2. TL;DR Callout */}
           <section
             aria-label="TL;DR"
-            className="max-w-[68ch] border-l-2 border-l-[#15803d] py-1 pl-5 dark:border-l-emerald-500"
+            className="max-w-[68ch] border-l-2 border-l-[#15803d] py-0.5 pl-5 dark:border-l-emerald-500"
           >
             <div className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#15803d] dark:text-emerald-400">
               TL;DR
             </div>
-            <p className="mt-2 text-sm leading-6 text-[#374151] dark:text-[#d1d5db]">
-              {tldrText}
+            <p className="mt-1.5 text-sm leading-6 text-[#374151] dark:text-[#d1d5db]">
+              {structured.tldr}
             </p>
           </section>
 
-          {/* Quick Start Install Snippet */}
-          <section className="min-w-0">
-            <h2 className="mb-3 text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
-              Quick start
-            </h2>
+          {/* 3. Expandable Full Breakdown Container */}
+          <RepoBreakdownSection
+            breakdown={structured.breakdown}
+            repoName={structured.header.name}
+            defaultExpanded={false}
+          />
 
-            <div className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e7eb] bg-[#f9fafb] px-4 py-2 dark:border-[#26292e] dark:bg-[#111315]">
-                <div className="flex flex-wrap items-center gap-1">
-                  {Object.values(installMeta.commands).map((cmd) => {
-                    const active = activeTab === cmd.id;
-                    return (
-                      <button
-                        key={cmd.id}
-                        type="button"
-                        onClick={() => setSelectedInstallTab(cmd.id)}
-                        className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors ${
-                          active
-                            ? "bg-[#eef7f1] font-semibold text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                            : "text-[#6b7280] hover:bg-[#eaeced] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
-                        }`}
-                      >
-                        {cmd.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopyText("install", activeInstall.command)}
-                  className="shrink-0 rounded-md border border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1 font-mono text-[11px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-                >
-                  {copiedKey === "install" ? "Copied" : "Copy"}
-                </button>
-              </div>
-
-              <div className="flex min-w-0 items-center px-4 py-3">
-                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-[#111827] dark:text-[#f3f4f6]">
-                  {activeInstall.command}
-                </code>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 border-t border-[#e5e7eb] bg-[#f9fafb] px-4 py-2.5 text-xs sm:grid-cols-4 dark:border-[#26292e] dark:bg-[#111315]">
-                <a
-                  href={`${githubUrl}/archive/HEAD.zip`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-                >
-                  Download ZIP
-                </a>
-                <a
-                  href={`${githubUrl}/releases`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-                >
-                  Releases ↗
-                </a>
-                <a
-                  href={`${githubUrl}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-                >
-                  Good first issues
-                </a>
-                <button
-                  type="button"
-                  onClick={() => handleCopyText("badge", badgeSnippet)}
-                  className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-                >
-                  {copiedKey === "badge" ? "Copied badge" : "Copy badge"}
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* Expandable Full Documentation Card */}
+          {/* Live GitHub README Accordion */}
           <section className="min-w-0 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
             <button
               type="button"
-              onClick={() => setReadmeExpanded((prev) => !prev)}
+              onClick={() =>
+                setReadmeToggleState({
+                  repo: repo.repo,
+                  expanded: !readmeExpanded,
+                })
+              }
               aria-expanded={readmeExpanded}
               className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#f9fafb] dark:hover:bg-[#1c1f23]"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                    {readmeExpanded ? "Repository README" : "Read the full README"}
+                    {readmeExpanded ? "GitHub README" : "View GitHub README"}
                   </span>
                   {readmeState.repo === repo.repo &&
                     readmeState.status === "loaded" && (
                       <span className="rounded border border-[#e5e7eb] bg-[#f4f5f6] px-1.5 py-0.5 font-mono text-[10px] text-[#6b7280] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
-                        {readmeState.branch}
+                        README.md · {readmeState.branch}
                       </span>
                     )}
                 </div>
                 <p className="mt-0.5 text-xs text-[#6b7280] dark:text-[#9ca3af]">
-                  Project documentation, installation, and usage guide from GitHub
+                  Original README documentation fetched directly from {repo.repo}
                 </p>
               </div>
 
@@ -683,8 +610,8 @@ export default function RepoDetailView({ repoSlug }) {
             </button>
 
             {readmeExpanded && (
-              <div className="border-t border-[#e5e7eb] px-5 py-5 dark:border-[#26292e]">
-                <div className="max-w-[70ch]">
+              <div className="border-t border-[#e5e7eb] px-5 py-6 sm:px-6 dark:border-[#26292e]">
+                <div className="max-w-[68ch]">
                   {isReadmeLoading ? (
                     <div className="space-y-2.5 py-2">
                       <div className="h-5 w-1/3 rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
@@ -716,44 +643,154 @@ export default function RepoDetailView({ repoSlug }) {
               </div>
             )}
           </section>
+        </div>
 
-          {/* Looking for More (4-Card Alternative / Peer Grid matching Freefall) */}
-          {relatedDiscoveryRepos.length > 0 && (
-            <section className="min-w-0">
-              <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
-                    Looking for more
-                  </div>
-                  <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
-                    {primaryAlternativeEntry
-                      ? `Other ways to replace ${primaryAlternativeEntry.name}`
-                      : `More top tools in ${repo.subarea ? formatSlugTitle(repo.subarea) : formatAreaLabel(repo.area)}`}
-                  </h2>
+        {/* Sticky Right 320px Rail */}
+        <aside className="min-w-0 space-y-5 lg:sticky lg:top-20">
+          <section className="space-y-4 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+            <div>
+              <h2 className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
+                Repository links
+              </h2>
+              <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+                <a
+                  href={`${githubUrl}/archive/HEAD.zip`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-[#e5e7eb] bg-[#f9fafb] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                >
+                  Download ZIP
+                </a>
+                <a
+                  href={`${githubUrl}/releases`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-[#e5e7eb] bg-[#f9fafb] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                >
+                  Releases ↗
+                </a>
+                <a
+                  href={`${githubUrl}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-[#e5e7eb] bg-[#f9fafb] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                >
+                  Good first issues
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopyText("badge", badgeSnippet)}
+                  className="rounded-md border border-[#e5e7eb] bg-[#f9fafb] px-3 py-1.5 font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                >
+                  {copiedKey === "badge" ? "Copied badge" : "Copy badge"}
+                </button>
+              </div>
+            </div>
+
+            {structured.header.alternativeTo.length > 0 && (
+              <div className="border-t border-[#e5e7eb] pt-4 dark:border-[#26292e]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
+                  <SwapIcon
+                    size={13}
+                    className="text-[#15803d] dark:text-emerald-400"
+                  />
+                  <span>Replaces</span>
                 </div>
-
-                {primaryAlternativeEntry ? (
-                  <Link
-                    href={getAlternativePath(primaryAlternativeEntry.name)}
-                    className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
-                  >
-                    All {primaryAlternativeEntry.count} {primaryAlternativeEntry.name}{" "}
-                    alternatives →
-                  </Link>
-                ) : (
-                  repo.area && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {structured.header.alternativeTo.map((product) => (
                     <Link
-                      href={`/area/${encodeURIComponent(repo.area)}${repo.subarea ? `?sa=${encodeURIComponent(repo.subarea)}` : ""}`}
-                      className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+                      key={product}
+                      href={getAlternativePath(product)}
+                      className="rounded-md border border-[#15803d]/35 bg-[#eef7f1] px-2.5 py-1 text-xs font-medium text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:border-emerald-800 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
                     >
-                      Explore {formatAreaLabel(repo.area)} →
+                      {product}
                     </Link>
-                  )
-                )}
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {allTopics.length > 0 && (
+              <div className="border-t border-[#e5e7eb] pt-4 dark:border-[#26292e]">
+                <h2 className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
+                  Topics
+                </h2>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {allTopics.map((topic) => (
+                    <Link
+                      key={topic}
+                      href={`/?q=${encodeURIComponent(topic)}`}
+                      onClick={() => setSearchQuery(topic)}
+                      className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-xs text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                    >
+                      {topic}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+            <h2 className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+              New open-source projects by email
+            </h2>
+            <p className="mt-1 text-xs leading-5 text-[#6b7280] dark:text-[#9ca3af]">
+              Daily momentum picks across areas, gathered without noise.
+            </p>
+            <button
+              type="button"
+              onClick={() => setNewsletterOpen(true)}
+              className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#15803d] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
+            >
+              <MailIcon size={13} />
+              <span>Subscribe</span>
+            </button>
+
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#e5e7eb] pt-3 dark:border-[#26292e]">
+              <a
+                href={`https://hn.algolia.com/?q=${encodeURIComponent(repo.repo)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-md border border-[#e5e7eb] bg-[#f9fafb] px-3 py-1.5 text-center text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+              >
+                Hacker News ↗
+              </a>
+              <a
+                href={`https://www.reddit.com/search/?q=${encodeURIComponent(repo.repo)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-md border border-[#e5e7eb] bg-[#f9fafb] px-3 py-1.5 text-center text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+              >
+                Reddit ↗
+              </a>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      {/* Full-Width Related Alternatives & Categories Band */}
+      {(alternativeCards.length > 0 ||
+        comparisonRows.length > 1 ||
+        categoryCards.length > 0) && (
+        <div className="mt-12 space-y-10 border-t border-[#e5e7eb] pt-10 dark:border-[#26292e]">
+          {alternativeCards.length > 0 && primaryAlternativeEntry && (
+            <section className="min-w-0">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <h2 className="text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                  Other ways to replace {primaryAlternativeEntry.name}
+                </h2>
+                <Link
+                  href={getAlternativePath(primaryAlternativeEntry.name)}
+                  className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+                >
+                  All {primaryAlternativeEntry.count}{" "}
+                  {primaryAlternativeEntry.name} alternatives →
+                </Link>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {relatedDiscoveryRepos.map((peer, idx) => {
+                {alternativeCards.map((peer) => {
                   const { owner: peerOwner, name: peerName } = splitRepoName(
                     peer.repo
                   );
@@ -774,16 +811,13 @@ export default function RepoDetailView({ repoSlug }) {
                             <div className="truncate text-[15px] font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
                               {peerName}
                             </div>
-                            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
-                              #{idx + 2} in{" "}
-                              {repo.subarea
-                                ? formatSlugTitle(repo.subarea)
-                                : "category"}
+                            <div className="truncate font-mono text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
+                              {peerOwner}
                             </div>
                           </div>
                         </div>
 
-                        <p className="mt-3 line-clamp-3 text-xs leading-5 text-[#6b7280] dark:text-[#9ca3af]">
+                        <p className="mt-3 line-clamp-2 text-xs leading-5 text-[#6b7280] dark:text-[#9ca3af]">
                           {peer.line || peer.description}
                         </p>
                       </div>
@@ -803,17 +837,29 @@ export default function RepoDetailView({ repoSlug }) {
             </section>
           )}
 
-          {/* Peer Comparison Table */}
           {comparisonRows.length > 1 && (
             <section className="min-w-0">
-              <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-                <h2 className="text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
-                  How it compares{" "}
-                  {repo.subarea ? `in ${formatSlugTitle(repo.subarea)}` : ""}
-                </h2>
-                <span className="font-mono text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
-                  #{vitals.subareaRank} of {vitals.subareaTotal}
-                </span>
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 className="text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                    Top tools{" "}
+                    {repo.subarea ? `in ${formatSlugTitle(repo.subarea)}` : ""}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                    Ranked #{vitals.subareaRank} of {vitals.subareaTotal} in{" "}
+                    {repo.subarea
+                      ? formatSlugTitle(repo.subarea)
+                      : formatAreaLabel(repo.area)}
+                  </p>
+                </div>
+                {repo.area && (
+                  <Link
+                    href={`/area/${encodeURIComponent(repo.area)}${repo.subarea ? `?sa=${encodeURIComponent(repo.subarea)}` : ""}`}
+                    className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+                  >
+                    Browse all {vitals.subareaTotal} →
+                  </Link>
+                )}
               </div>
 
               <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
@@ -858,7 +904,7 @@ export default function RepoDetailView({ repoSlug }) {
                         </td>
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-14 overflow-hidden rounded-full bg-[#e5e7eb] dark:bg-[#26292e]">
+                            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#e5e7eb] dark:bg-[#26292e]">
                               <div
                                 className="h-full rounded-full bg-[#15803d] dark:bg-emerald-500"
                                 style={{ width: `${starsPct}%` }}
@@ -886,19 +932,13 @@ export default function RepoDetailView({ repoSlug }) {
             </section>
           )}
 
-          {/* By Category Cards Grid */}
           {categoryCards.length > 0 && (
             <section className="min-w-0">
-              <div className="mb-3">
-                <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
-                  By Category
-                </div>
-                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
-                  Open-source tools in these areas
-                </h2>
-              </div>
+              <h2 className="mb-4 text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                Explore by area
+              </h2>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {categoryCards.map((areaCard) => (
                   <Link
                     key={areaCard.slug}
@@ -924,168 +964,7 @@ export default function RepoDetailView({ repoSlug }) {
             </section>
           )}
         </div>
-
-        {/* Right 320px Rail (Freefall-aligned: Similar Tools + Replacements/Topics + Digest) */}
-        <aside className="min-w-0 space-y-5">
-          {/* Card Stack 1: Related Tools in Category */}
-          {sidebarSpotlightRepos.length > 0 && (
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
-                  Similar Tools
-                </h2>
-                {repo.area && (
-                  <Link
-                    href={`/area/${encodeURIComponent(repo.area)}${repo.subarea ? `?sa=${encodeURIComponent(repo.subarea)}` : ""}`}
-                    className="text-[11px] font-medium text-[#15803d] hover:underline dark:text-emerald-400"
-                  >
-                    View all →
-                  </Link>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {sidebarSpotlightRepos.map((peer) => {
-                  const { owner: peerOwner, name: peerName } = splitRepoName(
-                    peer.repo
-                  );
-                  return (
-                    <Link
-                      key={peer.repo}
-                      href={getRepoPath(peer.repo)}
-                      className="block rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23]"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <OwnerAvatar
-                            owner={peerOwner}
-                            ownerId={peer.ownerId}
-                            size={40}
-                          />
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
-                              {peerName}
-                            </div>
-                            <div className="truncate font-mono text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
-                              {peerOwner}
-                            </div>
-                          </div>
-                        </div>
-                        <span
-                          aria-hidden="true"
-                          className="shrink-0 text-xs text-[#6b7280] dark:text-[#9ca3af]"
-                        >
-                          ↗
-                        </span>
-                      </div>
-
-                      <p className="mt-2.5 line-clamp-2 text-xs leading-5 text-[#4b5563] dark:text-[#9ca3af]">
-                        {peer.line || peer.description}
-                      </p>
-
-                      <div className="mt-3 flex items-center gap-3 font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
-                        <span>☆ {formatNumber(peer.stars)}</span>
-                        {peer.license && <span>· {peer.license}</span>}
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* Card 2: Replaces & Topics */}
-          {(repo.alternativeTo?.length > 0 || allTopics.length > 0) && (
-            <section className="space-y-4 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-              {repo.alternativeTo?.length > 0 && (
-                <div>
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
-                    <SwapIcon
-                      size={12}
-                      className="text-[#15803d] dark:text-emerald-400"
-                    />
-                    <span>Replaces</span>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {repo.alternativeTo.map((product) => (
-                      <Link
-                        key={product}
-                        href={getAlternativePath(product)}
-                        className="rounded-md border border-[#15803d]/35 bg-[#eef7f1] px-2.5 py-1 text-xs font-medium text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:border-emerald-800 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
-                      >
-                        {product}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {allTopics.length > 0 && (
-                <div
-                  className={
-                    repo.alternativeTo?.length > 0
-                      ? "border-t border-[#e5e7eb] pt-4 dark:border-[#26292e]"
-                      : ""
-                  }
-                >
-                  <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
-                    Topics
-                  </h2>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {allTopics.map((topic) => (
-                      <Link
-                        key={topic}
-                        href={`/?q=${encodeURIComponent(topic)}`}
-                        onClick={() => setSearchQuery(topic)}
-                        className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-xs text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                      >
-                        {topic}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* Card 3: Digest & Community */}
-          <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-            <h2 className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
-              New open-source projects by email
-            </h2>
-            <p className="mt-1 text-xs leading-5 text-[#6b7280] dark:text-[#9ca3af]">
-              High-momentum open-source releases, gathered and ranked daily.
-            </p>
-            <button
-              type="button"
-              onClick={() => setNewsletterOpen(true)}
-              className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#15803d] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
-            >
-              <MailIcon size={13} />
-              <span>Subscribe</span>
-            </button>
-
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#e5e7eb] pt-3 dark:border-[#26292e]">
-              <a
-                href={`https://hn.algolia.com/?q=${encodeURIComponent(repo.repo)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 text-center text-xs font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-              >
-                Hacker News ↗
-              </a>
-              <a
-                href={`https://www.reddit.com/search/?q=${encodeURIComponent(repo.repo)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 text-center text-xs font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-              >
-                Reddit ↗
-              </a>
-            </div>
-          </section>
-        </aside>
-      </div>
+      )}
     </main>
   );
 }

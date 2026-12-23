@@ -161,8 +161,17 @@ def merge_repo_record(raw: dict, existing: dict | None) -> dict:
             "starsThisWeek": stars_week,
             "trending": bool(merged.get("trending", False)),
             "starsWhenPicked": to_opt_int(merged.get("starsWhenPicked")),
+            "lastVerified": existing.get("lastVerified") if existing and not merged.get("lastVerified") else merged.get("lastVerified"),
         }
     )
+
+    if existing:
+        # Preserve local curated breakdown and curated alternative mappings if upstream lacks them
+        if existing.get("breakdown") and not raw.get("breakdown"):
+            merged["breakdown"] = existing["breakdown"]
+        if existing.get("alternativeTo") and not raw.get("alternativeTo"):
+            merged["alternativeTo"] = to_str_list(existing["alternativeTo"])
+
     return merged
 
 

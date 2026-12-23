@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { Suspense } from "react";
 import RepoDetailView from "@/components/repo/RepoDetailView";
-import { extractReposList } from "@/lib/repos";
+import { extractReposList, normalizeRepo } from "@/lib/repos";
 
 async function findRepoMeta(owner, name) {
   const target = `${decodeURIComponent(owner)}/${decodeURIComponent(name)}`.toLowerCase();
@@ -32,7 +32,9 @@ export async function generateMetadata({ params }) {
 async function RepoDetailRouteContent({ params }) {
   const { owner, name } = await params;
   const slug = `${decodeURIComponent(owner)}/${decodeURIComponent(name)}`;
-  return <RepoDetailView repoSlug={slug} />;
+  const match = await findRepoMeta(owner, name);
+  const initialRepo = match ? normalizeRepo(match) : null;
+  return <RepoDetailView repoSlug={slug} initialRepo={initialRepo} />;
 }
 
 export default function RepoDetailPage({ params }) {

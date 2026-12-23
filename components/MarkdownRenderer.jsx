@@ -63,22 +63,22 @@ export default function MarkdownRenderer({
   const components = useMemo(
     () => ({
       h1: ({ children }) => (
-        <h1 className="mt-6 mb-3 border-b border-[#e5e7eb] pb-2 text-lg font-semibold text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]">
+        <h1 className="mt-8 mb-3 text-xl font-semibold tracking-tight text-[#111827] first:mt-0 dark:text-[#f3f4f6]">
           {children}
         </h1>
       ),
       h2: ({ children }) => (
-        <h2 className="mt-5 mb-2.5 border-b border-[#e5e7eb] pb-1.5 text-base font-semibold text-[#111827] dark:border-[#26292e] dark:text-[#f3f4f6]">
+        <h2 className="mt-7 mb-2.5 text-base font-semibold tracking-tight text-[#111827] first:mt-0 dark:text-[#f3f4f6]">
           {children}
         </h2>
       ),
       h3: ({ children }) => (
-        <h3 className="mt-4 mb-2 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        <h3 className="mt-5 mb-2 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
           {children}
         </h3>
       ),
       p: ({ children }) => (
-        <p className="my-2.5 text-sm leading-6 text-[#374151] dark:text-[#d1d5db]">
+        <p className="my-3 text-[14.5px] leading-[1.7] text-[#374151] dark:text-[#d1d5db]">
           {children}
         </p>
       ),
@@ -112,13 +112,20 @@ export default function MarkdownRenderer({
       img: ({ src, alt }) => {
         const resolvedSrc = rewriteMarkdownUrl(src, owner, repoName, branch);
         if (!resolvedSrc) return null;
+        const isBadge =
+          /\.svg(\?|$)/i.test(resolvedSrc) ||
+          /shields\.io|badgen\.net|badge|sponsor/i.test(resolvedSrc);
         return (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={resolvedSrc}
             alt={alt || ""}
             loading="lazy"
-            className="my-2 inline-block max-w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112]"
+            className={
+              isBadge
+                ? "my-1 mr-1.5 inline-block h-auto max-w-full align-middle"
+                : "my-3 inline-block h-auto max-w-full rounded-lg"
+            }
           />
         );
       },
@@ -152,19 +159,19 @@ export default function MarkdownRenderer({
         );
       },
       table: ({ children }) => (
-        <div className="my-3 overflow-x-auto">
-          <table className="w-full border-collapse border border-[#e5e7eb] text-left text-xs text-[#374151] dark:border-[#26292e] dark:text-[#d1d5db]">
+        <div className="my-4 overflow-x-auto rounded-lg border border-[#e5e7eb] dark:border-[#26292e]">
+          <table className="w-full border-collapse text-left text-xs text-[#374151] dark:text-[#d1d5db]">
             {children}
           </table>
         </div>
       ),
       th: ({ children }) => (
-        <th className="border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 font-semibold text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6]">
+        <th className="border-b border-[#e5e7eb] bg-[#f9fafb] px-3.5 py-2 font-semibold text-[#111827] dark:border-[#26292e] dark:bg-[#111315] dark:text-[#f3f4f6]">
           {children}
         </th>
       ),
       td: ({ children }) => (
-        <td className="border border-[#e5e7eb] px-3 py-1.5 dark:border-[#26292e]">
+        <td className="border-t border-[#e5e7eb] px-3.5 py-2 dark:border-[#26292e]">
           {children}
         </td>
       ),
