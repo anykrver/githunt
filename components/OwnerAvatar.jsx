@@ -26,17 +26,19 @@ export default function OwnerAvatar({
   const isLoaded = state.key === cacheKey ? state.loaded : false;
 
   const sizeClass =
-    size >= 56
-      ? "h-14 w-14 text-base"
-      : size >= 48
-        ? "h-12 w-12 text-sm"
-        : size >= 40
-          ? "h-10 w-10 text-xs"
-          : size >= 36
-            ? "h-9 w-9 text-xs"
-            : size >= 32
-              ? "h-8 w-8 text-[11px]"
-              : "h-5 w-5 text-[9px]";
+    size >= 72
+      ? "h-[72px] w-[72px] text-lg"
+      : size >= 56
+        ? "h-14 w-14 text-base"
+        : size >= 48
+          ? "h-12 w-12 text-sm"
+          : size >= 40
+            ? "h-10 w-10 text-xs"
+            : size >= 36
+              ? "h-9 w-9 text-xs"
+              : size >= 32
+                ? "h-8 w-8 text-[11px]"
+                : "h-5 w-5 text-[9px]";
 
   const initials = (cleanOwner || "GH").slice(0, 2).toUpperCase();
 

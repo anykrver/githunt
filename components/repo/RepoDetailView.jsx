@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   BookmarkIcon,
+  ChevronDownIcon,
   GitHubIcon,
+  MailIcon,
   StarIcon,
   SwapIcon,
   TrendUpIcon,
 } from "@/components/Icons";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import OwnerAvatar from "@/components/OwnerAvatar";
+import RankDeltaBadge from "@/components/RankDeltaBadge";
 import { useRepos } from "@/components/RepoProvider";
 import { getSetupWorkflows } from "@/lib/catalogEngine";
 import {
-  calculateHeat,
+  calculateTrendingScore,
   computeVitalSigns,
-  evaluateSignals,
   fetchRepoReadme,
   formatAreaLabel,
   formatCompactNumber,
@@ -29,19 +31,55 @@ import {
   getInstallCommands,
   getLanguageColor,
   getRepoPath,
+  getStarsToday,
   normalizeRepo,
   splitRepoName,
 } from "@/lib/repos";
+
+function buildTldrSummary(repo, setupWorkflows) {
+  const { name } = splitRepoName(repo.repo);
+  const category = repo.subarea
+    ? formatSlugTitle(repo.subarea)
+    : repo.area
+      ? formatAreaLabel(repo.area)
+      : "open-source";
+  const licenseText = repo.license ? `${repo.license}-licensed` : "open-source";
+  const formList = (repo.forms || []).slice(0, 2).map(formatSlugTitle);
+  const formText =
+    formList.length > 0 ? formList.join(" / ").toLowerCase() : "project";
+  const platformText =
+    repo.platforms?.length > 0
+      ? ` for ${repo.platforms.slice(0, 3).map(formatSlugTitle).join(", ")}`
+      : "";
+  const langText = repo.language ? ` written in ${repo.language}` : "";
+  const altText =
+    repo.alternativeTo?.length > 0
+      ? ` Built as an open-source alternative to ${repo.alternativeTo.slice(0, 3).join(", ")}.`
+      : "";
+  const worksText =
+    repo.worksWith?.length > 0
+      ? ` Integrates with ${repo.worksWith.slice(0, 3).map(formatSlugTitle).join(", ")}.`
+      : "";
+  const workflowText =
+    setupWorkflows.length > 0
+      ? ` Workflow: ${setupWorkflows.slice(0, 3).join(", ").toLowerCase()}.`
+      : "";
+
+  return `${name} is a ${licenseText} ${category.toLowerCase()} ${formText}${langText}${platformText}.${altText}${worksText}${workflowText}`.trim();
+}
 
 export default function RepoDetailView({ repoSlug }) {
   const router = useRouter();
   const {
     repos,
+    globalAreas,
+    alternativesCatalog,
     loading,
     referenceNowMs,
     isSaved,
     toggleSaved,
     setSearchQuery,
+    setNewsletterOpen,
   } = useRepos();
 
   const repo = useMemo(() => {
@@ -57,7 +95,7 @@ export default function RepoDetailView({ repoSlug }) {
 
   const [copiedKey, setCopiedKey] = useState(null);
   const [selectedInstallTab, setSelectedInstallTab] = useState(null);
-  const [readmeCollapsed, setReadmeCollapsed] = useState(false);
+  const [readmeExpanded, setReadmeExpanded] = useState(true);
   const [readmeState, setReadmeState] = useState({
     repo: null,
     status: "idle",
@@ -103,26 +141,94 @@ export default function RepoDetailView({ repoSlug }) {
     [repo, repos]
   );
 
-  const signals = useMemo(
-    () => (repo ? evaluateSignals(repo, referenceNowMs) : null),
-    [repo, referenceNowMs]
-  );
-
   const installMeta = useMemo(
     () => (repo ? getInstallCommands(repo.repo, repo.language) : null),
     [repo]
   );
 
+  const primaryAlternativeEntry = useMemo(() => {
+    if (!repo?.alternativeTo?.length) return null;
+    const target = repo.alternativeTo[0].toLowerCase();
+    return (
+      alternativesCatalog.find((entry) => entry.name.toLowerCase() === target) ||
+      null
+    );
+  }, [repo, alternativesCatalog]);
+
+  const relatedDiscoveryRepos = useMemo(() => {
+    if (!repo) return [];
+    if (primaryAlternativeEntry) {
+      return primaryAlternativeEntry.repos
+        .filter((item) => item.repo !== repo.repo)
+        .slice(0, 4);
+    }
+    return (vitals?.topPeers || [])
+      .filter((item) => item.repo !== repo.repo)
+      .slice(0, 4);
+  }, [repo, primaryAlternativeEntry, vitals]);
+
+  const sidebarSpotlightRepos = useMemo(
+    () => relatedDiscoveryRepos.slice(0, 3),
+    [relatedDiscoveryRepos]
+  );
+
+  const categoryCards = useMemo(() => {
+    if (!repo || !globalAreas?.length) return [];
+    const getAreaSlug = (item) =>
+      String(item?.value || item?.slug || "").trim();
+    const ordered = [];
+    const currentArea = globalAreas.find(
+      (a) =>
+        repo.area &&
+        getAreaSlug(a).toLowerCase() === String(repo.area).toLowerCase()
+    );
+    if (currentArea) ordered.push(currentArea);
+    for (const areaItem of globalAreas) {
+      if (ordered.length >= 2) break;
+      const candidateSlug = getAreaSlug(areaItem);
+      if (
+        candidateSlug &&
+        !ordered.some((existing) => getAreaSlug(existing) === candidateSlug)
+      ) {
+        ordered.push(areaItem);
+      }
+    }
+
+    return ordered.map((areaItem) => {
+      const slug = getAreaSlug(areaItem);
+      const sampleNames = repos
+        .filter(
+          (r) =>
+            r.area &&
+            r.area.toLowerCase() === slug.toLowerCase() &&
+            r.repo !== repo.repo
+        )
+        .slice(0, 3)
+        .map((r) => splitRepoName(r.repo).name);
+      return {
+        ...areaItem,
+        slug,
+        sampleNames,
+      };
+    });
+  }, [repo, globalAreas, repos]);
+
   if (loading && !repo) {
     return (
-      <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6">
-        <div className="mb-4 h-6 w-36 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
-        <div className="h-44 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+      <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-8">
+        <div className="mb-6 h-4 w-64 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-14">
+          <div className="space-y-6">
+            <div className="h-44 rounded-xl bg-[#ffffff] dark:bg-[#17191b]" />
+            <div className="h-64 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+          </div>
+          <div className="h-80 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+        </div>
       </main>
     );
   }
 
-  if (!repo || !vitals || !signals || !installMeta) {
+  if (!repo || !vitals || !installMeta) {
     return (
       <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-12 text-center">
         <h1 className="text-lg font-semibold text-[#111827] dark:text-[#f3f4f6]">
@@ -149,7 +255,7 @@ export default function RepoDetailView({ repoSlug }) {
     repo.pushedAt || repo.firstSeen,
     referenceNowMs
   );
-  const heatScore = calculateHeat(repo.starsThisWeek, repo.stars);
+  const starsToday = getStarsToday(repo);
   const setupWorkflows = getSetupWorkflows(repo);
   const allTopics = Array.from(
     new Set([...(repo.tags || []), ...(repo.topics || [])])
@@ -162,6 +268,8 @@ export default function RepoDetailView({ repoSlug }) {
 
   const badgeSnippet = `[![Featured on Githunt](https://img.shields.io/badge/Githunt-worth%20a%20look-15803d)](${typeof window !== "undefined" ? window.location.href : `https://githunt-vert.vercel.app${getRepoPath(repo.repo)}`})`;
 
+  const tldrText = buildTldrSummary(repo, setupWorkflows);
+
   const comparisonRows = (() => {
     const others = vitals.topPeers
       .filter((p) => p.repo !== repo.repo)
@@ -169,8 +277,8 @@ export default function RepoDetailView({ repoSlug }) {
     const combined = [repo, ...others];
     combined.sort(
       (a, b) =>
-        calculateHeat(b.starsThisWeek, b.stars) -
-          calculateHeat(a.starsThisWeek, a.stars) || b.stars - a.stars
+        calculateTrendingScore(b) - calculateTrendingScore(a) ||
+        b.stars - a.stars
     );
     const maxStars = Math.max(1, ...combined.map((r) => r.stars));
     return combined.map((item) => ({
@@ -200,300 +308,523 @@ export default function RepoDetailView({ repoSlug }) {
     }
   };
 
-  const specRows = [
-    {
-      label: "Form",
-      value:
-        repo.forms?.length > 0
-          ? repo.forms.map(formatSlugTitle).join(", ")
-          : null,
-    },
-    {
-      label: "Runs on",
-      value:
-        repo.platforms?.length > 0
-          ? repo.platforms.map(formatSlugTitle).join(", ")
-          : null,
-    },
-    {
-      label: "Setup",
-      value: setupWorkflows.length > 0 ? setupWorkflows.join(", ") : null,
-    },
-    {
-      label: "Works with",
-      value:
-        repo.worksWith?.length > 0
-          ? repo.worksWith.map(formatSlugTitle).join(", ")
-          : null,
-    },
-    {
-      label: "License",
-      value: repo.license || "No license",
-    },
-    {
-      label: "Language",
-      value: repo.language || "Unspecified",
-    },
-  ].filter((r) => Boolean(r.value));
-
   return (
     <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-16">
       {/* Breadcrumb Bar */}
       <nav
         aria-label="Breadcrumb"
-        className="mb-5 flex flex-wrap items-center justify-between gap-3"
+        className="mb-8 flex flex-wrap items-center justify-between gap-3"
       >
-        <button
-          type="button"
-          onClick={handleBack}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-        >
-          <span aria-hidden="true">←</span>
-          <span>Back to directory</span>
-        </button>
-
-        {repo.area && (
-          <div className="flex items-center gap-1.5 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+        <ol className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
+          <li>
             <Link
-              href={`/area/${encodeURIComponent(repo.area)}`}
+              href="/"
               className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
             >
-              {formatAreaLabel(repo.area)}
+              Home
             </Link>
-            {repo.subarea && (
-              <>
-                <span aria-hidden="true">/</span>
+          </li>
+          {repo.area && (
+            <>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link
+                  href={`/area/${encodeURIComponent(repo.area)}`}
+                  className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
+                >
+                  {formatAreaLabel(repo.area)}
+                </Link>
+              </li>
+            </>
+          )}
+          {repo.subarea && repo.area && (
+            <>
+              <li aria-hidden="true">/</li>
+              <li>
                 <Link
                   href={`/area/${encodeURIComponent(repo.area)}?sa=${encodeURIComponent(repo.subarea)}`}
-                  className="font-medium text-[#111827] transition-colors hover:text-[#15803d] dark:text-[#f3f4f6] dark:hover:text-emerald-400"
+                  className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
                 >
                   {formatSlugTitle(repo.subarea)}
                 </Link>
-              </>
-            )}
-          </div>
-        )}
+              </li>
+            </>
+          )}
+          <li aria-hidden="true">/</li>
+          <li className="truncate font-medium text-[#111827] dark:text-[#f3f4f6]">
+            {name}
+          </li>
+        </ol>
+
+        <button
+          type="button"
+          onClick={handleBack}
+          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[#e5e7eb] bg-[#ffffff] px-2.5 text-xs font-medium text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Back</span>
+        </button>
       </nav>
 
-      {/* Primary Header Card */}
-      <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
-            <OwnerAvatar owner={owner} ownerId={repo.ownerId} size={56} />
-            <div className="min-w-0">
-              <h1 className="break-words text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
-                {name}
-              </h1>
-              <div className="mt-0.5 text-sm text-[#6b7280] dark:text-[#9ca3af]">
-                by {owner}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 text-xs font-medium text-white transition-opacity hover:opacity-90 dark:bg-[#f3f4f6] dark:text-[#111827]"
-            >
-              <GitHubIcon size={14} />
-              <span>GitHub ↗</span>
-            </a>
-
-            {repo.homepage && (
-              <a
-                href={repo.homepage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-              >
-                Website ↗
-              </a>
-            )}
-
-            <button
-              type="button"
-              onClick={() =>
-                handleCopyText(
-                  "share",
-                  typeof window !== "undefined" ? window.location.href : githubUrl
-                )
-              }
-              className="inline-flex h-9 items-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-            >
-              {copiedKey === "share" ? "Copied link" : "Share"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleSaved(repo.repo)}
-              aria-pressed={saved}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
-                saved
-                  ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                  : "border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-              }`}
-            >
-              <BookmarkIcon size={13} filled={saved} />
-              <span>{saved ? "Saved" : "Save"}</span>
-            </button>
-          </div>
-        </div>
-
-        <p className="mt-4 text-sm leading-relaxed text-[#111827] dark:text-[#f3f4f6]">
-          {repo.line || repo.description || "No summary provided"}
-        </p>
-        {repo.description && repo.line && repo.description !== repo.line && (
-          <p className="mt-1.5 text-xs leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
-            {repo.description}
-          </p>
-        )}
-
-        {/* Quiet Tabular Metadata Strip */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#e5e7eb] pt-3 text-xs text-[#6b7280] tabular-nums dark:border-[#26292e] dark:text-[#9ca3af]">
-          <span className="inline-flex items-center gap-1 font-medium text-[#111827] dark:text-[#f3f4f6]">
-            <StarIcon size={13} filled className="text-[#ca8a04]" />
-            <span>{formatNumber(repo.stars)} stars</span>
-          </span>
-
-          <span className="inline-flex items-center gap-1 font-medium text-[#15803d] dark:text-emerald-400">
-            <TrendUpIcon size={13} />
-            <span>+{formatNumber(repo.starsThisWeek)} a week</span>
-          </span>
-
-          <span>{formatNumber(repo.forks)} forks</span>
-
-          {repo.language && (
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: getLanguageColor(repo.language) }}
+      {/* Two-Column Editorial Grid */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-14">
+        {/* Left Main Editorial Column */}
+        <div className="min-w-0 space-y-8">
+          {/* Borderless Product Hero */}
+          <header className="min-w-0">
+            <div className="flex items-start gap-4 sm:gap-5">
+              <OwnerAvatar
+                owner={owner}
+                ownerId={repo.ownerId}
+                size={72}
+                className="rounded-2xl border border-[#e5e7eb] dark:border-[#26292e]"
               />
-              <span>{repo.language}</span>
-            </span>
-          )}
+              <div className="min-w-0 flex-1 pt-0.5">
+                <h1 className="break-words text-3xl font-semibold leading-tight tracking-tight text-[#111827] sm:text-4xl dark:text-[#f3f4f6]">
+                  {name}
+                </h1>
 
-          <span>{repo.license || "No license"}</span>
-
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className={`h-2 w-2 rounded-full ${activity.dotClass}`}
-            />
-            <span>updated {updatedLabel}</span>
-          </span>
-
-          {repo.picks > 1 && (
-            <span className="font-mono text-[#15803d] dark:text-emerald-400">
-              picked {repo.picks}×
-            </span>
-          )}
-        </div>
-      </section>
-
-      {/* Two-Column Editorial Content */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-        {/* Left Main Column */}
-        <div className="min-w-0 space-y-6">
-          {/* Quick Install & Actions */}
-          <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e7eb] pb-3 dark:border-[#26292e]">
-              <h2 className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                Get started
-              </h2>
-              <div className="flex flex-wrap items-center gap-1">
-                {Object.values(installMeta.commands).map((cmd) => {
-                  const active = activeTab === cmd.id;
-                  return (
-                    <button
-                      key={cmd.id}
-                      type="button"
-                      onClick={() => setSelectedInstallTab(cmd.id)}
-                      className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors ${
-                        active
-                          ? "bg-[#eef7f1] font-semibold text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                          : "text-[#6b7280] hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
-                      }`}
-                    >
-                      {cmd.label}
-                    </button>
-                  );
-                })}
+                {repo.alternativeTo?.length > 0 ? (
+                  <p className="mt-1.5 text-base font-medium leading-7 text-[#4b5563] dark:text-[#9ca3af]">
+                    Open-source alternative to{" "}
+                    {repo.alternativeTo.map((product, idx) => (
+                      <Fragment key={product}>
+                        {idx > 0 && ", "}
+                        <Link
+                          href={getAlternativePath(product)}
+                          className="border-b border-[#d1d5db] text-[#111827] transition-colors hover:border-[#15803d] hover:text-[#15803d] dark:border-[#4b5563] dark:text-[#f3f4f6] dark:hover:border-emerald-400 dark:hover:text-emerald-400"
+                        >
+                          {product}
+                        </Link>
+                      </Fragment>
+                    ))}
+                  </p>
+                ) : (
+                  <p className="mt-1.5 font-mono text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                    {repo.repo}
+                  </p>
+                )}
               </div>
             </div>
 
-            <div className="mt-3 flex min-w-0 items-center justify-between gap-2 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 dark:border-[#26292e] dark:bg-[#0f1112]">
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-[#111827] dark:text-[#f3f4f6]">
-                {activeInstall.command}
-              </code>
-              <button
-                type="button"
-                onClick={() => handleCopyText("install", activeInstall.command)}
-                className="shrink-0 rounded-md border border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1 text-[11px] font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-              >
-                {copiedKey === "install" ? "Copied" : "Copy"}
-              </button>
+            {/* Project Facts (2 clean lines, tabular-nums) */}
+            <div
+              aria-label="Project facts"
+              className="mt-5 space-y-1.5 text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]"
+            >
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+                <span className="inline-flex items-center gap-1 font-medium text-[#111827] dark:text-[#f3f4f6]">
+                  <StarIcon size={13} filled className="text-[#ca8a04]" />
+                  <span>{formatNumber(repo.stars)} stars</span>
+                </span>
+
+                {(starsToday > 0 || repo.starsThisWeek > 0) && (
+                  <span className="inline-flex items-center gap-1 font-medium text-[#15803d] dark:text-emerald-400">
+                    <TrendUpIcon size={13} />
+                    <span>
+                      {starsToday > 0
+                        ? `+${formatNumber(starsToday)} today`
+                        : `+${formatNumber(repo.starsThisWeek)} this week`}
+                    </span>
+                  </span>
+                )}
+
+                <span>{repo.license || "No license"}</span>
+
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full ${activity.dotClass}`}
+                  />
+                  <span
+                    className={
+                      activity.level === "active"
+                        ? "font-medium text-[#15803d] dark:text-emerald-400"
+                        : ""
+                    }
+                  >
+                    Updated {updatedLabel}
+                  </span>
+                </span>
+
+                <span>{formatNumber(repo.forks)} forks</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px]">
+                {repo.rank && (
+                  <span className="inline-flex items-center gap-1.5 text-[#111827] dark:text-[#e5e7eb]">
+                    <span>Rank #{repo.rank}</span>
+                    <RankDeltaBadge delta={repo.rankDelta} />
+                  </span>
+                )}
+                {repo.language && (
+                  <span className="inline-flex items-center gap-1.5 text-[#4b5563] dark:text-[#d1d5db]">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: getLanguageColor(repo.language) }}
+                    />
+                    <span>{repo.language}</span>
+                  </span>
+                )}
+                {repo.firstSeen && <span>Picked {repo.firstSeen}</span>}
+                {repo.createdAt && (
+                  <span>Created {repo.createdAt.slice(0, 10)}</span>
+                )}
+              </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+            {/* Pitch */}
+            <div className="mt-4 max-w-[68ch] space-y-2">
+              <p className="text-base leading-7 text-[#111827] dark:text-[#e5e7eb]">
+                {repo.line || repo.description || "No summary provided."}
+              </p>
+              {repo.description && repo.line && repo.description !== repo.line && (
+                <p className="text-sm leading-6 text-[#4b5563] dark:text-[#9ca3af]">
+                  {repo.description}
+                </p>
+              )}
+            </div>
+
+            {/* CTA Action Row (Freefall split-button pattern) */}
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              {repo.homepage && (
+                <a
+                  href={repo.homepage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-md bg-[#15803d] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
+                >
+                  <span>Visit website</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+
               <a
-                href={`${githubUrl}/archive/HEAD.zip`}
+                href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 text-center font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                className={`inline-flex h-10 items-center overflow-hidden rounded-md text-xs font-medium transition-colors ${
+                  repo.homepage
+                    ? "border border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                    : "bg-[#15803d] font-semibold text-white hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
+                }`}
               >
-                Download ZIP
+                <span className="inline-flex items-center gap-2 px-3.5">
+                  <GitHubIcon size={14} />
+                  <span>GitHub</span>
+                </span>
+                <span
+                  className={`inline-flex h-full items-center gap-1 border-l px-3 font-mono tabular-nums ${
+                    repo.homepage
+                      ? "border-[#e5e7eb] text-[#4b5563] dark:border-[#26292e] dark:text-[#d1d5db]"
+                      : "border-white/20 dark:border-[#09120c]/20"
+                  }`}
+                >
+                  <StarIcon size={12} filled={!repo.homepage} />
+                  <span>{formatCompactNumber(repo.stars)}</span>
+                </span>
               </a>
-              <a
-                href={`${githubUrl}/releases`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 text-center font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-              >
-                Releases ↗
-              </a>
-              <a
-                href={`${githubUrl}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 text-center font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-              >
-                Good first issues
-              </a>
+
               <button
                 type="button"
-                onClick={() => handleCopyText("badge", badgeSnippet)}
-                className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                onClick={() => toggleSaved(repo.repo)}
+                aria-pressed={saved}
+                className={`inline-flex h-10 items-center gap-1.5 rounded-md border px-3.5 text-xs font-medium transition-colors ${
+                  saved
+                    ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
+                    : "border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                }`}
               >
-                {copiedKey === "badge" ? "Copied badge" : "Copy badge"}
+                <BookmarkIcon size={13} filled={saved} />
+                <span>{saved ? "Saved" : "Save"}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopyText(
+                    "share",
+                    typeof window !== "undefined"
+                      ? window.location.href
+                      : githubUrl
+                  )
+                }
+                className="inline-flex h-10 items-center rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+              >
+                {copiedKey === "share" ? "Copied link" : "Share"}
+              </button>
+            </div>
+          </header>
+
+          {/* TL;DR Left-Accent Callout (matching Freefall TL;DR) */}
+          <section
+            aria-label="TL;DR"
+            className="max-w-[68ch] border-l-2 border-l-[#15803d] py-1 pl-5 dark:border-l-emerald-500"
+          >
+            <div className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#15803d] dark:text-emerald-400">
+              TL;DR
+            </div>
+            <p className="mt-2 text-sm leading-6 text-[#374151] dark:text-[#d1d5db]">
+              {tldrText}
+            </p>
+          </section>
+
+          {/* Quick Start Install Snippet */}
+          <section className="min-w-0">
+            <h2 className="mb-3 text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
+              Quick start
+            </h2>
+
+            <div className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e7eb] bg-[#f9fafb] px-4 py-2 dark:border-[#26292e] dark:bg-[#111315]">
+                <div className="flex flex-wrap items-center gap-1">
+                  {Object.values(installMeta.commands).map((cmd) => {
+                    const active = activeTab === cmd.id;
+                    return (
+                      <button
+                        key={cmd.id}
+                        type="button"
+                        onClick={() => setSelectedInstallTab(cmd.id)}
+                        className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                          active
+                            ? "bg-[#eef7f1] font-semibold text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
+                            : "text-[#6b7280] hover:bg-[#eaeced] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
+                        }`}
+                      >
+                        {cmd.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyText("install", activeInstall.command)}
+                  className="shrink-0 rounded-md border border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1 font-mono text-[11px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+                >
+                  {copiedKey === "install" ? "Copied" : "Copy"}
+                </button>
+              </div>
+
+              <div className="flex min-w-0 items-center px-4 py-3">
+                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-[#111827] dark:text-[#f3f4f6]">
+                  {activeInstall.command}
+                </code>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 border-t border-[#e5e7eb] bg-[#f9fafb] px-4 py-2.5 text-xs sm:grid-cols-4 dark:border-[#26292e] dark:bg-[#111315]">
+                <a
+                  href={`${githubUrl}/archive/HEAD.zip`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+                >
+                  Download ZIP
+                </a>
+                <a
+                  href={`${githubUrl}/releases`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+                >
+                  Releases ↗
+                </a>
+                <a
+                  href={`${githubUrl}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 text-center font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+                >
+                  Good first issues
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopyText("badge", badgeSnippet)}
+                  className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+                >
+                  {copiedKey === "badge" ? "Copied badge" : "Copy badge"}
+                </button>
+              </div>
             </div>
           </section>
 
-          {/* Subarea Peer Comparison Table */}
+          {/* Expandable Full Documentation Card */}
+          <section className="min-w-0 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
+            <button
+              type="button"
+              onClick={() => setReadmeExpanded((prev) => !prev)}
+              aria-expanded={readmeExpanded}
+              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#f9fafb] dark:hover:bg-[#1c1f23]"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+                    {readmeExpanded ? "Repository README" : "Read the full README"}
+                  </span>
+                  {readmeState.repo === repo.repo &&
+                    readmeState.status === "loaded" && (
+                      <span className="rounded border border-[#e5e7eb] bg-[#f4f5f6] px-1.5 py-0.5 font-mono text-[10px] text-[#6b7280] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+                        {readmeState.branch}
+                      </span>
+                    )}
+                </div>
+                <p className="mt-0.5 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                  Project documentation, installation, and usage guide from GitHub
+                </p>
+              </div>
+
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#e5e7eb] bg-[#f4f5f6] text-[#4b5563] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+                <ChevronDownIcon
+                  size={13}
+                  className={`transition-transform ${readmeExpanded ? "rotate-180" : ""}`}
+                />
+              </span>
+            </button>
+
+            {readmeExpanded && (
+              <div className="border-t border-[#e5e7eb] px-5 py-5 dark:border-[#26292e]">
+                <div className="max-w-[70ch]">
+                  {isReadmeLoading ? (
+                    <div className="space-y-2.5 py-2">
+                      <div className="h-5 w-1/3 rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                      <div className="h-3.5 w-full rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                      <div className="h-3.5 w-5/6 rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                      <div className="h-24 w-full rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                    </div>
+                  ) : readmeState.status === "error" ? (
+                    <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                      {readmeState.error}.{" "}
+                      <a
+                        href={githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#15803d] underline dark:text-emerald-400"
+                      >
+                        View on GitHub ↗
+                      </a>
+                    </p>
+                  ) : (
+                    <MarkdownRenderer
+                      content={readmeState.content}
+                      owner={owner}
+                      repoName={name}
+                      branch={readmeState.branch}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Looking for More (4-Card Alternative / Peer Grid matching Freefall) */}
+          {relatedDiscoveryRepos.length > 0 && (
+            <section className="min-w-0">
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
+                    Looking for more
+                  </div>
+                  <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                    {primaryAlternativeEntry
+                      ? `Other ways to replace ${primaryAlternativeEntry.name}`
+                      : `More top tools in ${repo.subarea ? formatSlugTitle(repo.subarea) : formatAreaLabel(repo.area)}`}
+                  </h2>
+                </div>
+
+                {primaryAlternativeEntry ? (
+                  <Link
+                    href={getAlternativePath(primaryAlternativeEntry.name)}
+                    className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+                  >
+                    All {primaryAlternativeEntry.count} {primaryAlternativeEntry.name}{" "}
+                    alternatives →
+                  </Link>
+                ) : (
+                  repo.area && (
+                    <Link
+                      href={`/area/${encodeURIComponent(repo.area)}${repo.subarea ? `?sa=${encodeURIComponent(repo.subarea)}` : ""}`}
+                      className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+                    >
+                      Explore {formatAreaLabel(repo.area)} →
+                    </Link>
+                  )
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {relatedDiscoveryRepos.map((peer, idx) => {
+                  const { owner: peerOwner, name: peerName } = splitRepoName(
+                    peer.repo
+                  );
+                  return (
+                    <Link
+                      key={peer.repo}
+                      href={getRepoPath(peer.repo)}
+                      className="flex flex-col justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23]"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2.5">
+                          <OwnerAvatar
+                            owner={peerOwner}
+                            ownerId={peer.ownerId}
+                            size={32}
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate text-[15px] font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                              {peerName}
+                            </div>
+                            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
+                              #{idx + 2} in{" "}
+                              {repo.subarea
+                                ? formatSlugTitle(repo.subarea)
+                                : "category"}
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="mt-3 line-clamp-3 text-xs leading-5 text-[#6b7280] dark:text-[#9ca3af]">
+                          {peer.line || peer.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 font-mono text-[11px] tabular-nums dark:border-[#26292e]">
+                        <span className="text-[#111827] dark:text-[#f3f4f6]">
+                          ☆ {formatNumber(peer.stars)}
+                        </span>
+                        <span className="text-[#15803d] dark:text-emerald-400">
+                          +{formatCompactNumber(peer.starsThisWeek)}/wk
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Peer Comparison Table */}
           {comparisonRows.length > 1 && (
-            <section className="min-w-0 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+            <section className="min-w-0">
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                <h2 className="text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
                   How it compares{" "}
                   {repo.subarea ? `in ${formatSlugTitle(repo.subarea)}` : ""}
                 </h2>
                 <span className="font-mono text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
-                  #{vitals.subareaRank} of {vitals.subareaTotal} by heat
+                  #{vitals.subareaRank} of {vitals.subareaTotal}
                 </span>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#e5e7eb] text-[#6b7280] dark:border-[#26292e] dark:text-[#9ca3af]">
-                      <th className="py-2 pr-3 font-medium">Repository</th>
-                      <th className="py-2 pr-3 font-medium">Stars</th>
-                      <th className="py-2 pr-3 font-medium">Weekly gain</th>
-                      <th className="py-2 pr-3 font-medium">Form</th>
-                      <th className="py-2 font-medium">License</th>
+                      <th className="px-4 py-2.5 font-medium">Repository</th>
+                      <th className="px-3 py-2.5 font-medium">Stars</th>
+                      <th className="px-3 py-2.5 font-medium">Weekly gain</th>
+                      <th className="px-3 py-2.5 font-medium">Form</th>
+                      <th className="px-4 py-2.5 font-medium">License</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#e5e7eb] tabular-nums dark:divide-[#26292e]">
@@ -506,7 +837,7 @@ export default function RepoDetailView({ repoSlug }) {
                             : "hover:bg-[#f9fafb] dark:hover:bg-[#1f2226]/50"
                         }
                       >
-                        <td className="py-2.5 pr-3">
+                        <td className="px-4 py-2.5">
                           <Link
                             href={getRepoPath(item.repo)}
                             className="flex items-center gap-2 font-medium text-[#111827] hover:underline dark:text-[#f3f4f6]"
@@ -519,15 +850,15 @@ export default function RepoDetailView({ repoSlug }) {
                             />
                             <span className="truncate">{item.repo}</span>
                             {isCurrent && (
-                              <span className="rounded bg-[#dcfce7] px-1.5 py-0.5 text-[10px] font-medium text-[#15803d] dark:bg-emerald-950 dark:text-emerald-400">
+                              <span className="rounded bg-[#dcfce7] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#15803d] dark:bg-emerald-950 dark:text-emerald-400">
                                 current
                               </span>
                             )}
                           </Link>
                         </td>
-                        <td className="py-2.5 pr-3">
+                        <td className="px-3 py-2.5">
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#e5e7eb] dark:bg-[#26292e]">
+                            <div className="h-1.5 w-14 overflow-hidden rounded-full bg-[#e5e7eb] dark:bg-[#26292e]">
                               <div
                                 className="h-full rounded-full bg-[#15803d] dark:bg-emerald-500"
                                 style={{ width: `${starsPct}%` }}
@@ -538,13 +869,13 @@ export default function RepoDetailView({ repoSlug }) {
                             </span>
                           </div>
                         </td>
-                        <td className="py-2.5 pr-3 font-mono text-[#15803d] dark:text-emerald-400">
+                        <td className="px-3 py-2.5 font-mono text-[#15803d] dark:text-emerald-400">
                           +{formatCompactNumber(item.starsThisWeek)}/wk
                         </td>
-                        <td className="py-2.5 pr-3 text-[#6b7280] dark:text-[#9ca3af]">
+                        <td className="px-3 py-2.5 text-[#6b7280] dark:text-[#9ca3af]">
                           {item.forms?.[0] ? formatSlugTitle(item.forms[0]) : "—"}
                         </td>
-                        <td className="py-2.5 font-mono text-[#6b7280] dark:text-[#9ca3af]">
+                        <td className="px-4 py-2.5 font-mono text-[#6b7280] dark:text-[#9ca3af]">
                           {item.license || "—"}
                         </td>
                       </tr>
@@ -555,259 +886,191 @@ export default function RepoDetailView({ repoSlug }) {
             </section>
           )}
 
-          {/* Full Rendered GitHub README */}
-          <section className="min-w-0 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-            <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3 dark:border-[#26292e]">
-              <div className="flex items-center gap-2">
-                <h2 className="font-mono text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                  README.md
+          {/* By Category Cards Grid */}
+          {categoryCards.length > 0 && (
+            <section className="min-w-0">
+              <div className="mb-3">
+                <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
+                  By Category
+                </div>
+                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                  Open-source tools in these areas
                 </h2>
-                {readmeState.repo === repo.repo &&
-                  readmeState.status === "loaded" && (
-                    <span className="font-mono text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
-                      {readmeState.branch}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {categoryCards.map((areaCard) => (
+                  <Link
+                    key={areaCard.slug}
+                    href={`/area/${encodeURIComponent(areaCard.slug)}`}
+                    className="flex items-center justify-between gap-4 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23]"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+                        {areaCard.label}
+                      </div>
+                      {areaCard.sampleNames.length > 0 && (
+                        <div className="mt-1 truncate text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                          {areaCard.sampleNames.join(" · ")}
+                        </div>
+                      )}
+                    </div>
+                    <span className="shrink-0 font-mono text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                      {areaCard.count}
                     </span>
-                  )}
+                  </Link>
+                ))}
               </div>
-
-              <button
-                type="button"
-                onClick={() => setReadmeCollapsed((prev) => !prev)}
-                className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 py-1 text-xs font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
-              >
-                {readmeCollapsed ? "Show README" : "Collapse"}
-              </button>
-            </div>
-
-            {!readmeCollapsed && (
-              <div className="mt-4">
-                {isReadmeLoading ? (
-                  <div className="space-y-2.5 py-2">
-                    <div className="h-5 w-1/3 rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                    <div className="h-3.5 w-full rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                    <div className="h-3.5 w-5/6 rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                    <div className="h-24 w-full rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                  </div>
-                ) : readmeState.status === "error" ? (
-                  <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">
-                    {readmeState.error}.{" "}
-                    <a
-                      href={githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#15803d] underline dark:text-emerald-400"
-                    >
-                      View on GitHub ↗
-                    </a>
-                  </p>
-                ) : (
-                  <MarkdownRenderer
-                    content={readmeState.content}
-                    owner={owner}
-                    repoName={name}
-                    branch={readmeState.branch}
-                  />
-                )}
-              </div>
-            )}
-          </section>
+            </section>
+          )}
         </div>
 
-        {/* Right Metadata Rail */}
-        <aside className="min-w-0 space-y-4">
-          {/* Real Growth & Timeline Ledger */}
-          <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-            <h2 className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
-              Momentum & timeline
-            </h2>
-
-            <div className="mt-3 space-y-3">
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#6b7280] dark:text-[#9ca3af]">
-                    Subarea rank
-                  </span>
-                  <span className="font-mono font-semibold text-[#15803d] tabular-nums dark:text-emerald-400">
-                    #{vitals.subareaRank} of {vitals.subareaTotal}
-                  </span>
-                </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#e5e7eb] dark:bg-[#26292e]">
-                  <div
-                    className="h-full rounded-full bg-[#15803d] dark:bg-emerald-500"
-                    style={{ width: `${vitals.momentumPct}%` }}
-                  />
-                </div>
-              </div>
-
-              <dl className="divide-y divide-[#e5e7eb] border-t border-[#e5e7eb] text-xs tabular-nums dark:divide-[#26292e] dark:border-[#26292e]">
-                <div className="flex items-center justify-between py-2">
-                  <dt className="text-[#6b7280] dark:text-[#9ca3af]">
-                    Heat score
-                  </dt>
-                  <dd className="font-mono font-medium text-[#111827] dark:text-[#f3f4f6]">
-                    {heatScore.toFixed(2)}
-                  </dd>
-                </div>
-
-                {repo.starsWhenPicked !== null && (
-                  <div className="flex items-center justify-between py-2">
-                    <dt className="text-[#6b7280] dark:text-[#9ca3af]">
-                      Since picked
-                    </dt>
-                    <dd className="font-mono font-medium text-[#111827] dark:text-[#f3f4f6]">
-                      {formatCompactNumber(repo.starsWhenPicked)} →{" "}
-                      {formatCompactNumber(repo.stars)}
-                      {vitals.starGrowthSincePick > 0 && (
-                        <span className="ml-1 text-[#15803d] dark:text-emerald-400">
-                          (+{formatCompactNumber(vitals.starGrowthSincePick)})
-                        </span>
-                      )}
-                    </dd>
-                  </div>
+        {/* Right 320px Rail (Freefall-aligned: Similar Tools + Replacements/Topics + Digest) */}
+        <aside className="min-w-0 space-y-5">
+          {/* Card Stack 1: Related Tools in Category */}
+          {sidebarSpotlightRepos.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+                  Similar Tools
+                </h2>
+                {repo.area && (
+                  <Link
+                    href={`/area/${encodeURIComponent(repo.area)}${repo.subarea ? `?sa=${encodeURIComponent(repo.subarea)}` : ""}`}
+                    className="text-[11px] font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+                  >
+                    View all →
+                  </Link>
                 )}
+              </div>
 
-                <div className="flex items-center justify-between py-2">
-                  <dt className="text-[#6b7280] dark:text-[#9ca3af]">Created</dt>
-                  <dd className="font-mono text-[#111827] dark:text-[#f3f4f6]">
-                    {repo.createdAt ? repo.createdAt.slice(0, 10) : "—"}
-                  </dd>
-                </div>
+              <div className="space-y-3">
+                {sidebarSpotlightRepos.map((peer) => {
+                  const { owner: peerOwner, name: peerName } = splitRepoName(
+                    peer.repo
+                  );
+                  return (
+                    <Link
+                      key={peer.repo}
+                      href={getRepoPath(peer.repo)}
+                      className="block rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <OwnerAvatar
+                            owner={peerOwner}
+                            ownerId={peer.ownerId}
+                            size={40}
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                              {peerName}
+                            </div>
+                            <div className="truncate font-mono text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
+                              {peerOwner}
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 text-xs text-[#6b7280] dark:text-[#9ca3af]"
+                        >
+                          ↗
+                        </span>
+                      </div>
 
-                <div className="flex items-center justify-between py-2">
-                  <dt className="text-[#6b7280] dark:text-[#9ca3af]">
-                    First picked
-                  </dt>
-                  <dd className="font-mono text-[#111827] dark:text-[#f3f4f6]">
-                    {repo.firstSeen || "—"}
-                  </dd>
-                </div>
+                      <p className="mt-2.5 line-clamp-2 text-xs leading-5 text-[#4b5563] dark:text-[#9ca3af]">
+                        {peer.line || peer.description}
+                      </p>
 
-                <div className="flex items-center justify-between py-2">
-                  <dt className="text-[#6b7280] dark:text-[#9ca3af]">
-                    Latest push
-                  </dt>
-                  <dd className="font-mono text-[#111827] dark:text-[#f3f4f6]">
-                    {repo.pushedAt ? repo.pushedAt.slice(0, 10) : "—"}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </section>
+                      <div className="mt-3 flex items-center gap-3 font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                        <span>☆ {formatNumber(peer.stars)}</span>
+                        {peer.license && <span>· {peer.license}</span>}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
-          {/* Signal Checks */}
-          <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-            <h2 className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
-              Signal checks
-            </h2>
-            <ul className="mt-3 divide-y divide-[#e5e7eb] text-xs dark:divide-[#26292e]">
-              {signals.checks.map((check) => (
-                <li
-                  key={check.id}
-                  className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
-                >
-                  <div>
-                    <div className="font-medium text-[#111827] dark:text-[#f3f4f6]">
-                      {check.label}{" "}
-                      <span className="font-normal text-[#6b7280] dark:text-[#9ca3af]">
-                        ({check.rule})
-                      </span>
-                    </div>
-                    <div className="font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
-                      {check.detail}
-                    </div>
+          {/* Card 2: Replaces & Topics */}
+          {(repo.alternativeTo?.length > 0 || allTopics.length > 0) && (
+            <section className="space-y-4 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+              {repo.alternativeTo?.length > 0 && (
+                <div>
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
+                    <SwapIcon
+                      size={12}
+                      className="text-[#15803d] dark:text-emerald-400"
+                    />
+                    <span>Replaces</span>
                   </div>
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold ${
-                      !check.applicable
-                        ? "bg-[#f4f5f6] text-[#6b7280] dark:bg-[#26292e] dark:text-[#9ca3af]"
-                        : check.passed
-                          ? "bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                          : "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                    }`}
-                  >
-                    {!check.applicable ? "—" : check.passed ? "✓" : "✗"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* Replaces (Alternatives) */}
-          {repo.alternativeTo?.length > 0 && (
-            <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                <SwapIcon size={13} className="text-[#15803d] dark:text-emerald-400" />
-                <span>Open-source alternative to</span>
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {repo.alternativeTo.map((product) => (
-                  <Link
-                    key={product}
-                    href={getAlternativePath(product)}
-                    className="rounded-md border border-[#15803d]/35 bg-[#eef7f1] px-2.5 py-1 text-xs font-medium text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:border-emerald-800 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
-                  >
-                    {product}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Specifications */}
-          <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-            <h2 className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
-              Specifications
-            </h2>
-            <dl className="mt-2.5 divide-y divide-[#e5e7eb] text-xs dark:divide-[#26292e]">
-              {specRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0"
-                >
-                  <dt className="shrink-0 text-[#6b7280] dark:text-[#9ca3af]">
-                    {row.label}
-                  </dt>
-                  <dd className="text-right font-medium text-[#111827] dark:text-[#f3f4f6]">
-                    {row.value}
-                  </dd>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {repo.alternativeTo.map((product) => (
+                      <Link
+                        key={product}
+                        href={getAlternativePath(product)}
+                        className="rounded-md border border-[#15803d]/35 bg-[#eef7f1] px-2.5 py-1 text-xs font-medium text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:border-emerald-800 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
+                      >
+                        {product}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              ))}
-            </dl>
-          </section>
+              )}
 
-          {/* Topics */}
-          {allTopics.length > 0 && (
-            <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-              <h2 className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                Topics
-              </h2>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {allTopics.map((topic) => (
-                  <Link
-                    key={topic}
-                    href={`/?q=${encodeURIComponent(topic)}`}
-                    onClick={() => setSearchQuery(topic)}
-                    className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-xs text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                  >
-                    {topic}
-                  </Link>
-                ))}
-              </div>
+              {allTopics.length > 0 && (
+                <div
+                  className={
+                    repo.alternativeTo?.length > 0
+                      ? "border-t border-[#e5e7eb] pt-4 dark:border-[#26292e]"
+                      : ""
+                  }
+                >
+                  <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
+                    Topics
+                  </h2>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {allTopics.map((topic) => (
+                      <Link
+                        key={topic}
+                        href={`/?q=${encodeURIComponent(topic)}`}
+                        onClick={() => setSearchQuery(topic)}
+                        className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-xs text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                      >
+                        {topic}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
           )}
 
-          {/* Community Discussions */}
+          {/* Card 3: Digest & Community */}
           <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
-            <h2 className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
-              Community discussions
+            <h2 className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+              New open-source projects by email
             </h2>
-            <div className="mt-2.5 flex flex-wrap gap-2">
+            <p className="mt-1 text-xs leading-5 text-[#6b7280] dark:text-[#9ca3af]">
+              High-momentum open-source releases, gathered and ranked daily.
+            </p>
+            <button
+              type="button"
+              onClick={() => setNewsletterOpen(true)}
+              className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#15803d] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
+            >
+              <MailIcon size={13} />
+              <span>Subscribe</span>
+            </button>
+
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#e5e7eb] pt-3 dark:border-[#26292e]">
               <a
                 href={`https://hn.algolia.com/?q=${encodeURIComponent(repo.repo)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 text-center text-xs font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
               >
                 Hacker News ↗
               </a>
@@ -815,7 +1078,7 @@ export default function RepoDetailView({ repoSlug }) {
                 href={`https://www.reddit.com/search/?q=${encodeURIComponent(repo.repo)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-1.5 text-center text-xs font-medium text-[#111827] transition-colors hover:bg-[#eaeced] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
               >
                 Reddit ↗
               </a>

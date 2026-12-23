@@ -42,7 +42,7 @@ const EMPTY_OBJ = {};
 export const DEFAULT_SETTINGS = {
   sidebarShows: "areas",
   hideAi: false,
-  defaultSort: "worth",
+  defaultSort: "trending",
   showTopics: true,
   showStarsGained: true,
   showPicksCount: true,
@@ -352,13 +352,13 @@ export function RepoProvider({ children }) {
       if (sortOverride === "best_match" && !searchQuery.trim()) {
         return effectiveBrowse === "trending"
           ? "trending"
-          : settings.defaultSort || "worth";
+          : settings.defaultSort || "trending";
       }
       return sortOverride;
     }
     if (searchQuery.trim()) return "best_match";
     if (effectiveBrowse === "trending") return "trending";
-    return settings.defaultSort || "worth";
+    return settings.defaultSort || "trending";
   }, [sortOverride, searchQuery, effectiveBrowse, settings.defaultSort]);
 
   const availableSortOptions = useMemo(

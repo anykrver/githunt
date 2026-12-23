@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookmarkIcon, GitHubIcon, StarIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
+import RankDeltaBadge from "@/components/RankDeltaBadge";
 import { useRepos } from "@/components/RepoProvider";
 import { getHeroHeadline } from "@/lib/catalogEngine";
 import {
@@ -72,6 +73,7 @@ export default function HeroRepoCard({ repo }) {
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#15803d] font-mono text-xs font-semibold text-white tabular-nums dark:bg-emerald-600">
             1
           </span>
+          <RankDeltaBadge delta={repo.rankDelta} />
           <span className="text-xs font-medium text-[#15803d] dark:text-emerald-400">
             {headline}
           </span>
@@ -141,18 +143,27 @@ export default function HeroRepoCard({ repo }) {
           <StarIcon size={13} filled className="text-[#ca8a04]" />
           <span>{formatNumber(repo.stars)}</span>
         </span>
-        {settings.showStarsGained && (
-          <>
-            <span>·</span>
-            <span className="text-[#15803d] dark:text-emerald-400">
-              +{formatNumber(starsToday)} today
-            </span>
-            <span>·</span>
-            <span className="text-[#15803d] dark:text-emerald-400">
-              +{formatNumber(repo.starsThisWeek)} a week
-            </span>
-          </>
-        )}
+        {settings.showStarsGained &&
+          (starsToday > 0 || repo.starsThisWeek > 0) && (
+            <>
+              {starsToday > 0 && (
+                <>
+                  <span>·</span>
+                  <span className="text-[#15803d] dark:text-emerald-400">
+                    +{formatNumber(starsToday)} today
+                  </span>
+                </>
+              )}
+              {repo.starsThisWeek > 0 && (
+                <>
+                  <span>·</span>
+                  <span className="text-[#15803d] dark:text-emerald-400">
+                    +{formatNumber(repo.starsThisWeek)} this week
+                  </span>
+                </>
+              )}
+            </>
+          )}
       </div>
 
       {/* Bottom Action Row */}

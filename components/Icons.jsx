@@ -138,6 +138,24 @@ export function BookmarkIcon({ size = 14, filled = false, className = "" }) {
   );
 }
 
+export function ArrowUpIcon({ size = 12, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M12 19V5" />
+      <path d="m6 11 6-6 6 6" />
+    </IconSvg>
+  );
+}
+
+export function ArrowDownIcon({ size = 12, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M12 5v14" />
+      <path d="m18 13-6 6-6-6" />
+    </IconSvg>
+  );
+}
+
 export function TrendUpIcon({ size = 13, className = "" }) {
   return (
     <IconSvg size={size} className={className}>

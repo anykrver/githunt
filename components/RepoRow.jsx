@@ -8,6 +8,7 @@ import {
   TrendUpIcon,
 } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
+import RankDeltaBadge from "@/components/RankDeltaBadge";
 import { useRepos } from "@/components/RepoProvider";
 import {
   formatNumber,
@@ -15,6 +16,7 @@ import {
   getActivityStatus,
   getLanguageColor,
   getRepoPath,
+  getStarsToday,
   isNewRepo,
   splitRepoName,
 } from "@/lib/repos";
@@ -32,6 +34,7 @@ export default function RepoRow({ repo, rank }) {
   const { owner, name } = splitRepoName(repo.repo);
   const saved = isSaved(repo.repo);
   const isNew = isNewRepo(repo, referenceNowMs);
+  const starsToday = getStarsToday(repo);
   const activity = getActivityStatus(repo.pushedAt, referenceNowMs);
   const updatedLabel = formatRelativeTime(
     repo.pushedAt || repo.firstSeen,
@@ -59,11 +62,14 @@ export default function RepoRow({ repo, rank }) {
       className="group cursor-pointer px-4 py-3.5 transition-colors hover:bg-[#f9fafb] focus-visible:bg-[#f9fafb] focus-visible:outline-none dark:hover:bg-[#1f2226]/50 dark:focus-visible:bg-[#1f2226]/50"
     >
       <div className="flex items-start gap-3">
-        {/* Rank + 40x40 Avatar */}
-        <div className="flex shrink-0 items-center gap-2.5 pt-0.5">
-          <span className="w-7 text-right font-mono text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
-            {rank}
-          </span>
+        {/* Rank + Movement + 40x40 Avatar */}
+        <div className="flex shrink-0 items-center gap-2 pt-0.5">
+          <div className="flex w-11 flex-col items-end gap-1">
+            <span className="font-mono text-xs font-medium text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+              {rank}
+            </span>
+            <RankDeltaBadge delta={repo.rankDelta} />
+          </div>
           <OwnerAvatar owner={owner} ownerId={repo.ownerId} size={40} />
         </div>
 
@@ -149,12 +155,19 @@ export default function RepoRow({ repo, rank }) {
               </span>
             )}
 
-            {settings.showStarsGained && (
-              <span className="inline-flex items-center gap-1 font-medium text-[#15803d] dark:text-emerald-400">
-                <TrendUpIcon size={12} />
-                <span>+{formatNumber(repo.starsThisWeek)} a week</span>
-              </span>
-            )}
+            {settings.showStarsGained &&
+              (starsToday > 0 || repo.starsThisWeek > 0) && (
+                <span className="inline-flex items-center gap-1 font-medium text-[#15803d] dark:text-emerald-400">
+                  <TrendUpIcon size={12} />
+                  <span>
+                    {starsToday > 0 && repo.starsThisWeek > 0
+                      ? `+${formatNumber(starsToday)} today · +${formatNumber(repo.starsThisWeek)} this week`
+                      : starsToday > 0
+                        ? `+${formatNumber(starsToday)} today`
+                        : `+${formatNumber(repo.starsThisWeek)} this week`}
+                  </span>
+                </span>
+              )}
 
             <span className="inline-flex items-center gap-1.5">
               <span

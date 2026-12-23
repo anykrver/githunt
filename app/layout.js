@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import LeftDrawer from "@/components/LeftDrawer";
 import Navbar from "@/components/Navbar";
 import NewsletterModal from "@/components/NewsletterModal";
@@ -37,6 +38,18 @@ export default function RootLayout({ children }) {
           <SettingsModal />
           <NewsletterModal />
         </RepoProvider>
+        <Script
+          id="gtm-script"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-WJH234NN"
+          strategy="afterInteractive"
+        />
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
       </body>
     </html>
   );

@@ -1,7 +1,25 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { normalizeAndSortRepos, SOURCE_DATA_URL } from "@/lib/repos";
+import {
+  calculateTrendingScore,
+  extractReposList,
+  normalizeRepo,
+  SOURCE_DATA_URL,
+} from "@/lib/repos";
+
+function serializeRepoRecord(item) {
+  return {
+    ...item,
+    stars_today: item.starsToday ?? 0,
+    stars_week: item.starsThisWeek ?? 0,
+    created_at: item.createdAt ?? null,
+    trending_score: Number(calculateTrendingScore(item).toFixed(4)),
+    rank: item.rank ?? null,
+    prev_rank: item.prevRank ?? null,
+    rank_delta: item.rankDelta ?? 0,
+  };
+}
 
 export async function GET() {
   try {
@@ -22,17 +40,77 @@ export async function GET() {
       );
     }
 
-    const payload = await response.json();
-    const repos = normalizeAndSortRepos(payload);
-    const syncedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-    const count = repos.length;
-
     const outputPath = path.join(process.cwd(), "public", "data", "repos.json");
+    let existingBySlug = new Map();
+    try {
+      const existingRaw = await fs.readFile(outputPath, "utf-8");
+      const existingList = extractReposList(JSON.parse(existingRaw));
+      existingBySlug = new Map(
+        existingList
+          .filter((item) => item?.repo)
+          .map((item) => [String(item.repo).toLowerCase(), normalizeRepo(item)])
+      );
+    } catch {
+      existingBySlug = new Map();
+    }
+
+    const payload = await response.json();
+    const rawItems = extractReposList(payload);
+    const merged = rawItems
+      .filter((item) => item && typeof item === "object")
+      .map((raw) => {
+        const normalized = normalizeRepo(raw);
+        const existing = existingBySlug.get(normalized.repo.toLowerCase());
+        const starsToday =
+          normalized.starsToday ??
+          existing?.starsToday ??
+          0;
+        const starsThisWeek =
+          normalized.starsThisWeek || existing?.starsThisWeek || 0;
+        const prevRank = existing?.rank ?? normalized.prevRank ?? null;
+        const trendingScore = Number(
+          calculateTrendingScore({
+            stars: normalized.stars,
+            starsToday,
+            starsThisWeek,
+          }).toFixed(4)
+        );
+        return {
+          ...normalized,
+          starsToday,
+          starsThisWeek,
+          trendingScore,
+          prevRank,
+        };
+      })
+      .filter((item) => Boolean(item.repo));
+
+    merged.sort(
+      (a, b) =>
+        calculateTrendingScore(b) - calculateTrendingScore(a) ||
+        b.starsThisWeek - a.starsThisWeek ||
+        b.stars - a.stars
+    );
+
+    const ranked = merged.map((item, idx) => {
+      const rank = idx + 1;
+      const prevRank = item.prevRank ?? null;
+      return serializeRepoRecord({
+        ...item,
+        rank,
+        prevRank,
+        rankDelta: prevRank !== null ? prevRank - rank : 0,
+      });
+    });
+
+    const syncedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+    const count = ranked.length;
+
     try {
       await fs.mkdir(path.dirname(outputPath), { recursive: true });
       await fs.writeFile(
         outputPath,
-        `${JSON.stringify(repos, null, 2)}\n`,
+        `${JSON.stringify(ranked, null, 2)}\n`,
         "utf-8"
       );
       return NextResponse.json({
@@ -47,7 +125,7 @@ export async function GET() {
           count,
           synced_at: syncedAt,
           persisted: false,
-          repos,
+          repos: ranked,
         });
       }
       throw writeErr;

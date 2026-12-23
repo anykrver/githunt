@@ -44,6 +44,8 @@ export default function DirectoryView() {
     settings,
     routeMode,
     effectiveBrowse,
+    setBrowseMode,
+    browseCounts,
     effectiveArea,
     searchQuery,
     sortBy,
@@ -127,7 +129,14 @@ export default function DirectoryView() {
 
   const activeSortLabel =
     availableSortOptions.find((o) => o.value === sortBy)?.label ||
-    "Worth a look";
+    "Trending";
+
+  const quickTabs = [
+    { id: "all", label: "All repos", count: browseCounts.all },
+    { id: "trending", label: "Trending", count: browseCounts.trending },
+    { id: "new_week", label: "New this week", count: browseCounts.new_week },
+    { id: "alternatives", label: "Alternatives", count: browseCounts.alternatives },
+  ];
 
   const activeChips = [
     filters.subarea && {
@@ -200,6 +209,35 @@ export default function DirectoryView() {
             <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
               Sync error: {syncError}
             </div>
+          )}
+
+          {/* Primary View Tabs */}
+          {!effectiveArea && (
+            <nav
+              aria-label="Browse views"
+              className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {quickTabs.map((tab) => {
+                const active = effectiveBrowse === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setBrowseMode(tab.id)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      active
+                        ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
+                        : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                      {tab.count.toLocaleString()}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
           )}
 
           {/* Inline Subarea Pills when an Area is active */}

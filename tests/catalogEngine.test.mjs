@@ -17,11 +17,13 @@ import {
 } from "../lib/catalogEngine.js";
 import {
   calculateHeat,
+  calculateTrendingScore,
   computeVitalSigns,
   getAlternativePath,
   getInstallCommands,
   getRepoPath,
   getStarsToday,
+  isCreatedWithinDays,
   normalizeRepo,
 } from "../lib/repos.js";
 import {
@@ -376,10 +378,49 @@ test("route path helpers, install commands, and real vital signs compute without
   assert.equal("issueHealthPct" in vitals, false);
 });
 
+test("daily momentum fields, trending_score ordering, and 90-day new_week filter work accurately", () => {
+  const sample = normalizeRepo({
+    repo: "demo/fast-mover",
+    stars: 900,
+    stars_today: 45,
+    stars_week: 210,
+    created_at: "2026-11-10T00:00:00Z",
+    trending_score: 10.9109,
+    rank: 2,
+    prev_rank: 6,
+    rank_delta: 4,
+  });
+  assert.equal(getStarsToday(sample), 45);
+  assert.equal(sample.starsThisWeek, 210);
+  assert.equal(sample.createdAt, "2026-11-10T00:00:00Z");
+  assert.equal(calculateTrendingScore(sample), 10.9109);
+  assert.equal(sample.rank, 2);
+  assert.equal(sample.prevRank, 6);
+  assert.equal(sample.rankDelta, 4);
+  assert.equal(isCreatedWithinDays(sample, 90, NOW_MS), true);
+
+  const newWeekRepos = filterRepos(FIXTURE_REPOS, {
+    browseMode: "new_week",
+    referenceNowMs: NOW_MS,
+  });
+  assert.deepEqual(
+    newWeekRepos.map((r) => r.repo),
+    ["acme/agent-cli", "indie/tiny-gem"]
+  );
+});
+
 test("real public/data/repos.json sorts and contextual facets stay consistent", () => {
   const dataPath = path.join(process.cwd(), "public", "data", "repos.json");
   const raw = JSON.parse(fs.readFileSync(dataPath, "utf-8"));
-  const list = (Array.isArray(raw) ? raw : raw.repos).map(normalizeRepo);
+  const rawList = Array.isArray(raw) ? raw : raw.repos;
+  assert.ok(rawList.length > 0);
+  assert.ok("trending_score" in rawList[0]);
+  assert.ok("rank" in rawList[0]);
+  assert.ok("rank_delta" in rawList[0]);
+  assert.ok("stars_today" in rawList[0]);
+  assert.ok("stars_week" in rawList[0]);
+
+  const list = rawList.map(normalizeRepo);
 
   const aiPython = filterRepos(list, {
     effectiveArea: "ai",
@@ -408,7 +449,7 @@ test("real public/data/repos.json sorts and contextual facets stay consistent", 
   });
   assert.equal(worthSorted.length, trendSorted.length);
   assert.ok(
-    calculateHeat(trendSorted[0].starsThisWeek, trendSorted[0].stars) >=
-      calculateHeat(trendSorted[1].starsThisWeek, trendSorted[1].stars)
+    calculateTrendingScore(trendSorted[0]) >=
+      calculateTrendingScore(trendSorted[1])
   );
 });
