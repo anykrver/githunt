@@ -1,9 +1,12 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import AlternativesSearchBand from "@/components/AlternativesSearchBand";
+import AuthModal from "@/components/AuthModal";
 import LeftDrawer from "@/components/LeftDrawer";
 import Navbar from "@/components/Navbar";
 import NewsletterModal from "@/components/NewsletterModal";
 import { RepoProvider } from "@/components/RepoProvider";
 import SettingsModal from "@/components/SettingsModal";
+import SubmitRepoModal from "@/components/SubmitRepoModal";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,9 +20,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Githunt — Open-source repos worth a look",
+  metadataBase: new URL("https://www.githunt.tech"),
+  title: {
+    default: "Githunt — Trending Open-Source Repos & SaaS Alternatives",
+    template: "%s | Githunt",
+  },
   description:
-    "Open-source repos worth a look, gathered from across the web and refreshed every two days.",
+    "Discover fast-growing GitHub repositories, weekly open-source releases, and self-hosted alternatives to paid SaaS tools. Curated daily for developers.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Githunt — Open-source repos ranked by real momentum",
+    description:
+      "Skip the noise. Browse trending GitHub projects, new weekly launches, and open-source replacements for paid software.",
+    url: "https://www.githunt.tech",
+    siteName: "Githunt",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Githunt — Open-source repos ranked by real momentum",
+    description:
+      "Skip the noise. Browse trending GitHub projects, new weekly launches, and open-source replacements for paid software.",
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -46,9 +70,12 @@ gtag('js', new Date());`,
         <RepoProvider>
           <Navbar />
           {children}
+          <AlternativesSearchBand />
           <LeftDrawer />
           <SettingsModal />
           <NewsletterModal />
+          <AuthModal />
+          <SubmitRepoModal />
         </RepoProvider>
       </body>
     </html>

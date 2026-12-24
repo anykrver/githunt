@@ -156,6 +156,53 @@ export function ArrowDownIcon({ size = 12, className = "" }) {
   );
 }
 
+export function ArrowRightIcon({ size = 14, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </IconSvg>
+  );
+}
+
+export function UsersIcon({ size = 16, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </IconSvg>
+  );
+}
+
+export function BulbIcon({ size = 16, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+      <path d="M9 18h6" />
+      <path d="M10 22h4" />
+    </IconSvg>
+  );
+}
+
+export function WrenchIcon({ size = 16, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" />
+    </IconSvg>
+  );
+}
+
+export function SparkleIcon({ size = 16, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z" />
+      <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
+    </IconSvg>
+  );
+}
+
 export function TrendUpIcon({ size = 13, className = "" }) {
   return (
     <IconSvg size={size} className={className}>
@@ -179,6 +226,158 @@ export function MessageIcon({ size = 14, className = "" }) {
     <IconSvg size={size} className={className}>
       <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z" />
     </IconSvg>
+  );
+}
+
+export function MessageCircleIcon({ size = 14, className = "" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`shrink-0 ${className}`}
+    >
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </svg>
+  );
+}
+
+export function EyeIcon({ size = 14, className = "" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`shrink-0 ${className}`}
+    >
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+export function ScaleIcon({ size = 14, className = "" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`shrink-0 ${className}`}
+    >
+      <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+      <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+      <path d="M7 21h10" />
+      <path d="M12 3v18" />
+      <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+    </svg>
+  );
+}
+
+export function DownloadIcon({ size = 14, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M12 15V3" />
+    </IconSvg>
+  );
+}
+
+export function TagIcon({ size = 14, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r=".75" fill="currentColor" stroke="none" />
+    </IconSvg>
+  );
+}
+
+export function CircleDotIcon({ size = 14, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+    </IconSvg>
+  );
+}
+
+export function CopyIcon({ size = 14, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <rect width="13" height="13" x="9" y="9" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </IconSvg>
+  );
+}
+
+export function CheckIcon({ size = 14, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M20 6 9 17l-5-5" />
+    </IconSvg>
+  );
+}
+
+export function ArrowUpRightIcon({ size = 13, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </IconSvg>
+  );
+}
+
+export function HackerNewsIcon({ size = 16, className = "" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className={`shrink-0 ${className}`}
+    >
+      <rect width="24" height="24" rx="5" fill="#FF6600" />
+      <path
+        d="M7.2 5.6h2.1L12 11.4l2.7-5.8h2.1L13 13.4v5h-2v-5L7.2 5.6Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  );
+}
+
+export function RedditIcon({ size = 16, className = "" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className={`shrink-0 ${className}`}
+    >
+      <circle cx="12" cy="12" r="12" fill="#FF4500" />
+      <path
+        fill="#FFFFFF"
+        d="M18.67 12.1a1.55 1.55 0 0 0-2.64-1.08 7.5 7.5 0 0 0-3.68-1.17l.63-2.95 2.04.44a1.1 1.1 0 1 0 .14-.67l-2.3-.49a.34.34 0 0 0-.4.26l-.7 3.31a7.5 7.5 0 0 0-3.79 1.18A1.55 1.55 0 1 0 6.26 13.5a3.08 3.08 0 0 0-.04.47c0 2.4 2.79 4.35 6.23 4.35s6.23-1.95 6.23-4.35c0-.16-.01-.31-.04-.47.34-.29.55-.72.55-1.18Zm-9.4 1.24a1.12 1.12 0 1 1 2.24 0 1.12 1.12 0 0 1-2.24 0Zm5.45 2.94a4.2 4.2 0 0 1-2.27.64 4.2 4.2 0 0 1-2.27-.64.33.33 0 0 1 .38-.54c.54.38 1.2.54 1.89.54s1.35-.16 1.89-.54a.33.33 0 0 1 .38.54Zm-.2-1.82a1.12 1.12 0 1 1 1.12-1.12 1.12 1.12 0 0 1-1.12 1.12Z"
+      />
+    </svg>
   );
 }
 

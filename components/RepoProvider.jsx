@@ -187,6 +187,8 @@ export function RepoProvider({ children }) {
   const [leftDrawerOpen, setLeftDrawerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [newsletterOpen, setNewsletterOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [submitRepoOpen, setSubmitRepoOpen] = useState(false);
 
   const theme = useSyncExternalStore(
     subscribeTheme,
@@ -626,6 +628,10 @@ export function RepoProvider({ children }) {
       setSettingsOpen,
       newsletterOpen,
       setNewsletterOpen,
+      authOpen,
+      setAuthOpen,
+      submitRepoOpen,
+      setSubmitRepoOpen,
       savedMap,
       toggleSaved,
       isSaved,
@@ -671,6 +677,8 @@ export function RepoProvider({ children }) {
       leftDrawerOpen,
       settingsOpen,
       newsletterOpen,
+      authOpen,
+      submitRepoOpen,
       savedMap,
       toggleSaved,
       isSaved,

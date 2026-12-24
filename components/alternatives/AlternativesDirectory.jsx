@@ -91,7 +91,7 @@ export default function AlternativesDirectory() {
           href="/"
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
         >
-          ← All repos
+          ← Explore
         </Link>
       </div>
 

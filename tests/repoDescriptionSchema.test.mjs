@@ -113,6 +113,28 @@ test("incomplete and legacy repository entries degrade gracefully without crashi
   const nullSafe = buildRepoDescription(null);
   assert.equal(nullSafe.header.repo, "unknown/repo");
   assert.ok(nullSafe.tldr.length > 0);
+  assert.ok(nullSafe.overview.who_is_it_for.length > 0);
+  assert.ok(nullSafe.displayFaq.length === 3);
+
+  const unslopSample = buildRepoDescription(
+    normalizeRepo({
+      repo: "heydamir/unslop",
+      description: "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
+      area: "web",
+      subarea: "ui",
+      forms: ["agent-skill"],
+      worksWith: ["claude-code"],
+      tags: ["ui-components"],
+      stars: 33313,
+      language: "JavaScript",
+      license: "CC-BY-4.0",
+    })
+  );
+  assert.match(unslopSample.overview.who_is_it_for, /Claude Code/i);
+  assert.match(unslopSample.overview.solution, /designed interface/);
+  assert.match(unslopSample.overview.what_makes_it_unique, /33,313 GitHub stars/);
+  assert.equal(unslopSample.displayFaq.length, 3);
+  assert.ok(unslopSample.use_cases.length >= 2);
 
   const validation = validateRepoDescription({ repo: "legacy/minimal-tool" });
   assert.equal(validation.valid, false);

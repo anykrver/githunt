@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckIcon, CopyIcon } from "@/components/Icons";
 
 export default function CodeSnippetCard({
   code,
@@ -24,23 +25,28 @@ export default function CodeSnippetCard({
 
   return (
     <div
-      className={`overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b] ${className}`}
+      className={`overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#f9fafb] dark:border-[#26292e] dark:bg-[#111315] ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-[#e5e7eb] bg-[#f9fafb] px-3.5 py-2 dark:border-[#26292e] dark:bg-[#111315]">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
+      <div className="flex items-center justify-between border-b border-[#e5e7eb] px-3.5 py-2 dark:border-[#26292e]">
+        <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
           {language}
         </span>
         <button
           type="button"
           onClick={handleCopy}
           aria-label={copyLabel}
-          className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1 font-mono text-[11px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+          className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors ${
+            copied
+              ? "text-[#15803d] dark:text-emerald-400"
+              : "text-[#6b7280] hover:bg-[#e5e7eb]/70 hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
+          }`}
         >
-          {copied ? "Copied" : "Copy"}
+          {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+          <span>{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
-      <div className="flex min-w-0 items-center px-4 py-3">
-        <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-xs leading-relaxed text-[#111827] dark:text-[#f3f4f6]">
+      <div className="flex min-w-0 items-center px-4 py-3.5">
+        <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-[12.5px] leading-6 text-[#111827] dark:text-[#f3f4f6]">
           <code>{code}</code>
         </pre>
       </div>

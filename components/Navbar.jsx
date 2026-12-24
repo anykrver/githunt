@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import GithuntLogo from "@/components/GithuntLogo";
 import {
   CloseIcon,
@@ -15,6 +15,19 @@ import {
   SunIcon,
 } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
+
+const subscribeNoop = () => () => {};
+function getShortcutServerSnapshot() {
+  return "Ctrl K";
+}
+function getShortcutClientSnapshot() {
+  const platform =
+    navigator.userAgentData?.platform ||
+    navigator.platform ||
+    navigator.userAgent ||
+    "";
+  return /mac|iphone|ipad|ipod/i.test(platform) ? "⌘K" : "Ctrl K";
+}
 
 export default function Navbar() {
   const router = useRouter();
@@ -31,6 +44,11 @@ export default function Navbar() {
     clearFilters,
   } = useRepos();
   const searchInputRef = useRef(null);
+  const shortcutLabel = useSyncExternalStore(
+    subscribeNoop,
+    getShortcutClientSnapshot,
+    getShortcutServerSnapshot
+  );
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -105,7 +123,7 @@ export default function Navbar() {
         </div>
 
         {/* Center: Search Input */}
-        <div className="relative min-w-0 flex-1 sm:max-w-md">
+        <div className="relative min-w-0 flex-1 sm:max-w-lg">
           <SearchIcon
             size={15}
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280] dark:text-[#9ca3af]"
@@ -123,9 +141,9 @@ export default function Navbar() {
                 );
               }
             }}
-            placeholder="Search repos..."
+            placeholder={'Search repos, languages, or "Notion alternative"...'}
             aria-label="Search repositories"
-            className="h-9 w-full min-w-0 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none sm:pr-12 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-700 dark:focus:bg-[#17191b]"
+            className="h-9 w-full min-w-0 cursor-text rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors hover:border-[#d1d5db] focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none sm:pr-16 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:hover:border-[#374151] dark:focus:border-emerald-700 dark:focus:bg-[#17191b]"
           />
           {searchQuery ? (
             <button
@@ -137,8 +155,8 @@ export default function Navbar() {
               <CloseIcon size={13} />
             </button>
           ) : (
-            <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-[#e5e7eb] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] text-[#6b7280] sm:inline-block dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af]">
-              ⌘K
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded border border-[#e5e7eb] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] text-[#6b7280] sm:inline-block dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af]">
+              {shortcutLabel}
             </kbd>
           )}
         </div>

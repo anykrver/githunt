@@ -23,6 +23,7 @@ export default function LeftDrawer() {
     effectiveArea,
     setBrowseMode,
     browseCounts,
+    loading,
     facetOptions,
     globalAreas,
     filters,
@@ -50,10 +51,10 @@ export default function LeftDrawer() {
   if (!leftDrawerOpen) return null;
 
   const browseItems = [
-    { id: "all", label: "All repos", count: browseCounts.all },
-    { id: "trending", label: "Trending", count: browseCounts.trending },
+    { id: "all", label: "Explore", count: browseCounts.all },
+    { id: "trending", label: "Rising Fast", count: browseCounts.trending },
     { id: "hidden_gems", label: "Hidden gems", count: browseCounts.hidden_gems },
-    { id: "new_week", label: "New this week", count: browseCounts.new_week },
+    { id: "new_week", label: "New Releases", count: browseCounts.new_week },
     {
       id: "multi_picked",
       label: "Picked more than once",
@@ -61,7 +62,7 @@ export default function LeftDrawer() {
     },
     {
       id: "alternatives",
-      label: "Alternatives",
+      label: "SaaS Alternatives",
       count: browseCounts.alternatives,
     },
     {
@@ -169,15 +170,22 @@ export default function LeftDrawer() {
                       }`}
                     >
                       <span>{item.label}</span>
-                      <span
-                        className={`font-mono text-[11px] tabular-nums ${
-                          isActive
-                            ? "text-[#15803d] dark:text-emerald-400"
-                            : "text-[#6b7280] dark:text-[#9ca3af]"
-                        }`}
-                      >
-                        {item.count.toLocaleString()}
-                      </span>
+                      {loading ? (
+                        <span
+                          aria-hidden="true"
+                          className="inline-block h-3 w-7 animate-pulse rounded bg-[#e5e7eb] dark:bg-[#26292e]"
+                        />
+                      ) : (
+                        <span
+                          className={`font-mono text-[11px] tabular-nums ${
+                            isActive
+                              ? "text-[#15803d] dark:text-emerald-400"
+                              : "text-[#6b7280] dark:text-[#9ca3af]"
+                          }`}
+                        >
+                          {item.count.toLocaleString()}
+                        </span>
+                      )}
                     </button>
                   </li>
                 );

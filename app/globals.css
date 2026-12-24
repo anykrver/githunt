@@ -31,3 +31,121 @@ body {
 ::selection {
   background-color: rgba(21, 128, 61, 0.2);
 }
+
+@keyframes githunt-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.githunt-marquee-track {
+  animation: githunt-marquee 65s linear infinite;
+}
+
+.githunt-marquee-track:hover,
+.githunt-marquee-track:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .githunt-marquee-track {
+    animation: none;
+  }
+}
+
+.surface-card {
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+html.dark .surface-card {
+  border-color: #26292e;
+  background-color: #17191b;
+}
+
+.surface-card:hover {
+  border-color: #d1d5db;
+  background-color: #f9fafb;
+}
+
+html.dark .surface-card:hover {
+  border-color: #374151;
+  background-color: #1c1f23;
+}
+
+.surface-tint.tint-cluster[data-tint="color"] {
+  background-image: radial-gradient(
+    120% 100% at 0% 0%,
+    color-mix(in srgb, var(--tint, #e1815b) 14%, transparent),
+    transparent 65%
+  );
+  border-color: color-mix(in srgb, var(--tint, #e1815b) 28%, #e5e7eb);
+}
+
+html.dark .surface-tint.tint-cluster[data-tint="color"] {
+  background-image: radial-gradient(
+    120% 100% at 0% 0%,
+    color-mix(in srgb, var(--tint, #e1815b) 18%, transparent),
+    transparent 68%
+  );
+  border-color: color-mix(in srgb, var(--tint, #e1815b) 32%, #26292e);
+}
+
+.surface-tint.tint-cluster[data-tint="color"]:hover {
+  border-color: color-mix(in srgb, var(--tint, #e1815b) 42%, #e5e7eb);
+}
+
+html.dark .surface-tint.tint-cluster[data-tint="color"]:hover {
+  border-color: color-mix(in srgb, var(--tint, #e1815b) 48%, #26292e);
+}
+
+.surface-tint.tint-card[data-tint="color"] {
+  background-image: radial-gradient(
+    110% 100% at 0% 0%,
+    color-mix(in srgb, var(--tint, #a086df) 13%, transparent),
+    transparent 62%
+  );
+  border-color: color-mix(in srgb, var(--tint, #a086df) 26%, #e5e7eb);
+}
+
+html.dark .surface-tint.tint-card[data-tint="color"] {
+  background-image: radial-gradient(
+    110% 100% at 0% 0%,
+    color-mix(in srgb, var(--tint, #a086df) 16%, transparent),
+    transparent 66%
+  );
+  border-color: color-mix(in srgb, var(--tint, #a086df) 30%, #26292e);
+}
+
+.surface-tint.tint-card[data-tint="color"]:hover {
+  border-color: color-mix(in srgb, var(--tint, #a086df) 42%, #e5e7eb);
+}
+
+html.dark .surface-tint.tint-card[data-tint="color"]:hover {
+  border-color: color-mix(in srgb, var(--tint, #a086df) 48%, #26292e);
+}
+
+.surface-hit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}

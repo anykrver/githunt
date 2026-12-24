@@ -7,6 +7,7 @@ export default function OwnerAvatar({
   ownerId = null,
   size = 40,
   className = "",
+  style = undefined,
 }) {
   const cleanOwner = String(owner || "").trim();
   const hasOwnerId = ownerId !== null && ownerId !== undefined && ownerId !== "";
@@ -46,6 +47,7 @@ export default function OwnerAvatar({
     return (
       <span
         aria-hidden="true"
+        style={style}
         className={`flex shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] font-mono font-semibold text-[#6b7280] dark:border-[#26292e] dark:bg-[#26292e] dark:text-[#9ca3af] ${sizeClass} ${className}`}
       >
         {initials}
@@ -55,6 +57,7 @@ export default function OwnerAvatar({
 
   return (
     <span
+      style={style}
       className={`relative inline-flex shrink-0 overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] dark:border-[#26292e] dark:bg-[#26292e] ${sizeClass} ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

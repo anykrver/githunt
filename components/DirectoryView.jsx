@@ -11,6 +11,7 @@ import HeroRepoCard from "@/components/HeroRepoCard";
 import {
   ChevronDownIcon,
   CloseIcon,
+  GitHubIcon,
   RefreshIcon,
   SlidersIcon,
 } from "@/components/Icons";
@@ -21,17 +22,25 @@ import { formatAreaLabel, formatSlugTitle } from "@/lib/repos";
 const PAGE_SIZE = 50;
 
 const BROWSE_TITLES = {
-  all: "All repos",
-  trending: "Trending",
+  all: "Explore",
+  trending: "Rising Fast",
   hidden_gems: "Hidden gems",
-  new_week: "New this week",
+  new_week: "New Releases",
   multi_picked: "Picked more than once",
-  alternatives: "Alternatives",
+  alternatives: "SaaS Alternatives",
   collections: "Collections",
   saved: "Saved",
 };
 
-export default function DirectoryView() {
+const IS_DEV = process.env.NODE_ENV === "development";
+
+export default function DirectoryView({
+  mode = "all",
+  areaSlug = null,
+  initialBrowseCounts = null,
+  initialTotalCount = null,
+  initialLatestDate = null,
+}) {
   const {
     repos,
     filteredRepos,
@@ -58,6 +67,8 @@ export default function DirectoryView() {
     facetOptions,
     filtersOpen,
     setFiltersOpen,
+    setAuthOpen,
+    setSubmitRepoOpen,
   } = useRepos();
 
   const [sortSheetOpen, setSortSheetOpen] = useState(false);
@@ -108,8 +119,8 @@ export default function DirectoryView() {
       const d = (r.pushedAt || r.firstSeen || "").slice(0, 10);
       if (d > maxDate) maxDate = d;
     }
-    return maxDate || "recently";
-  }, [repos, syncedAt]);
+    return maxDate || initialLatestDate || "recently";
+  }, [repos, syncedAt, initialLatestDate]);
 
   const visibleRepos = filteredRepos.slice(0, visibleCount);
   const heroRepo = visibleRepos[0] || null;
@@ -123,20 +134,44 @@ export default function DirectoryView() {
     });
   }
 
+  const isHomepage =
+    mode === "all" && !areaSlug && routeMode === "all" && !effectiveArea;
+
   const pageTitle = effectiveArea
     ? formatAreaLabel(effectiveArea)
-    : BROWSE_TITLES[effectiveBrowse] || "All repos";
+    : BROWSE_TITLES[effectiveBrowse] || "Explore";
 
   const activeSortLabel =
-    availableSortOptions.find((o) => o.value === sortBy)?.label ||
-    "Trending";
+    availableSortOptions.find((o) => o.value === sortBy)?.label || "Momentum";
+
+  const displayedBrowseCounts =
+    loading && initialBrowseCounts ? initialBrowseCounts : browseCounts;
+  const showCountShimmer = loading && !initialBrowseCounts;
 
   const quickTabs = [
-    { id: "all", label: "All repos", count: browseCounts.all },
-    { id: "trending", label: "Trending", count: browseCounts.trending },
-    { id: "new_week", label: "New this week", count: browseCounts.new_week },
-    { id: "alternatives", label: "Alternatives", count: browseCounts.alternatives },
+    { id: "all", label: "Explore", count: displayedBrowseCounts.all },
+    {
+      id: "trending",
+      label: "Rising Fast",
+      count: displayedBrowseCounts.trending,
+    },
+    {
+      id: "new_week",
+      label: "New Releases",
+      count: displayedBrowseCounts.new_week,
+    },
+    {
+      id: "alternatives",
+      label: "SaaS Alternatives",
+      count: displayedBrowseCounts.alternatives,
+    },
   ];
+
+  const catalogMetaText = loading
+    ? initialTotalCount !== null
+      ? `${initialTotalCount.toLocaleString()} repos · updated ${latestDate}`
+      : "Loading catalog"
+    : `${filteredRepos.length.toLocaleString()} repos · updated ${latestDate}`;
 
   const activeChips = [
     filters.subarea && {
@@ -174,36 +209,99 @@ export default function DirectoryView() {
   ].filter(Boolean);
 
   return (
-    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-16">
+    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-4 pb-16 sm:pt-5">
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         {/* Main Feed Column */}
         <div className="min-w-0 flex-1">
-          {/* Page Header */}
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
-                {pageTitle}
-              </h1>
-              <p className="mt-1 text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
-                {loading
-                  ? "Loading catalog"
-                  : `${filteredRepos.length.toLocaleString()} repos · updated ${latestDate}`}
-              </p>
-            </div>
+          {/* Homepage Hero Section */}
+          {isHomepage ? (
+            <>
+              <section className="mb-3.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-5 py-4 dark:border-[#26292e] dark:bg-[#17191b]">
+                <h1 className="text-balance text-xl font-semibold tracking-tight text-[#111827] sm:text-2xl dark:text-[#f3f4f6]">
+                  Discover trending open-source repos &amp; SaaS alternatives
+                </h1>
+                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#6b7280] sm:text-sm dark:text-[#9ca3af]">
+                  Ranked daily by real star momentum—not noise. Find breakout
+                  GitHub tools, weekly releases, and self-hosted replacements
+                  for paid software.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setAuthOpen(true)}
+                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#15803d] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                  >
+                    <GitHubIcon size={14} />
+                    <span>Continue with GitHub</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitRepoOpen(true)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-4 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#f4f5f6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                  >
+                    <span>Submit a Repo</span>
+                  </button>
+                </div>
+                <p className="mt-2 text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
+                  Free forever • Bookmark repos, upvote tools, and get the
+                  weekly top 10.
+                </p>
+              </section>
 
-            <button
-              type="button"
-              onClick={syncRepos}
-              disabled={syncing}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] disabled:opacity-50 dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-            >
-              <RefreshIcon
-                size={13}
-                className={syncing ? "animate-spin" : ""}
-              />
-              <span>{syncing ? "Syncing" : "Sync repos"}</span>
-            </button>
-          </div>
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-baseline gap-2.5">
+                  <h2 className="text-sm font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                    {pageTitle}
+                  </h2>
+                  <p className="text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                    {catalogMetaText}
+                  </p>
+                </div>
+
+                {IS_DEV && (
+                  <button
+                    type="button"
+                    onClick={syncRepos}
+                    disabled={syncing}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] disabled:opacity-50 dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                  >
+                    <RefreshIcon
+                      size={13}
+                      className={syncing ? "animate-spin" : ""}
+                    />
+                    <span>{syncing ? "Syncing" : "Sync repos"}</span>
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            /* Subpage Header (/trending, /area/[slug]) */
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                  {pageTitle}
+                </h1>
+                <p className="mt-1 text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                  {catalogMetaText}
+                </p>
+              </div>
+
+              {IS_DEV && (
+                <button
+                  type="button"
+                  onClick={syncRepos}
+                  disabled={syncing}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] disabled:opacity-50 dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                >
+                  <RefreshIcon
+                    size={13}
+                    className={syncing ? "animate-spin" : ""}
+                  />
+                  <span>{syncing ? "Syncing" : "Sync repos"}</span>
+                </button>
+              )}
+            </div>
+          )}
 
           {syncError && (
             <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
@@ -231,9 +329,16 @@ export default function DirectoryView() {
                     }`}
                   >
                     <span>{tab.label}</span>
-                    <span className="font-mono text-[11px] opacity-75 tabular-nums">
-                      {tab.count.toLocaleString()}
-                    </span>
+                    {showCountShimmer ? (
+                      <span
+                        aria-hidden="true"
+                        className="inline-block h-3 w-7 animate-pulse rounded bg-[#e5e7eb] dark:bg-[#26292e]"
+                      />
+                    ) : (
+                      <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                        {tab.count.toLocaleString()}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -393,15 +498,17 @@ export default function DirectoryView() {
             <div className="rounded-xl border border-rose-300 bg-rose-50 p-5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               <p className="font-semibold">Unable to load repository catalog</p>
               <p className="mt-1">{error}</p>
-              <button
-                type="button"
-                onClick={syncRepos}
-                disabled={syncing}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 font-medium text-white hover:bg-rose-700"
-              >
-                <RefreshIcon size={13} />
-                <span>{syncing ? "Syncing" : "Retry sync"}</span>
-              </button>
+              {IS_DEV && (
+                <button
+                  type="button"
+                  onClick={syncRepos}
+                  disabled={syncing}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 font-medium text-white hover:bg-rose-700"
+                >
+                  <RefreshIcon size={13} />
+                  <span>{syncing ? "Syncing" : "Retry sync"}</span>
+                </button>
+              )}
             </div>
           )}
 
