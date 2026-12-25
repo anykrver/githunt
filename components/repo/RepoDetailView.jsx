@@ -26,7 +26,9 @@ import {
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import RankDeltaBadge from "@/components/RankDeltaBadge";
+import AskAiBar from "@/components/repo/AskAiBar";
 import RepoBreakdownSection from "@/components/repo/RepoBreakdownSection";
+import ShareMenu from "@/components/repo/ShareMenu";
 import { useRepos } from "@/components/RepoProvider";
 import { buildEditorialTldr } from "@/lib/readmeTldr";
 import { buildRepoDescription } from "@/lib/repoDescriptionSchema";
@@ -604,11 +606,28 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 </span>
               </a>
 
+              <ShareMenu
+                name={structured.header.name}
+                slug={repo.repo}
+                tagline={structured.header.tagline}
+                repoPath={getRepoPath(repo.repo)}
+              />
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <AskAiBar
+                name={structured.header.name}
+                slug={repo.repo}
+                tagline={structured.header.tagline}
+                repoPath={getRepoPath(repo.repo)}
+                githubUrl={githubUrl}
+              />
+
               <button
                 type="button"
                 onClick={() => toggleSaved(repo.repo)}
                 aria-pressed={saved}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-md border px-3.5 text-xs font-medium transition-colors ${
+                className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
                   saved
                     ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
                     : "border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
@@ -616,21 +635,6 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
               >
                 <BookmarkIcon size={13} filled={saved} />
                 <span>{saved ? "Saved" : "Save"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  handleCopyText(
-                    "share",
-                    typeof window !== "undefined"
-                      ? window.location.href
-                      : githubUrl
-                  )
-                }
-                className="inline-flex h-10 items-center rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-              >
-                {copiedKey === "share" ? "Copied link" : "Share"}
               </button>
             </div>
           </header>

@@ -149,3 +149,25 @@ html.dark .surface-tint.tint-card[data-tint="color"]:hover {
   margin: 0;
   padding-left: 0;
 }
+
+.footer-wordmark-text {
+  font-size: clamp(4.25rem, 21vw, 17rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: #dcdfe4;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 42%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 42%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
+}
+
+html.dark .footer-wordmark-text {
+  color: #1f2328;
+}

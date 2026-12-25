@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import AlternativesSearchBand from "@/components/AlternativesSearchBand";
 import AuthModal from "@/components/AuthModal";
+import FooterWordmark from "@/components/FooterWordmark";
 import LeftDrawer from "@/components/LeftDrawer";
 import Navbar from "@/components/Navbar";
 import NewsletterModal from "@/components/NewsletterModal";
@@ -71,6 +72,7 @@ gtag('js', new Date());`,
           <Navbar />
           {children}
           <AlternativesSearchBand />
+          <FooterWordmark />
           <LeftDrawer />
           <SettingsModal />
           <NewsletterModal />
