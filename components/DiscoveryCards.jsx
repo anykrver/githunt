@@ -3,9 +3,20 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import Button from "@/components/Button";
-import { LayersIcon, MessageIcon, SwapIcon } from "@/components/Icons";
+import {
+  HackerNewsIcon,
+  LayersIcon,
+  MessageIcon,
+  RedditIcon,
+  SwapIcon,
+} from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
+import {
+  formatMentionPoints,
+  getMentionSourceLabel,
+  selectBeingDiscussed,
+} from "@/lib/mentions";
 import {
   calculateHeat,
   evaluateSignals,
@@ -120,57 +131,73 @@ export function AlternativesDiscoveryCard() {
 }
 
 export function BeingDiscussedCard() {
-  const { repos } = useRepos();
+  const { repos, mentions, settings } = useRepos();
 
   const discussed = useMemo(() => {
-    return repos
-      .filter((r) => r.picks > 1)
-      .sort(
-        (a, b) =>
-          b.picks - a.picks ||
-          calculateHeat(b.starsThisWeek, b.stars) -
-            calculateHeat(a.starsThisWeek, a.stars)
-      )
-      .slice(0, 3);
-  }, [repos]);
+    return selectBeingDiscussed(repos, mentions, {
+      limit: 4,
+      hideAi: settings.hideAi,
+      maxAgeDays: 30,
+    });
+  }, [repos, mentions, settings.hideAi]);
 
   if (discussed.length === 0) return null;
 
   return (
-    <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+    <section
+      aria-label="Being discussed"
+      className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+    >
       <div className="flex items-center gap-1.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]">
         <MessageIcon size={13} />
         <span>Being discussed</span>
       </div>
       <h3 className="mt-0.5 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
-        Multiple community picks
+        What people are talking about
       </h3>
 
       <div className="mt-3 divide-y divide-[#e5e7eb] dark:divide-[#26292e]">
-        {discussed.map((r, idx) => {
-          const { owner, name } = splitRepoName(r.repo);
-          const isHn = idx % 2 === 0;
+        {discussed.map(({ repo, post }) => {
+          const { owner, name } = splitRepoName(repo.repo);
+          const isHn = post.site === "hn";
+          const sourceLabel = getMentionSourceLabel(post);
+          const pointsLabel = formatMentionPoints(post.points);
+          const headline = post.title || repo.line || repo.description;
+
           return (
-            <Link
-              key={r.repo}
-              href={getRepoPath(r.repo)}
-              className="flex w-full items-start gap-2.5 py-2.5 text-left transition-opacity first:pt-0 last:pb-0 hover:opacity-80"
-            >
-              <OwnerAvatar owner={owner} ownerId={r.ownerId} size={32} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
+            <div key={repo.repo} className="py-2.5 first:pt-0 last:pb-0">
+              <Link
+                href={getRepoPath(repo.repo)}
+                className="group flex w-full items-start gap-2.5 text-left"
+              >
+                <OwnerAvatar owner={owner} ownerId={repo.ownerId} size={28} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-semibold text-[#111827] transition-colors group-hover:text-[#15803d] dark:text-[#f3f4f6] dark:group-hover:text-emerald-400">
                     {name}
-                  </span>
-                  <span className="shrink-0 rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-1.5 py-0.5 text-[10px] font-medium text-[#4b5563] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
-                    {isHn ? "Hacker News" : `r/${r.area || "opensource"}`}
-                  </span>
+                  </div>
+                  {headline && (
+                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#4b5563] dark:text-[#9ca3af]">
+                      {headline}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
-                  {r.line || r.description}
-                </p>
-              </div>
-            </Link>
+              </Link>
+              <a
+                href={post.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 ml-[38px] inline-flex max-w-[calc(100%-38px)] items-center gap-1.5 text-[11px] font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+              >
+                {isHn ? (
+                  <HackerNewsIcon size={13} />
+                ) : (
+                  <RedditIcon size={13} />
+                )}
+                <span className="truncate tabular-nums">
+                  {sourceLabel} · {pointsLabel}
+                </span>
+              </a>
+            </div>
           );
         })}
       </div>

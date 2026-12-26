@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Button, { buttonClass } from "@/components/Button";
 import {
   ArrowUpRightIcon,
   BookmarkIcon,
   CheckIcon,
-  ChevronDownIcon,
   CircleDotIcon,
   CopyIcon,
   DownloadIcon,
@@ -35,7 +34,7 @@ import { buildEditorialTldr } from "@/lib/readmeTldr";
 import { buildRepoDescription } from "@/lib/repoDescriptionSchema";
 import { fetchRepoSignals } from "@/lib/repoSignals";
 import {
-  calculateTrendingScore,
+  computeSimilarRepos,
   computeVitalSigns,
   formatAreaLabel,
   formatCompactNumber,
@@ -100,6 +99,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
     repos,
     globalAreas,
     alternativesCatalog,
+    settings,
     loading,
     referenceNowMs,
     isSaved,
@@ -121,9 +121,15 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
 
   const hasCuratedBreakdown = Boolean(repo?.breakdown);
   const [copiedKey, setCopiedKey] = useState(null);
+  const readmeSectionRef = useRef(null);
+  const readmeInnerRef = useRef(null);
   const [readmeToggleState, setReadmeToggleState] = useState({
     repo: null,
     expanded: null,
+  });
+  const [readmeOverflowState, setReadmeOverflowState] = useState({
+    repo: null,
+    isLong: false,
   });
   const [readmeState, setReadmeState] = useState({
     repo: null,
@@ -168,6 +174,37 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
     return () => controller.abort();
   }, [repo]);
 
+  useEffect(() => {
+    const el = readmeInnerRef.current;
+    if (
+      !el ||
+      !repo?.repo ||
+      readmeState.repo !== repo.repo ||
+      readmeState.status !== "loaded"
+    ) {
+      return undefined;
+    }
+    const targetRepo = repo.repo;
+    const measure = () => {
+      const isLong = el.scrollHeight > 300;
+      setReadmeOverflowState((prev) =>
+        prev.repo === targetRepo && prev.isLong === isLong
+          ? prev
+          : { repo: targetRepo, isLong }
+      );
+    };
+    const raf = requestAnimationFrame(measure);
+    let observer;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      observer?.disconnect();
+    };
+  }, [repo?.repo, readmeState.repo, readmeState.status, readmeState.content]);
+
   const activeSignals =
     repo && readmeState.repo === repo.repo ? readmeState.signals : null;
 
@@ -188,6 +225,17 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
   const vitals = useMemo(
     () => (repo ? computeVitalSigns(repo, repos) : null),
     [repo, repos]
+  );
+
+  const similarTools = useMemo(
+    () =>
+      repo
+        ? computeSimilarRepos(repo, repos, {
+            limit: 6,
+            hideAi: Boolean(settings?.hideAi),
+          })
+        : [],
+    [repo, repos, settings?.hideAi]
   );
 
   const primaryAlternativeEntry = useMemo(() => {
@@ -340,46 +388,29 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
       ? readmeToggleState.expanded
       : false;
 
+  const isLongReadme =
+    readmeOverflowState.repo === repo.repo && readmeOverflowState.isLong;
+
   const isReadmeLoading = readmeState.repo !== repo.repo;
 
-  const badgeSnippet = `[![Featured on Githunt](https://img.shields.io/badge/Githunt-worth%20a%20look-15803d)](${typeof window !== "undefined" ? window.location.href : `https://githunt-vert.vercel.app${getRepoPath(repo.repo)}`})`;
-
-  const similarTools = (() => {
-    const currentLower = repo.repo.toLowerCase();
-    const seen = new Set([currentLower]);
-    const collected = [];
-
-    for (const peer of vitals.topPeers) {
-      if (collected.length >= 6) break;
-      const lower = peer.repo.toLowerCase();
-      if (seen.has(lower)) continue;
-      seen.add(lower);
-      collected.push(peer);
-    }
-
-    if (collected.length < 6 && repo.subarea) {
-      const targetSubarea = repo.subarea.toLowerCase();
-      const extraPeers = repos
-        .filter(
-          (item) =>
-            item.subarea &&
-            item.subarea.toLowerCase() === targetSubarea &&
-            !seen.has(item.repo.toLowerCase())
-        )
-        .sort(
-          (a, b) =>
-            calculateTrendingScore(b) - calculateTrendingScore(a) ||
-            b.stars - a.stars
-        );
-      for (const peer of extraPeers) {
-        if (collected.length >= 6) break;
-        seen.add(peer.repo.toLowerCase());
-        collected.push(peer);
+  const handleToggleReadme = () => {
+    const nextExpanded = !readmeExpanded;
+    setReadmeToggleState({
+      repo: repo.repo,
+      expanded: nextExpanded,
+    });
+    if (!nextExpanded && readmeSectionRef.current) {
+      const rect = readmeSectionRef.current.getBoundingClientRect();
+      if (rect.top < 0) {
+        readmeSectionRef.current.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
       }
     }
+  };
 
-    return collected;
-  })();
+  const badgeSnippet = `[![Featured on Githunt](https://img.shields.io/badge/Githunt-worth%20a%20look-15803d)](${typeof window !== "undefined" ? window.location.href : `https://githunt-vert.vercel.app${getRepoPath(repo.repo)}`})`;
 
   const handleCopyText = async (key, value) => {
     try {
@@ -614,7 +645,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
               />
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-3 flex flex-nowrap items-center justify-between gap-3">
               <AskAiBar
                 name={structured.header.name}
                 slug={repo.repo}
@@ -681,77 +712,87 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
             defaultExpanded={false}
           />
 
-          {/* Live GitHub README Accordion */}
-          <section className="min-w-0 overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
-            <button
-              type="button"
-              onClick={() =>
-                setReadmeToggleState({
-                  repo: repo.repo,
-                  expanded: !readmeExpanded,
-                })
-              }
-              aria-expanded={readmeExpanded}
-              className="flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left font-sans text-xs font-medium transition-colors hover:bg-[#f9fafb] dark:hover:bg-[#1c1f23]"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
-                    {readmeExpanded ? "GitHub README" : "View GitHub README"}
-                  </span>
-                  {readmeState.repo === repo.repo &&
-                    readmeState.status === "loaded" && (
-                      <span className="rounded border border-[#e5e7eb] bg-[#f4f5f6] px-1.5 py-0.5 font-mono text-[10px] font-normal text-[#6b7280] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
-                        README.md · {readmeState.branch}
-                      </span>
-                    )}
-                </div>
-                <p className="mt-0.5 text-xs font-normal text-[#6b7280] dark:text-[#9ca3af]">
-                  Original README documentation fetched directly from {repo.repo}
-                </p>
+          {/* Live GitHub README Preview */}
+          <section
+            ref={readmeSectionRef}
+            aria-labelledby="readme-heading"
+            className="min-w-0 scroll-mt-24"
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2
+                  id="readme-heading"
+                  className="text-base font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]"
+                >
+                  README
+                </h2>
+                {readmeState.repo === repo.repo &&
+                  readmeState.status === "loaded" && (
+                    <span className="rounded border border-[#e5e7eb] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] font-normal text-[#6b7280] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af]">
+                      README.md · {readmeState.branch}
+                    </span>
+                  )}
               </div>
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+              >
+                <span>View on GitHub</span>
+                <ArrowUpRightIcon size={12} />
+              </a>
+            </div>
 
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#e5e7eb] bg-[#f4f5f6] text-[#4b5563] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
-                <ChevronDownIcon
-                  size={13}
-                  className={`transition-transform ${readmeExpanded ? "rotate-180" : ""}`}
-                />
-              </span>
-            </button>
-
-            {readmeExpanded && (
-              <div className="border-t border-[#e5e7eb] px-5 py-6 sm:px-6 dark:border-[#26292e]">
-                <div className="max-w-[68ch]">
-                  {isReadmeLoading ? (
-                    <div className="space-y-2.5 py-2">
-                      <div className="h-5 w-1/3 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                      <div className="h-3.5 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                      <div className="h-3.5 w-5/6 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                      <div className="h-24 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                    </div>
-                  ) : readmeState.status === "error" ? (
-                    <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">
-                      {readmeState.error}.{" "}
-                      <a
-                        href={githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#15803d] underline dark:text-emerald-400"
-                      >
-                        View on GitHub ↗
-                      </a>
-                    </p>
-                  ) : (
+            <div className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-5 py-6 sm:px-7 sm:py-7 dark:border-[#26292e] dark:bg-[#17191b]">
+              {isReadmeLoading ? (
+                <div className="space-y-3 py-2">
+                  <div className="mx-auto h-10 w-44 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                  <div className="mx-auto h-3.5 w-2/3 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                  <div className="h-3.5 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                  <div className="h-3.5 w-5/6 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                  <div className="h-24 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                </div>
+              ) : readmeState.status === "error" ? (
+                <p className="text-sm text-[#6b7280] dark:text-[#9ca3af]">
+                  {readmeState.error}.{" "}
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#15803d] underline dark:text-emerald-400"
+                  >
+                    View on GitHub ↗
+                  </a>
+                </p>
+              ) : (
+                <div
+                  className={`readme${isLongReadme && !readmeExpanded ? " long" : ""}`}
+                >
+                  <div ref={readmeInnerRef}>
                     <MarkdownRenderer
                       content={readmeState.content}
                       owner={owner}
                       repoName={name}
                       branch={readmeState.branch}
                     />
-                  )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+
+            {readmeState.repo === repo.repo &&
+              readmeState.status === "loaded" &&
+              isLongReadme && (
+                <Button
+                  variant="secondary"
+                  className="btn more-readme mt-3"
+                  aria-expanded={readmeExpanded}
+                  onClick={handleToggleReadme}
+                >
+                  {readmeExpanded ? "Show less" : "Show the full README"}
+                </Button>
+              )}
           </section>
         </div>
 

@@ -6,13 +6,58 @@ import { useEffect } from "react";
 import Button, { buttonClass } from "@/components/Button";
 import GithuntLogo from "@/components/GithuntLogo";
 import {
+  BookIcon,
+  BookmarkIcon,
+  CheckSquareIcon,
+  ClockIcon,
   CloseIcon,
+  CompassIcon,
+  CpuIcon,
+  CreditCardIcon,
+  DatabaseIcon,
+  FlaskIcon,
+  GamepadIcon,
+  GemIcon,
+  GlobeIcon,
+  ImageIcon,
   InfoIcon,
+  LayersIcon,
   MailIcon,
+  MessageIcon,
+  MonitorIcon,
+  RadioIcon,
+  RepeatIcon,
+  ServerIcon,
   SettingsIcon,
+  ShieldIcon,
+  SwapIcon,
+  TerminalIcon,
+  TrendUpIcon,
 } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 import { formatSlugTitle } from "@/lib/repos";
+
+const AREA_ICONS = {
+  ai: CpuIcon,
+  dev: TerminalIcon,
+  media: ImageIcon,
+  system: MonitorIcon,
+  productivity: CheckSquareIcon,
+  security: ShieldIcon,
+  infra: ServerIcon,
+  web: GlobeIcon,
+  hardware: RadioIcon,
+  data: DatabaseIcon,
+  games: GamepadIcon,
+  learning: BookIcon,
+  science: FlaskIcon,
+  finance: CreditCardIcon,
+  communication: MessageIcon,
+};
+
+const ICON_SLOT_CLASS = "flex h-4 w-4 shrink-0 items-center justify-center";
+const MUTED_ICON_CLASS = "text-[#6b7280] dark:text-[#9ca3af]";
+const ACTIVE_ICON_CLASS = "text-[#15803d] dark:text-emerald-400";
 
 export default function LeftDrawer() {
   const router = useRouter();
@@ -52,26 +97,44 @@ export default function LeftDrawer() {
   if (!leftDrawerOpen) return null;
 
   const browseItems = [
-    { id: "all", label: "Explore", count: browseCounts.all },
-    { id: "trending", label: "Rising Fast", count: browseCounts.trending },
-    { id: "hidden_gems", label: "Hidden gems", count: browseCounts.hidden_gems },
-    { id: "new_week", label: "New Releases", count: browseCounts.new_week },
+    { id: "all", label: "Explore", count: browseCounts.all, Icon: CompassIcon },
+    {
+      id: "trending",
+      label: "Rising fast",
+      count: browseCounts.trending,
+      Icon: TrendUpIcon,
+    },
+    {
+      id: "hidden_gems",
+      label: "Hidden gems",
+      count: browseCounts.hidden_gems,
+      Icon: GemIcon,
+    },
+    {
+      id: "new_week",
+      label: "New releases",
+      count: browseCounts.new_week,
+      Icon: ClockIcon,
+    },
     {
       id: "multi_picked",
       label: "Picked more than once",
       count: browseCounts.multi_picked,
+      Icon: RepeatIcon,
     },
     {
       id: "alternatives",
-      label: "SaaS Alternatives",
+      label: "SaaS alternatives",
       count: browseCounts.alternatives,
+      Icon: SwapIcon,
     },
     {
       id: "collections",
       label: "Collections",
       count: browseCounts.collections,
+      Icon: LayersIcon,
     },
-    { id: "saved", label: "Saved", count: browseCounts.saved },
+    { id: "saved", label: "Saved", count: browseCounts.saved, Icon: BookmarkIcon },
   ];
 
   const handleBrowseSelect = (modeId) => {
@@ -130,11 +193,11 @@ export default function LeftDrawer() {
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-[296px] flex-col overflow-y-auto border-r border-[#e5e7eb] bg-[#ffffff] text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
+        className="flex h-full w-full max-w-[280px] flex-col overflow-y-auto border-r border-[#e5e7eb] bg-[#ffffff] text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
       >
         {/* Drawer Header with Githunt Logo */}
         <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-3 dark:border-[#26292e]">
-          <GithuntLogo size={28} showTagline />
+          <GithuntLogo size={26} showTagline />
 
           <Button
             variant="ghost"
@@ -142,18 +205,22 @@ export default function LeftDrawer() {
             onClick={() => setLeftDrawerOpen(false)}
             aria-label="Close navigation drawer"
           >
-            <CloseIcon size={15} />
+            <CloseIcon size={16} />
           </Button>
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
           {/* Browse Section */}
-          <section>
-            <div className="mb-2 px-2.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]">
+          <section aria-labelledby="drawer-browse-heading">
+            <h2
+              id="drawer-browse-heading"
+              className="mb-2 px-3.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]"
+            >
               Browse
-            </div>
+            </h2>
             <ul className="space-y-1">
               {browseItems.map((item) => {
+                const { Icon } = item;
                 const isActive =
                   effectiveBrowse === item.id &&
                   !effectiveArea &&
@@ -168,18 +235,28 @@ export default function LeftDrawer() {
                       onClick={() => handleBrowseSelect(item.id)}
                       className="w-full"
                     >
-                      <span>{item.label}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                          <Icon
+                            size={16}
+                            className={
+                              isActive ? ACTIVE_ICON_CLASS : MUTED_ICON_CLASS
+                            }
+                          />
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </span>
                       {loading ? (
                         <span
                           aria-hidden="true"
-                          className="inline-block h-3 w-7 animate-pulse rounded bg-[#e5e7eb] dark:bg-[#26292e]"
+                          className="inline-block h-3 w-7 rounded bg-[#e5e7eb] dark:bg-[#26292e]"
                         />
                       ) : (
                         <span
                           className={`font-mono text-[11px] tabular-nums ${
                             isActive
-                              ? "text-[#15803d] dark:text-emerald-400"
-                              : "text-[#6b7280] dark:text-[#9ca3af]"
+                              ? ACTIVE_ICON_CLASS
+                              : MUTED_ICON_CLASS
                           }`}
                         >
                           {item.count.toLocaleString()}
@@ -193,10 +270,13 @@ export default function LeftDrawer() {
           </section>
 
           {/* Dynamic Areas (+ inline Subareas) / Forms / Works with Section */}
-          <section>
-            <div className="mb-2 px-2.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]">
+          <section aria-labelledby="drawer-facets-heading">
+            <h2
+              id="drawer-facets-heading"
+              className="mb-2 px-3.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]"
+            >
               {sidebarSectionTitle}
-            </div>
+            </h2>
             <ul className="space-y-1">
               {settings.sidebarShows === "forms" &&
                 facetOptions.forms.map((f) => {
@@ -210,8 +290,25 @@ export default function LeftDrawer() {
                         onClick={() => handleFacetSelect("form", f.value)}
                         className="w-full"
                       >
-                        <span>{formatSlugTitle(f.value)}</span>
-                        <span className="font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                active
+                                  ? "bg-[#15803d] dark:bg-emerald-400"
+                                  : "bg-[#9ca3af] dark:bg-[#6b7280]"
+                              }`}
+                            />
+                          </span>
+                          <span className="truncate">
+                            {formatSlugTitle(f.value)}
+                          </span>
+                        </span>
+                        <span
+                          className={`font-mono text-[11px] tabular-nums ${
+                            active ? ACTIVE_ICON_CLASS : MUTED_ICON_CLASS
+                          }`}
+                        >
                           {f.count.toLocaleString()}
                         </span>
                       </Button>
@@ -231,8 +328,25 @@ export default function LeftDrawer() {
                         onClick={() => handleFacetSelect("worksWith", w.value)}
                         className="w-full"
                       >
-                        <span>{formatSlugTitle(w.value)}</span>
-                        <span className="font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                active
+                                  ? "bg-[#15803d] dark:bg-emerald-400"
+                                  : "bg-[#9ca3af] dark:bg-[#6b7280]"
+                              }`}
+                            />
+                          </span>
+                          <span className="truncate">
+                            {formatSlugTitle(w.value)}
+                          </span>
+                        </span>
+                        <span
+                          className={`font-mono text-[11px] tabular-nums ${
+                            active ? ACTIVE_ICON_CLASS : MUTED_ICON_CLASS
+                          }`}
+                        >
                           {w.count.toLocaleString()}
                         </span>
                       </Button>
@@ -242,7 +356,9 @@ export default function LeftDrawer() {
 
               {settings.sidebarShows === "areas" &&
                 globalAreas.map((area) => {
-                  const active = effectiveArea === area.value.toLowerCase();
+                  const areaKey = area.value.toLowerCase();
+                  const active = effectiveArea === areaKey;
+                  const AreaIcon = AREA_ICONS[areaKey] || LayersIcon;
                   return (
                     <li key={area.value}>
                       <Button
@@ -252,24 +368,28 @@ export default function LeftDrawer() {
                         onClick={() => handleAreaSelect(area.value)}
                         className="w-full"
                       >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            aria-hidden="true"
-                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                              active
-                                ? "bg-[#15803d] dark:bg-emerald-400"
-                                : "bg-[#9ca3af] dark:bg-[#6b7280]"
-                            }`}
-                          />
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                            <AreaIcon
+                              size={16}
+                              className={
+                                active ? ACTIVE_ICON_CLASS : MUTED_ICON_CLASS
+                              }
+                            />
+                          </span>
                           <span className="truncate">{area.label}</span>
                         </span>
-                        <span className="font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                        <span
+                          className={`font-mono text-[11px] tabular-nums ${
+                            active ? ACTIVE_ICON_CLASS : MUTED_ICON_CLASS
+                          }`}
+                        >
                           {area.count.toLocaleString()}
                         </span>
                       </Button>
 
                       {active && facetOptions.subareas.length > 0 && (
-                        <ul className="mt-1 ml-4 space-y-1 border-l border-[#e5e7eb] pl-2 dark:border-[#26292e]">
+                        <ul className="mt-1 ml-[21px] space-y-1 border-l border-[#e5e7eb] pl-2 dark:border-[#26292e]">
                           {facetOptions.subareas.map((sub) => {
                             const subActive =
                               filters.subarea.toLowerCase() ===
@@ -286,7 +406,13 @@ export default function LeftDrawer() {
                                   <span className="truncate">
                                     {formatSlugTitle(sub.value)}
                                   </span>
-                                  <span className="font-mono text-[10px] tabular-nums">
+                                  <span
+                                    className={`font-mono text-[11px] tabular-nums ${
+                                      subActive
+                                        ? ACTIVE_ICON_CLASS
+                                        : MUTED_ICON_CLASS
+                                    }`}
+                                  >
                                     {sub.count}
                                   </span>
                                 </Button>
@@ -302,50 +428,74 @@ export default function LeftDrawer() {
           </section>
 
           {/* Mobile Utility Actions (moved out of header on < sm to avoid clipping) */}
-          <section className="border-t border-[#e5e7eb] pt-4 sm:hidden dark:border-[#26292e]">
-            <div className="mb-2 px-2.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]">
+          <section
+            aria-labelledby="drawer-more-heading"
+            className="border-t border-[#e5e7eb] pt-4 sm:hidden dark:border-[#26292e]"
+          >
+            <h2
+              id="drawer-more-heading"
+              className="mb-2 px-3.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]"
+            >
               More
-            </div>
-            <div className="space-y-1">
-              <Button
-                variant="ghost"
-                align="start"
-                onClick={() => {
-                  setLeftDrawerOpen(false);
-                  setNewsletterOpen(true);
-                }}
-                className="w-full"
-              >
-                <MailIcon size={15} className="text-[#6b7280]" />
-                <span>Newsletter</span>
-              </Button>
+            </h2>
+            <ul className="space-y-1">
+              <li>
+                <Button
+                  variant="ghost"
+                  align="start"
+                  onClick={() => {
+                    setLeftDrawerOpen(false);
+                    setNewsletterOpen(true);
+                  }}
+                  className="w-full"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                      <MailIcon size={16} className={MUTED_ICON_CLASS} />
+                    </span>
+                    <span>Newsletter</span>
+                  </span>
+                </Button>
+              </li>
 
-              <Link
-                href="/how"
-                onClick={() => setLeftDrawerOpen(false)}
-                className={buttonClass({
-                  variant: "ghost",
-                  align: "start",
-                  className: "w-full",
-                })}
-              >
-                <InfoIcon size={15} className="text-[#6b7280]" />
-                <span>How Githunt works</span>
-              </Link>
+              <li>
+                <Link
+                  href="/how"
+                  onClick={() => setLeftDrawerOpen(false)}
+                  className={buttonClass({
+                    variant: "ghost",
+                    align: "start",
+                    className: "w-full",
+                  })}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                      <InfoIcon size={16} className={MUTED_ICON_CLASS} />
+                    </span>
+                    <span>How Githunt works</span>
+                  </span>
+                </Link>
+              </li>
 
-              <Button
-                variant="ghost"
-                align="start"
-                onClick={() => {
-                  setLeftDrawerOpen(false);
-                  setSettingsOpen(true);
-                }}
-                className="w-full"
-              >
-                <SettingsIcon size={15} className="text-[#6b7280]" />
-                <span>Settings</span>
-              </Button>
-            </div>
+              <li>
+                <Button
+                  variant="ghost"
+                  align="start"
+                  onClick={() => {
+                    setLeftDrawerOpen(false);
+                    setSettingsOpen(true);
+                  }}
+                  className="w-full"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                      <SettingsIcon size={16} className={MUTED_ICON_CLASS} />
+                    </span>
+                    <span>Settings</span>
+                  </span>
+                </Button>
+              </li>
+            </ul>
           </section>
         </div>
       </aside>

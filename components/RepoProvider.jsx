@@ -21,6 +21,7 @@ import {
   getAvailableSortOptions,
   sortRepos,
 } from "@/lib/catalogEngine";
+import { loadLocalMentions } from "@/lib/mentions";
 import {
   getAlternativePath,
   getRepoPath,
@@ -166,6 +167,7 @@ export function RepoProvider({ children }) {
   const router = useRouter();
 
   const [repos, setRepos] = useState([]);
+  const [mentions, setMentions] = useState({ updated: null, repos: {} });
   const [totalRepos, setTotalRepos] = useState(0);
   const [syncedAt, setSyncedAt] = useState(null);
   const [referenceNowMs, setReferenceNowMs] = useState(() =>
@@ -276,8 +278,18 @@ export function RepoProvider({ children }) {
   useEffect(() => {
     const controller = new AbortController();
 
-    loadLocalRepos(controller.signal)
-      .then(({ repos: loadedRepos, total, syncedAt: loadedSyncedAt }) => {
+    Promise.allSettled([
+      loadLocalRepos(controller.signal),
+      loadLocalMentions(controller.signal),
+    ]).then(([reposResult, mentionsResult]) => {
+      if (controller.signal.aborted) return;
+
+      if (reposResult.status === "fulfilled") {
+        const {
+          repos: loadedRepos,
+          total,
+          syncedAt: loadedSyncedAt,
+        } = reposResult.value;
         if (loadedRepos.length > 0) {
           setRepos(loadedRepos);
           setTotalRepos(total);
@@ -285,15 +297,19 @@ export function RepoProvider({ children }) {
           setReferenceNowMs(Date.now());
           setError(null);
         }
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (err?.name === "AbortError") return;
+      } else if (reposResult.reason?.name !== "AbortError") {
         setError(
-          err?.message || "Failed to load repositories from /data/repos.json."
+          reposResult.reason?.message ||
+            "Failed to load repositories from /data/repos.json."
         );
-        setLoading(false);
-      });
+      }
+
+      if (mentionsResult.status === "fulfilled") {
+        setMentions(mentionsResult.value);
+      }
+
+      setLoading(false);
+    });
 
     return () => controller.abort();
   }, []);
@@ -555,6 +571,7 @@ export function RepoProvider({ children }) {
   const value = useMemo(
     () => ({
       repos,
+      mentions,
       filteredRepos,
       totalRepos,
       syncedAt,
@@ -605,6 +622,7 @@ export function RepoProvider({ children }) {
     }),
     [
       repos,
+      mentions,
       filteredRepos,
       totalRepos,
       syncedAt,

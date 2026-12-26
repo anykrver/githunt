@@ -94,11 +94,11 @@ export default function AskAiBar({ name, slug, tagline, repoPath, githubUrl }) {
     <div className="min-w-0 flex-1">
       <nav
         aria-label={`Ask AI about ${name}`}
-        className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+        className="flex min-h-9 min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
       >
         <span
           id={labelId}
-          className="shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-[#6b7280] dark:text-[#9ca3af]"
+          className="inline-flex h-9 shrink-0 items-center font-mono text-[11px] uppercase tracking-[0.06em] text-[#6b7280] dark:text-[#9ca3af]"
         >
           Ask AI
         </span>
@@ -114,7 +114,7 @@ export default function AskAiBar({ name, slug, tagline, repoPath, githubUrl }) {
                 rel="noopener noreferrer nofollow"
                 aria-label={`Ask ${provider.label} about ${name}`}
                 title={`Ask ${provider.label} about ${name}`}
-                className="inline-flex min-h-7 items-center gap-1 text-xs font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                className="inline-flex h-9 items-center gap-1 text-xs font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
               >
                 {provider.icon}
                 <span>{provider.label}</span>

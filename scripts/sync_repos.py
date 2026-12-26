@@ -12,9 +12,11 @@ import sys
 import requests
 
 SOURCE_URL = "https://raw.githubusercontent.com/boffti/starwire/main/data/repos.json"
+MENTIONS_SOURCE_URL = "https://raw.githubusercontent.com/boffti/starwire/main/docs/data/mentions.json"
 GRAPHQL_URL = "https://api.github.com/graphql"
 ROOT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_PATH = ROOT_DIR / "public" / "data" / "repos.json"
+MENTIONS_OUTPUT_PATH = ROOT_DIR / "public" / "data" / "mentions.json"
 HISTORY_PATH = ROOT_DIR / "data" / "star_history.json"
 BATCH_SIZE = 50
 RETENTION_DAYS = 14
@@ -108,6 +110,31 @@ def fetch_upstream_repos(url: str = SOURCE_URL) -> list[dict]:
     )
     response.raise_for_status()
     return extract_items(response.json())
+
+
+def sync_upstream_mentions(url: str = MENTIONS_SOURCE_URL, output_path: Path = MENTIONS_OUTPUT_PATH) -> None:
+    """Best-effort sync of real HN and Reddit discussion mentions from Starwire."""
+    try:
+        response = requests.get(
+            url,
+            timeout=30,
+            headers={"User-Agent": "githunt-sync/2.0"},
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("repos"), dict):
+            raise ValueError("Unexpected mentions.json payload shape")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        print(f"Saved {len(payload['repos'])} repo mention entries to {output_path}")
+    except (requests.RequestException, ValueError, OSError) as exc:
+        print(
+            f"Warning: mentions sync failed ({exc}); keeping existing {output_path}",
+            file=sys.stderr,
+        )
 
 
 def merge_repo_record(raw: dict, existing: dict | None) -> dict:
@@ -467,6 +494,9 @@ def main() -> None:
         json.dumps(updated_history, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+
+    if not args.local_only:
+        sync_upstream_mentions()
 
     synced_at = now_utc.replace(microsecond=0).isoformat().replace("+00:00", "Z")
     print(

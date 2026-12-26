@@ -35,18 +35,14 @@ export default function CodeSnippetCard({
 
   return (
     <div
-      className={`overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#f9fafb] dark:border-[#26292e] dark:bg-[#111315] ${className}`}
+      className={`overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-[#e5e7eb] px-3.5 py-2 dark:border-[#26292e]">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#4b5563] dark:text-[#9ca3af]">
+      <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-1.5 dark:border-[#26292e]">
+        <span className="font-mono text-xs text-[#4b5563] dark:text-[#9ca3af]">
           {language}
         </span>
         <div className="flex items-center gap-2">
-          <span
-            role="status"
-            aria-live="polite"
-            className="sr-only"
-          >
+          <span role="status" aria-live="polite" className="sr-only">
             {copied ? "Copied to clipboard" : ""}
           </span>
           <Button
@@ -55,16 +51,16 @@ export default function CodeSnippetCard({
             onClick={handleCopy}
             aria-label={copied ? `${copyLabel}, copied` : copyLabel}
           >
-            {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+            {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
             <span>{copied ? "Copied" : "Copy"}</span>
           </Button>
         </div>
       </div>
-      <div className="min-w-0 px-4 py-3.5">
+      <div className="min-w-0 px-4 py-3">
         <pre
           tabIndex={0}
           aria-label={`${label} (${language}), scrollable`}
-          className="min-w-0 overflow-x-auto rounded font-mono text-[12.5px] leading-6 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:text-[#f3f4f6]"
+          className="min-w-0 overflow-x-auto rounded font-mono text-xs leading-6 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:text-[#f3f4f6]"
         >
           <code>{code}</code>
         </pre>

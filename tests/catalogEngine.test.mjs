@@ -18,6 +18,7 @@ import {
 import {
   calculateHeat,
   calculateTrendingScore,
+  computeSimilarRepos,
   computeVitalSigns,
   getAlternativePath,
   getInstallCommands,
@@ -451,5 +452,63 @@ test("real public/data/repos.json sorts and contextual facets stay consistent", 
   assert.ok(
     calculateTrendingScore(trendSorted[0]) >=
       calculateTrendingScore(trendSorted[1])
+  );
+});
+
+test("computeSimilarRepos aligns with Starwire similarity ranking", () => {
+  const dataPath = path.join(process.cwd(), "public", "data", "repos.json");
+  const raw = JSON.parse(fs.readFileSync(dataPath, "utf-8"));
+  const rawList = Array.isArray(raw) ? raw : raw.repos;
+  const list = rawList.map(normalizeRepo);
+
+  const target = list.find(
+    (r) => r.repo.toLowerCase() === "kalil0321/reverse-api-engineer"
+  );
+  assert.ok(target);
+
+  const similar = computeSimilarRepos(target, list, { limit: 6 });
+  assert.deepEqual(
+    similar.map((r) => r.repo),
+    [
+      "hoppscotch/hoppscotch",
+      "strapi/strapi",
+      "iii-hq/iii",
+      "scalar/scalar",
+      "hotheadhacker/no-as-a-service",
+      "tt-a1i/archify",
+    ]
+  );
+
+  // Excludes unrelated top-level areas and respects hideAi
+  const aiTarget = normalizeRepo({
+    repo: "demo/ai-target",
+    area: "ai",
+    subarea: "agents",
+    tags: ["agents"],
+    stars: 500,
+  });
+  const aiPeer = normalizeRepo({
+    repo: "demo/ai-peer",
+    area: "ai",
+    subarea: "agents",
+    tags: ["agents"],
+    stars: 1000,
+  });
+  const devPeer = normalizeRepo({
+    repo: "demo/dev-peer",
+    area: "dev",
+    subarea: "apis",
+    tags: ["agents"],
+    stars: 10000,
+  });
+  assert.deepEqual(
+    computeSimilarRepos(aiTarget, [aiTarget, aiPeer, devPeer]).map((r) => r.repo),
+    ["demo/ai-peer"]
+  );
+  assert.deepEqual(
+    computeSimilarRepos(aiTarget, [aiTarget, aiPeer, devPeer], {
+      hideAi: true,
+    }),
+    []
   );
 });
