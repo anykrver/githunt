@@ -1,0 +1,144 @@
+{
+  "repo": "thesysdev/openui",
+  "branch": "main",
+  "description": "The Open Standard for Generative UI",
+  "language": "TypeScript",
+  "languages": {
+    "TypeScript": 8414052,
+    "Kotlin": 2100995,
+    "Swift": 2088479,
+    "SCSS": 398351,
+    "Python": 310894,
+    "JavaScript": 117531,
+    "Svelte": 24348,
+    "Java": 20800,
+    "CSS": 11062,
+    "Vue": 5824,
+    "Shell": 2159
+  },
+  "license": "MIT",
+  "topLevel": [
+    {
+      "name": ".changeset",
+      "type": "dir"
+    },
+    {
+      "name": ".dockerignore",
+      "type": "file"
+    },
+    {
+      "name": ".gitattributes",
+      "type": "file"
+    },
+    {
+      "name": ".github",
+      "type": "dir"
+    },
+    {
+      "name": ".gitignore",
+      "type": "file"
+    },
+    {
+      "name": ".prettierrc.json",
+      "type": "file"
+    },
+    {
+      "name": "ADOPTERS.md",
+      "type": "file"
+    },
+    {
+      "name": "CODE_OF_CONDUCT.md",
+      "type": "file"
+    },
+    {
+      "name": "CONTRIBUTING.md",
+      "type": "file"
+    },
+    {
+      "name": "LICENSE",
+      "type": "file"
+    },
+    {
+      "name": "Package.swift",
+      "type": "file"
+    },
+    {
+      "name": "README.md",
+      "type": "file"
+    },
+    {
+      "name": "SECURITY.md",
+      "type": "file"
+    },
+    {
+      "name": "assets",
+      "type": "dir"
+    },
+    {
+      "name": "benchmarks",
+      "type": "dir"
+    },
+    {
+      "name": "context7.json",
+      "type": "file"
+    },
+    {
+      "name": "docs",
+      "type": "dir"
+    },
+    {
+      "name": "eslint.config.cjs",
+      "type": "file"
+    },
+    {
+      "name": "examples",
+      "type": "dir"
+    },
+    {
+      "name": "package.json",
+      "type": "file"
+    },
+    {
+      "name": "packages",
+      "type": "dir"
+    },
+    {
+      "name": "pnpm-lock.yaml",
+      "type": "file"
+    },
+    {
+      "name": "pnpm-workspace.yaml",
+      "type": "file"
+    },
+    {
+      "name": "scripts",
+      "type": "dir"
+    },
+    {
+      "name": "shared",
+      "type": "dir"
+    },
+    {
+      "name": "spec",
+      "type": "dir"
+    },
+    {
+      "name": "templates",
+      "type": "dir"
+    },
+    {
+      "name": "tsconfig.json",
+      "type": "file"
+    }
+  ],
+  "readme": "<div align=\"center\">\n\n<a href=\"https://www.burnthechat.com/?utm_source=github&utm_medium=readme&utm_campaign=burn_the_chat\" target=\"_blank\" rel=\"noopener noreferrer\">\n  <img\n    src=\"./assets/burn-the-chat-strip.png\"\n    alt=\"Burn The Chat. Join the OpenUI Buildathon.\"\n    width=\"100%\"\n  >\n</a>\n\n<a href=\"https://www.openui.com\" target=\"_blank\" rel=\"noopener noreferrer\">\n  <img \n    src=\"./assets/banner.png\" \n    alt=\"OpenUI - The Open Standard for Generative UI\" \n    width=\"100%\" \n    style=\"cursor: pointer;\"\n  >\n</a>\n\n# OpenUI - The Open Standard for Generative UI\n\n<p align=\"center\">\n  <a href=\"https://github.com/thesysdev/openui/actions/workflows/build-js.yml\"><img alt=\"Build\" src=\"https://github.com/thesysdev/openui/actions/workflows/build-js.yml/badge.svg\"></a>\n  <a href=\"./LICENSE\"><img alt=\"License: MIT\" src=\"https://img.shields.io/badge/License-MIT-blue.svg\"></a>\n  <a href=\"https://discord.com/invite/Pbv5PsqUSv\"><img alt=\"Discord\" src=\"https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FPbv5PsqUSv%3Fwith_counts%3Dtrue&query=%24.approximate_presence_count&label=Discord&suffix=%20online&logo=discord&logoColor=white&color=5865F2\"></a>\n</p>\n\n<a href=\"https://trendshift.io/repositories/22357\" target=\"_blank\"><img src=\"https://trendshift.io/api/badge/repositories/22357\" alt=\"thesysdev%2Fopenui | Trendshift\" style=\"width: 250px; height: 55px;\" width=\"250\" height=\"55\"/></a>\n\n</div>\n\nOpenUI is a full-stack, framework-agnostic Generative UI framework built around a compact, streaming-first language. A framework-agnostic core powers first-party runtimes for React, Vue, Svelte, Angular, SwiftUI, and Jetpack Compose, and `@openuidev/channels` renders the same output as native, interactive messages in Slack, Microsoft Teams, Discord, Telegram, and WhatsApp. React additionally ships built-in component libraries and ready-to-use chat interfaces. OpenUI Lang uses up to 67% fewer tokens than JSON.\n\n<div align=\"center\">\n\n[Docs](https://openui.com) · [Playground](https://www.openui.com/playground) · [Discord](https://discord.com/invite/Pbv5PsqUSv) · [Contributing](./CONTRIBUTING.md)\n\n</div>\n\n> **Important:** OpenUI has no official cryptocurrency, token, or coin. Any asset using the OpenUI name is unaffiliated with this project and is not endorsed by its maintainers.\n\n---\n\n## What is OpenUI\n\n<div align=\"center\">\n\n<img src=\"./assets/demo.gif\" alt=\"OpenUI Demo\" width=\"100%\">\n</div>\n\nAt the center of OpenUI is **OpenUI Lang**: a compact, streaming-first language for model-generated UI. Instead of treating model output as only text, OpenUI lets you define components, generate prompt instructions from that component library, and render structured UI as the model streams.\n\n**Core capabilities:**\n\n- **OpenUI Lang** - A compact language for structured UI generation designed for streaming output.\n- **Built-in component libraries** - Charts, forms, tables, layouts, and more, ready to use or extend.\n- **Prompt generation from your component library** - Generate model instructions directly from the components you allow.\n- **Streaming renderer** - Parse and render model output progressively in React, Vue, Svelte, Angular, SwiftUI, or Jetpack Compose as tokens arrive.\n- **Chat and app surfaces** - Use the same foundation for assistants, copilots, and broader interactive product flows.\n- **Chat platform messages** - Answer in Slack, Microsoft Teams, Discord, Telegram, and WhatsApp with native, interactive cards instead of markdown.\n\n## Quick Start\n\n```bash\nnpx @openuidev/cli@latest create --name genui-chat-app\n```\n\nThis is the fastest way to start with OpenUI. The scaffolded app gives you an end-to-end starting point with streaming, built-in UI, and OpenUI Lang support.\n\nWhat this gives you:\n\n- **OpenUI Lang support** - Start with structured UI generation built into the app flow.\n- **Library-driven prompts** - Generate instructions from your allowed component set.\n- **Streaming support** - Update the UI progressively as output arrives.\n- **Working app foundation** - Start from a ready-to-run example instead of wiring everything manually.\n\n## How it works\n\nYour components define what the model can generate.\n\n```mermaid\nflowchart LR\n    A[\"Component Library\"] --> B[\"System Prompt\"]\n    B --> C[\"LLM\"]\n    C --> D[\"OpenUI Lang Stream\"]\n    D --> E[\"Renderer\"]\n    E --> F[\"Live UI\"]\n```\n\n1. Define or reuse a component library.\n2. Generate a system prompt from that library.\n3. Send that prompt to your model.\n4. Stream OpenUI Lang output back to the client.\n5. Render the output progressively with Renderer.\n\nTry it yourself in the [Playground](https://www.openui.com/playground): generate UI live with the default component library.\n\n## Packages\n\n| Package                                                                                                    | Best for                                         | Description                                                                                                          |\n| :--------------------------------------------------------------------------------------------------------- | :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |\n| [`@openuidev/lang-core`](./packages/lang-core)                                                             | Framework-agnostic parsing and prompt generation | Core parser, prompt-generation, runtime-evaluation, and type layer with no React, Angular, Vue, or Svelte dependency |\n| [`@openuidev/langchain`](./packages/langchain)                                                             | LangChain and LangGraph agents                   | Agent transformer and server helpers that stream OpenUI through AG-UI                                                |\n| [`@openuidev/react-lang`](./packages/react-lang)                                                           | React rendering runtimes                         | Define component libraries, generate prompts, and render streamed OpenUI Lang in React                               |\n| [`@openuidev/react-headless`](./packages/react-headless)                                                   | Bring-your-own React chat UI                     | Headless chat state, streaming adapters, and message format converters                                               |\n| [`@openuidev/react-ui`](./packages/react-ui)                                                               | Fastest path to a full React chat experience     | Prebuilt chat layouts, standalone UI primitives, and two built-in component libraries                                |\n| [`@openuidev/react-email`](./packages/react-email)                                                         | Email generation and HTML export                 | React Email component definitions plus prompt options for model-generated emails                                     |\n| [`@openuidev/assistant-ui`](./packages/assistant-ui)                                                       | assistant-ui apps                                | Tool UI renderers and instruction wiring for streaming OpenUI Lang inside assistant-ui                               |\n| [`@openuidev/vue-lang`](./packages/vue-lang)                                                               | Vue integrations                                 | Vue 3 bindings for defining model-renderable components and rendering streamed OpenUI Lang                           |\n| [`@openuidev/svelte-lang`](./packages/svelte-lang)                                                         | Svelte integrations                              | Svelte 5 bindings for defining model-renderable components and rendering streamed OpenUI Lang                        |\n| [`@openuidev/angular-lang`](./packages/angular-lang)                                                       | Angular integrations                             | Angular bindings for defining component libraries and rendering streamed OpenUI Lang                                 |\n| [`OpenUI` (Swift package)](./packages/swift-lang)                                                          | SwiftUI apps on iOS and macOS                    | SwiftUI renderer: define components with macros, render streamed OpenUI Lang, export the library spec                |\n| [`com.openui:openui-compose`](./packages/kotlin-lang)                                                      | Jetpack Compose apps on Android                  | Compose renderer with a KSP processor and the `com.openui` Gradle plugin                                             |\n| [`@openuidev/channels`](./packages/channels)                                                               | Slack, Teams, Discord, Telegram, WhatsApp bots   | Compiles OpenUI Lang to native, interactive chat messages that update in place when users click                      |\n| [`@openuidev/browser-bundle`](./packages/browser-bundle)                                                   | CDN, iframe, and no-build embeds                 | Prebuilt browser bundle that ships the renderer, UI library, React, and styles as script + stylesheet assets         |\n| [`@openuidev/a2ui`](./packages/a2ui)                                                                       | A2UI with OpenUI Lang component payloads         | Framework-agnostic A2UI v1.0 protocol client with an optional React renderer                                         |\n| [`@openuidev/server`](./packages/server)                                                                   | Server side utilities                            | Server utilities for OpenUI and OpenUI Gateway                                                                       |\n| [`openui-server` (Python)](./packages/py-server)                                                           | Python servers                                   | The `@openuidev/server` utilities for Python, on PyPI and released at the same version                               |\n| [`@openuidev/observability-cloud`](./packages/observability-cloud)                                         | Hosted observability in the Thesys console       | Cloud sink that batches OpenUI events and ships them to OpenUI Gateway                                               |\n| [`@openuidev/cli`](./packages/openui-cli)                                                                  | Project scaffolding and prompt generation        | CLI for creating new apps and generating system prompts or JSON schema from a library definition                     |\n| [`@openuidev/openclaw-os-plugin`](https://github.com/thesysdev/openclaw-os/tree/main/packages/claw-plugin) | OpenClaw workspaces                              | OpenClaw OS plugin for serving OpenUI-powered OpenClaw workspaces                                                    |\n\nCommon starting points:\n\n```bash\n# React app with OpenUI rendering and prebuilt components\nnpm install @openuidev/react-lang @openuidev/react-ui\n\n# Framework-agnostic backend or Edge prompt generation\nnpm install @openuidev/lang-core\n\n# LangChain/LangGraph agent and server integration\nnpm install @openuidev/langchain @langchain/langgraph\n\n# Vue, Svelte, or Angular runtime\nnpm install @openuidev/vue-lang\nnpm install @openuidev/svelte-lang\nnpm install @openuidev/angular-lang\n\n# Slack, Microsoft Teams, Discord, Telegram, or WhatsApp bots\nnpm install @openuidev/channels\n\n# A2UI protocol with OpenUI Lang component payloads\nnpm install @openuidev/a2ui zod\n```\n\nSwiftUI and Jetpack Compose install with Swift Package Manager and Gradle ([setup](https://www.openui.com/docs/surfaces)):\n\n```swift\n// Package.swift: add the \"OpenUI\" product to your target\n.package(url: \"https://github.com/thesysdev/openui\", from: \"1.3.0\")\n```\n\n```kotlin\n// app/build.gradle.kts\nplugins { id(\"com.openui\") version \"1.3.0\" }\n```\n\nPython servers use [`openui-server`](./packages/py-server) from Py",
+  "manifests": {
+    "package.json": "{\n  \"name\": \"OpenUI\",\n  \"version\": \"1.0.1\",\n  \"private\": true,\n  \"packageManager\": \"pnpm@10.33.0\",\n  \"description\": \"A full-stack, framework-agnostic Generative UI framework with a streaming-first language and first-party runtimes for React, Vue, Svelte, and Angular\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"examples:install\": \"node scripts/manage-starters.mjs examples install\",\n    \"examples:update\": \"node scripts/manage-starters.mjs examples update\",\n    \"examples:verify\": \"node scripts/manage-starters.mjs examples verify\",\n    \"templates:update\": \"node scripts/manage-starters.mjs templates update\",\n    \"test\": \"pnpm -r run test\",\n    \"build:packages\": \"pnpm --filter \\\"./packages/**\\\" --workspace-concurrency=1 run build\",\n    \"version:ci\": \"changeset version && node scripts/verify-peer-windows.mjs && node scripts/sync-python-version.mjs && pnpm install --lockfile-only\",\n    \"release:publish\": \"node scripts/verify-peer-windows.mjs && pnpm run build:packages && pnpm changeset publish\"\n  },\n  \"engines\": {\n    \"node\": \"^20.19.0 || >=22.12.0\"\n  },\n  \"devDependencies\": {\n    \"@arethetypeswrong/cli\": \"^0.18.2\",\n    \"@changesets/changelog-github\": \"^1.0.0\",\n    \"@changesets/cli\": \"^3.0.1\",\n    \"@typescript-eslint/eslint-plugin\": \"catalog:\",\n    \"eslint\": \"catalog:\",\n    \"eslint-config-prettier\": \"catalog:\",\n    \"eslint-plugin-prettier\": \"catalog:\",\n    \"eslint-plugin-react-hooks\": \"catalog:\",\n    \"eslint-plugin-react-refresh\": \"catalog:\",\n    \"eslint-plugin-storybook\": \"catalog:\",\n    \"eslint-plugin-unused-imports\": \"catalog:\",\n    \"prettier\": \"^3.2.5\",\n    \"prettier-plugin-organize-imports\": \"^3.2.4\",\n    \"publint\": \"^0.3.18\",\n    \"tsdown\": \"^0.21.7\",\n    \"typescript\": \"catalog:\"\n  },\n  \"keywords\": [\n    \"openui\",\n    \"generative-ui\",\n    \"react\",\n    \"ai\",\n    \"llm\",\n    \"streaming\",\n    \"chat\",\n    \"copilot\",\n    \"components\",\n    \"ui-framework\"\n  ],\n  \"homepage\": \"https://openui.com\",\n  \"author\": \"engineering@openui.com\",\n  \"license\": \"MIT\",\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/thesysdev/openui.git\"\n  },\n  \"bugs\": {\n    \"url\": \"https://github.com/thesysdev/openui/issues\"\n  },\n  \"pnpm\": {\n    \"overrides\": {\n      \"postcss@<8.5.10\": \">=8.5.10\",\n      \"uuid@<11.1.1\": \"^11.1.1\"\n    }\n  }\n}\n"
+  },
+  "workflows": {
+    "build-examples.yml": "name: Build Examples\n\non:\n  push:\n    branches: [main]\n    paths:\n      - \"examples/**\"\n      - \"scripts/manage-starters.mjs\"\n      - \".github/workflows/build-examples.yml\"\n  pull_request:\n    branches: [main]\n    paths:\n      - \"examples/**\"\n      - \"scripts/manage-starters.mjs\"\n      - \".github/workflows/build-examples.yml\"\n\npermissions:\n  contents: read\n\njobs:\n  build-examples:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - uses: pnpm/action-setup@v6\n      - uses: actions/setup-node@v4\n        with:\n          node-version: v24.22.1\n          cache: pnpm\n          cache-dependency-path: \"examples/**/pnpm-lock.yaml\"\n\n      - name: Install dependencies\n        run: pnpm examples:install\n\n      - name: Verify examples\n        run: pnpm examples:verify\n",
+    "build-js.yml": "name: Build JS\n\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - uses: pnpm/action-setup@v6\n      - uses: actions/setup-node@v4\n        with:\n          node-version: v24.22.1\n          cache: pnpm\n          cache-dependency-path: \"pnpm-lock.yaml\"\n\n      - name: Install dependencies\n        run: pnpm install --frozen-lockfile\n\n      - name: Build packages\n        run: pnpm run build:packages\n        env:\n          NODE_OPTIONS: --max-old-space-size=6144\n\n      - name: Run Packages CI\n        run: pnpm --filter \"./packages/**\" --workspace-concurrency=1 run ci\n",
+    "build-py.yml": "name: Build Python\n\non:\n  push:\n    branches: [main]\n    paths:\n      - \"packages/py-server/**\"\n      - \"packages/lang-core/src/parser/prompt.ts\"\n      - \"packages/lang-core/src/parser/builtins.ts\"\n      - \"packages/lang-core/src/signature.ts\"\n      - \"templates/openui-cloud/src/generated/spec.json\"\n      - \"scripts/sync-python-version.mjs\"\n      - \"scripts/sync-python-prompt-parity.mjs\"\n      - \".github/workflows/build-py.yml\"\n  pull_request:\n    branches: [main]\n    paths:\n      - \"packages/py-server/**\"\n      - \"packages/lang-core/src/parser/prompt.ts\"\n      - \"packages/lang-core/src/parser/builtins.ts\"\n      - \"packages/lang-core/src/signature.ts\"\n      - \"templates/openui-cloud/src/generated/spec.json\"\n      - \"scripts/sync-python-version.mjs\"\n      - \"scripts/sync-python-prompt-parity.mjs\"\n      - \".github/workflows/build-py.yml\"\n\npermissions:\n  contents: read\n\njobs:\n  prompt-parity:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: pnpm/action-setup@v6\n      - uses: actions/setup-node@v4\n        with:\n          node-version: v24.22.1\n          cache: pnpm\n          cache-dependency-path: \"pnpm-lock.yaml\"\n\n      - name: Install @openuidev/lang-core\n        run: pnpm install --filter @openuidev/lang-core... --frozen-lockfile\n\n      - name: Build @openuidev/lang-core\n        run: pnpm --filter @openuidev/lang-core build\n\n      - name: Prompt parity fixtures match TypeScript\n        run: node scripts/sync-python-prompt-parity.mjs --check\n\n  build:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        # The oldest and newest Python the package supports.\n        python: [\"3.11\", \"3.14\"]\n    defaults:\n      run:\n        working-directory: packages/py-server\n    steps:\n      - uses: actions/checkout@v4\n\n      # changesets sets the version in package.json; pyproject.toml and uv.lock must follow.\n      - name: Version matches package.json\n        run: node ../../scripts/sync-python-version.mjs --check\n\n      - uses: astral-sh/setup-uv@v6\n        with:\n          python-version: ${{ matrix.python }}\n\n      - name: Install\n        run: uv sync --locked\n\n      - name: Lint\n        run: uv run ruff check\n\n      - name: Format\n        run: uv run ruff format --check\n\n      - name: Types\n        run: uv run mypy\n\n      - name: Tests\n        run: uv run pytest\n\n      - name: Build\n        run: uv build\n",
+    "changeset-check.yml": "name: Changeset check\n\non:\n  pull_request:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  changeset-check:\n    # Informational only — warnings land in the job summary, the job never fails.\n    runs-on: ubuntu-latest\n    if: github.head_ref != 'changeset-release/main'\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - name: Analyze changesets\n        # Belt-and-braces with the script's own try/catch: this check must\n        # never block a PR, even if the script crashes.\n        continue-on-error: true\n        run: node scripts/changeset-check.mjs \"origin/${{ github.base_ref }}\"\n"
+  }
+}

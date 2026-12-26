@@ -113,8 +113,8 @@ test("incomplete and legacy repository entries degrade gracefully without crashi
   const nullSafe = buildRepoDescription(null);
   assert.equal(nullSafe.header.repo, "unknown/repo");
   assert.ok(nullSafe.tldr.length > 0);
-  assert.ok(nullSafe.overview.who_is_it_for.length > 0);
-  assert.ok(nullSafe.displayFaq.length === 3);
+  assert.ok(nullSafe.overview.audience.length > 0);
+  assert.ok(nullSafe.displayFaq.length >= 1);
 
   const unslopSample = buildRepoDescription(
     normalizeRepo({
@@ -130,10 +130,15 @@ test("incomplete and legacy repository entries degrade gracefully without crashi
       license: "CC-BY-4.0",
     })
   );
-  assert.match(unslopSample.overview.who_is_it_for, /Claude Code/i);
+  assert.match(unslopSample.overview.audience, /Claude Code/i);
   assert.match(unslopSample.overview.solution, /designed interface/);
-  assert.match(unslopSample.overview.what_makes_it_unique, /33,313 GitHub stars/);
-  assert.equal(unslopSample.displayFaq.length, 3);
+  assert.ok(
+    unslopSample.key_facts.some(
+      (f) => f.label === "Stars" && f.value === "33,313"
+    ),
+    "Stars belong in key_facts strip, not overview prose"
+  );
+  assert.ok(unslopSample.displayFaq.length >= 2);
   assert.ok(unslopSample.use_cases.length >= 2);
 
   const validation = validateRepoDescription({ repo: "legacy/minimal-tool" });

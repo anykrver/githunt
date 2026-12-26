@@ -88,12 +88,12 @@ html.dark .surface-card {
   background-color: #17191b;
 }
 
-.surface-card:hover {
+.surface-card:not(.surface-card--static):hover {
   border-color: #d1d5db;
   background-color: #f9fafb;
 }
 
-html.dark .surface-card:hover {
+html.dark .surface-card:not(.surface-card--static):hover {
   border-color: #374151;
   background-color: #1c1f23;
 }

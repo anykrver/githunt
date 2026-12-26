@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function OwnerAvatar({
   owner,
@@ -21,10 +21,24 @@ export default function OwnerAvatar({
 
   const sources = [idSrc, handleSrc].filter(Boolean);
   const cacheKey = `${cleanOwner}|${ownerId ?? ""}`;
-  const [state, setState] = useState({ key: cacheKey, index: 0, loaded: false });
+  const [state, setState] = useState({ key: cacheKey, index: 0 });
+  const imgRef = useRef(null);
 
   const currentIndex = state.key === cacheKey ? state.index : 0;
-  const isLoaded = state.key === cacheKey ? state.loaded : false;
+  const currentSrc = sources[currentIndex];
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img || !currentSrc) return;
+    if (img.complete && img.naturalWidth === 0) {
+      // Image failed before React attached onError (e.g. SSR pre-hydration)
+      setState((prev) => {
+        const activeIndex = prev.key === cacheKey ? prev.index : 0;
+        if (activeIndex !== currentIndex) return prev;
+        return { key: cacheKey, index: currentIndex + 1 };
+      });
+    }
+  }, [cacheKey, currentIndex, currentSrc]);
 
   const sizeClass =
     size >= 72
@@ -62,25 +76,21 @@ export default function OwnerAvatar({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={sources[currentIndex]}
+        ref={imgRef}
+        src={currentSrc}
         alt={`${cleanOwner || "Repository owner"} avatar`}
         width={size}
         height={size}
         loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
-        onLoad={() =>
-          setState({ key: cacheKey, index: currentIndex, loaded: true })
-        }
         onError={() =>
           setState({
             key: cacheKey,
             index: currentIndex + 1,
-            loaded: false,
           })
         }
-        className={`h-full w-full object-cover transition-opacity duration-150 ${
-          isLoaded ? "opacity-100" : "opacity-0"
-        }`}
+        className="h-full w-full object-cover"
       />
     </span>
   );

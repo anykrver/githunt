@@ -15,7 +15,6 @@ import {
   EyeIcon,
   GitHubIcon,
   HackerNewsIcon,
-  MailIcon,
   MessageCircleIcon,
   RedditIcon,
   ScaleIcon,
@@ -28,15 +27,16 @@ import MarkdownRenderer from "@/components/MarkdownRenderer";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import RankDeltaBadge from "@/components/RankDeltaBadge";
 import AskAiBar from "@/components/repo/AskAiBar";
+import NewsletterCard from "@/components/repo/NewsletterCard";
 import RepoBreakdownSection from "@/components/repo/RepoBreakdownSection";
 import ShareMenu from "@/components/repo/ShareMenu";
 import { useRepos } from "@/components/RepoProvider";
 import { buildEditorialTldr } from "@/lib/readmeTldr";
 import { buildRepoDescription } from "@/lib/repoDescriptionSchema";
+import { fetchRepoSignals } from "@/lib/repoSignals";
 import {
   calculateTrendingScore,
   computeVitalSigns,
-  fetchRepoReadme,
   formatAreaLabel,
   formatCompactNumber,
   formatNumber,
@@ -105,7 +105,6 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
     isSaved,
     toggleSaved,
     setSearchQuery,
-    setNewsletterOpen,
   } = useRepos();
 
   const repo = useMemo(() => {
@@ -132,6 +131,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
     content: "",
     branch: "HEAD",
     error: "",
+    signals: null,
   });
 
   useEffect(() => {
@@ -142,14 +142,15 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
     const controller = new AbortController();
     const targetRepo = repo.repo;
 
-    fetchRepoReadme(owner, name, controller.signal)
-      .then(({ content, branch }) => {
+    fetchRepoSignals(owner, name, controller.signal)
+      .then((signals) => {
         setReadmeState({
           repo: targetRepo,
-          status: "loaded",
-          content,
-          branch,
-          error: "",
+          status: signals.readme ? "loaded" : "error",
+          content: signals.readme || "",
+          branch: signals.branch || "HEAD",
+          error: signals.readme ? "" : "README.md not found",
+          signals,
         });
       })
       .catch((err) => {
@@ -160,15 +161,19 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
           content: "",
           branch: "HEAD",
           error: err?.message || "README.md not found",
+          signals: null,
         });
       });
 
     return () => controller.abort();
   }, [repo]);
 
+  const activeSignals =
+    repo && readmeState.repo === repo.repo ? readmeState.signals : null;
+
   const structured = useMemo(
-    () => (repo ? buildRepoDescription(repo, referenceNowMs) : null),
-    [repo, referenceNowMs]
+    () => (repo ? buildRepoDescription(repo, referenceNowMs, activeSignals) : null),
+    [repo, referenceNowMs, activeSignals]
   );
 
   const editorialTldr = useMemo(() => {
@@ -664,11 +669,15 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
 
           {/* 3. Expandable Full Breakdown Container */}
           <RepoBreakdownSection
+            keyFacts={structured.key_facts}
             overview={structured.overview}
-            faq={structured.displayFaq}
             useCases={structured.use_cases}
-            breakdown={structured.breakdown}
+            quickStartGuide={structured.quick_start_guide}
+            techStack={structured.grounded_tech_stack}
+            faq={structured.displayFaq}
+            sources={structured.sources}
             repoName={structured.header.name}
+            isLoadingSignals={readmeState.repo !== repo.repo}
             defaultExpanded={false}
           />
 
@@ -946,25 +955,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
           </section>
 
           {/* Newsletter Card */}
-          <section className="rounded-xl border border-[#e5e7eb] bg-[#f9fafb] p-5 dark:border-[#26292e] dark:bg-[#131518]">
-            <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#15803d] dark:text-emerald-400">
-              Daily digest
-            </div>
-            <h2 className="mt-2 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[#111827] dark:text-[#f3f4f6]">
-              New open-source projects by email
-            </h2>
-            <p className="mt-1.5 text-[13px] leading-5 text-[#6b7280] dark:text-[#9ca3af]">
-              Daily momentum picks across areas, gathered without noise.
-            </p>
-            <Button
-              variant="primary"
-              onClick={() => setNewsletterOpen(true)}
-              className="mt-4 w-full"
-            >
-              <MailIcon size={14} />
-              <span>Subscribe</span>
-            </Button>
-          </section>
+          <NewsletterCard />
         </aside>
       </div>
 

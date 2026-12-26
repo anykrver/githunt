@@ -1,0 +1,28 @@
+{
+  "repo": "sparse/tiny-makefile-tool",
+  "branch": "main",
+  "description": "Fast log line aggregator.",
+  "language": "C",
+  "languages": {
+    "C": 42100,
+    "Shell": 3200
+  },
+  "license": "BSD-3-Clause",
+  "topLevel": [
+    { "name": "src", "type": "dir" },
+    { "name": "tests", "type": "dir" },
+    { "name": "examples", "type": "dir" },
+    { "name": "Makefile", "type": "file" },
+    { "name": "Dockerfile", "type": "file" },
+    { "name": "README.md", "type": "file" },
+    { "name": "LICENSE", "type": "file" }
+  ],
+  "readme": "# logagg\n\nFast log line aggregator written in C.\n",
+  "manifests": {
+    "Makefile": "CC ?= gcc\nCFLAGS ?= -O2 -Wall -Wextra -std=c11\n\nall: logagg\n\nlogagg: src/main.c\n\t$(CC) $(CFLAGS) -o bin/logagg src/main.c\n\ntest: logagg\n\t./tests/run_tests.sh\n\ninstall: logagg\n\tinstall -m 755 bin/logagg /usr/local/bin/logagg\n\nclean:\n\trm -rf bin/\n",
+    "Dockerfile": "FROM alpine:3.20\nRUN apk add --no-cache gcc musl-dev make\nWORKDIR /app\nCOPY . .\nRUN make all\nEXPOSE 8080\nENTRYPOINT [\"/app/bin/logagg\"]\n"
+  },
+  "workflows": {
+    "ci.yml": "name: CI\non: [push, pull_request]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: make all\n      - run: make test\n"
+  }
+}
