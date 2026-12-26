@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -7,6 +8,18 @@ import {
   normalizeRepo,
   SOURCE_DATA_URL,
 } from "@/lib/repos";
+
+function isAuthorized(request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+
+  const authHeader = request.headers.get("authorization") || "";
+  const expected = `Bearer ${secret}`;
+  const actualBuf = Buffer.from(authHeader);
+  const expectedBuf = Buffer.from(expected);
+  if (actualBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(actualBuf, expectedBuf);
+}
 
 function serializeRepoRecord(item) {
   return {
@@ -21,7 +34,21 @@ function serializeRepoRecord(item) {
   };
 }
 
-export async function GET() {
+export async function GET(request) {
+  if (!process.env.CRON_SECRET) {
+    return NextResponse.json(
+      { ok: false, error: "CRON_SECRET is not configured." },
+      { status: 503 }
+    );
+  }
+
+  if (!isAuthorized(request)) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
   try {
     const response = await fetch(SOURCE_DATA_URL, {
       cache: "no-store",
@@ -111,6 +138,15 @@ export async function GET() {
 
     const syncedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
     const count = ranked.length;
+    if (count === 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Upstream dataset was empty; keeping existing repos.json.",
+        },
+        { status: 502 }
+      );
+    }
 
     try {
       await fs.mkdir(path.dirname(outputPath), { recursive: true });

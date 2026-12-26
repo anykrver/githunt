@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import Button, { buttonClass } from "@/components/Button";
 import GithuntLogo from "@/components/GithuntLogo";
 import {
   CloseIcon,
@@ -135,14 +136,14 @@ export default function LeftDrawer() {
         <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-3 dark:border-[#26292e]">
           <GithuntLogo size={28} showTagline />
 
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            icon
             onClick={() => setLeftDrawerOpen(false)}
             aria-label="Close navigation drawer"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
           >
             <CloseIcon size={15} />
-          </button>
+          </Button>
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
@@ -160,14 +161,12 @@ export default function LeftDrawer() {
                   !filters.worksWith;
                 return (
                   <li key={item.id}>
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      active={isActive}
+                      align="between"
                       onClick={() => handleBrowseSelect(item.id)}
-                      className={`flex h-8 w-full items-center justify-between rounded-lg px-2.5 text-left text-xs font-medium transition-colors ${
-                        isActive
-                          ? "bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                          : "text-[#111827] hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                      }`}
+                      className="w-full"
                     >
                       <span>{item.label}</span>
                       {loading ? (
@@ -186,7 +185,7 @@ export default function LeftDrawer() {
                           {item.count.toLocaleString()}
                         </span>
                       )}
-                    </button>
+                    </Button>
                   </li>
                 );
               })}
@@ -204,20 +203,18 @@ export default function LeftDrawer() {
                   const active = filters.form === f.value;
                   return (
                     <li key={f.value}>
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        active={active}
+                        align="between"
                         onClick={() => handleFacetSelect("form", f.value)}
-                        className={`flex h-8 w-full items-center justify-between rounded-lg px-2.5 text-left text-xs transition-colors ${
-                          active
-                            ? "bg-[#eef7f1] font-medium text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                            : "text-[#111827] hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                        }`}
+                        className="w-full"
                       >
                         <span>{formatSlugTitle(f.value)}</span>
                         <span className="font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
                           {f.count.toLocaleString()}
                         </span>
-                      </button>
+                      </Button>
                     </li>
                   );
                 })}
@@ -227,20 +224,18 @@ export default function LeftDrawer() {
                   const active = filters.worksWith === w.value;
                   return (
                     <li key={w.value}>
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        active={active}
+                        align="between"
                         onClick={() => handleFacetSelect("worksWith", w.value)}
-                        className={`flex h-8 w-full items-center justify-between rounded-lg px-2.5 text-left text-xs transition-colors ${
-                          active
-                            ? "bg-[#eef7f1] font-medium text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                            : "text-[#111827] hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                        }`}
+                        className="w-full"
                       >
                         <span>{formatSlugTitle(w.value)}</span>
                         <span className="font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
                           {w.count.toLocaleString()}
                         </span>
-                      </button>
+                      </Button>
                     </li>
                   );
                 })}
@@ -250,14 +245,12 @@ export default function LeftDrawer() {
                   const active = effectiveArea === area.value.toLowerCase();
                   return (
                     <li key={area.value}>
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        active={active}
+                        align="between"
                         onClick={() => handleAreaSelect(area.value)}
-                        className={`flex h-8 w-full items-center justify-between rounded-lg px-2.5 text-left text-xs transition-colors ${
-                          active
-                            ? "bg-[#eef7f1] font-medium text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                            : "text-[#111827] hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                        }`}
+                        className="w-full"
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
                           <span
@@ -273,7 +266,7 @@ export default function LeftDrawer() {
                         <span className="font-mono text-[11px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
                           {area.count.toLocaleString()}
                         </span>
-                      </button>
+                      </Button>
 
                       {active && facetOptions.subareas.length > 0 && (
                         <ul className="mt-1 ml-4 space-y-1 border-l border-[#e5e7eb] pl-2 dark:border-[#26292e]">
@@ -283,14 +276,12 @@ export default function LeftDrawer() {
                               sub.value.toLowerCase();
                             return (
                               <li key={sub.value}>
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="ghost"
+                                  active={subActive}
+                                  align="between"
                                   onClick={() => handleSubareaSelect(sub.value)}
-                                  className={`flex h-7 w-full items-center justify-between rounded-md px-2 text-left text-[11px] transition-colors ${
-                                    subActive
-                                      ? "bg-[#eef7f1] font-medium text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                                      : "text-[#6b7280] hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
-                                  }`}
+                                  className="w-full"
                                 >
                                   <span className="truncate">
                                     {formatSlugTitle(sub.value)}
@@ -298,7 +289,7 @@ export default function LeftDrawer() {
                                   <span className="font-mono text-[10px] tabular-nums">
                                     {sub.count}
                                   </span>
-                                </button>
+                                </Button>
                               </li>
                             );
                           })}
@@ -316,38 +307,44 @@ export default function LeftDrawer() {
               More
             </div>
             <div className="space-y-1">
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                align="start"
                 onClick={() => {
                   setLeftDrawerOpen(false);
                   setNewsletterOpen(true);
                 }}
-                className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-xs font-medium text-[#111827] hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                className="w-full"
               >
                 <MailIcon size={15} className="text-[#6b7280]" />
                 <span>Newsletter</span>
-              </button>
+              </Button>
 
               <Link
                 href="/how"
                 onClick={() => setLeftDrawerOpen(false)}
-                className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-xs font-medium text-[#111827] hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                className={buttonClass({
+                  variant: "ghost",
+                  align: "start",
+                  className: "w-full",
+                })}
               >
                 <InfoIcon size={15} className="text-[#6b7280]" />
                 <span>How Githunt works</span>
               </Link>
 
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                align="start"
                 onClick={() => {
                   setLeftDrawerOpen(false);
                   setSettingsOpen(true);
                 }}
-                className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-xs font-medium text-[#111827] hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                className="w-full"
               >
                 <SettingsIcon size={15} className="text-[#6b7280]" />
                 <span>Settings</span>
-              </button>
+              </Button>
             </div>
           </section>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Button from "@/components/Button";
 import { CloseIcon, GitHubIcon, MailIcon } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 
@@ -40,14 +41,14 @@ export default function AuthModal() {
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
             <GitHubIcon size={18} />
           </span>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            icon
             onClick={handleClose}
             aria-label="Close sign-in modal"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#f4f5f6] dark:text-[#9ca3af] dark:hover:bg-[#26292e]"
           >
             <CloseIcon size={14} />
-          </button>
+          </Button>
         </div>
 
         <h2
@@ -62,14 +63,14 @@ export default function AuthModal() {
         </p>
 
         <div className="mt-5 space-y-2.5">
-          <button
-            type="button"
+          <Button
+            variant="primary"
             onClick={() => setOauthNotice(true)}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#111827] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1f2937] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:bg-[#f3f4f6] dark:text-[#111827] dark:hover:bg-[#e5e7eb]"
+            className="w-full"
           >
             <GitHubIcon size={15} />
             <span>Continue with GitHub</span>
-          </button>
+          </Button>
 
           {oauthNotice && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
@@ -79,17 +80,17 @@ export default function AuthModal() {
             </div>
           )}
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={() => {
               handleClose();
               setNewsletterOpen(true);
             }}
-            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-4 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+            className="w-full"
           >
             <MailIcon size={14} className="text-[#6b7280] dark:text-[#9ca3af]" />
             <span>Get the weekly top 10 by email</span>
-          </button>
+          </Button>
         </div>
 
         <p className="mt-4 text-center text-[11px] text-[#6b7280] dark:text-[#9ca3af]">

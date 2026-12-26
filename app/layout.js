@@ -10,6 +10,14 @@ import SettingsModal from "@/components/SettingsModal";
 import SubmitRepoModal from "@/components/SubmitRepoModal";
 import "./globals.css";
 
+import {
+  DEFAULT_OG_IMAGE_ALT,
+  DEFAULT_OG_IMAGE_PATH,
+  SITE_NAME,
+  SITE_URL,
+  buildOgImage,
+} from "@/lib/seo";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -21,7 +29,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://www.githunt.tech"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Githunt — Trending Open-Source Repos & SaaS Alternatives",
     template: "%s | Githunt",
@@ -35,15 +43,17 @@ export const metadata = {
     title: "Githunt — Open-source repos ranked by real momentum",
     description:
       "Skip the noise. Browse trending GitHub projects, new weekly launches, and open-source replacements for paid software.",
-    url: "https://www.githunt.tech",
-    siteName: "Githunt",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     type: "website",
+    images: [buildOgImage(DEFAULT_OG_IMAGE_ALT)],
   },
   twitter: {
     card: "summary_large_image",
     title: "Githunt — Open-source repos ranked by real momentum",
     description:
       "Skip the noise. Browse trending GitHub projects, new weekly launches, and open-source replacements for paid software.",
+    images: [DEFAULT_OG_IMAGE_PATH],
   },
 };
 

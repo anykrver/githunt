@@ -25,9 +25,6 @@ import {
   getAlternativePath,
   getRepoPath,
   loadLocalRepos,
-  loadReposOrSync,
-  normalizeRepo,
-  triggerSyncApi,
 } from "@/lib/repos";
 import { buildCatalogSearchParams, parseCatalogUrlState } from "@/lib/urlState";
 
@@ -175,9 +172,7 @@ export function RepoProvider({ children }) {
     Date.parse("2026-12-22T00:00:00Z")
   );
   const [loading, setLoading] = useState(true);
-  const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState(null);
-  const [syncError, setSyncError] = useState(null);
 
   const [browseMode, setBrowseModeState] = useState("all");
   const [searchQuery, setSearchQueryState] = useState("");
@@ -281,13 +276,15 @@ export function RepoProvider({ children }) {
   useEffect(() => {
     const controller = new AbortController();
 
-    loadReposOrSync(controller.signal)
+    loadLocalRepos(controller.signal)
       .then(({ repos: loadedRepos, total, syncedAt: loadedSyncedAt }) => {
-        setRepos(loadedRepos);
-        setTotalRepos(total);
-        setSyncedAt(loadedSyncedAt);
-        setReferenceNowMs(Date.now());
-        setError(null);
+        if (loadedRepos.length > 0) {
+          setRepos(loadedRepos);
+          setTotalRepos(total);
+          setSyncedAt(loadedSyncedAt);
+          setReferenceNowMs(Date.now());
+          setError(null);
+        }
         setLoading(false);
       })
       .catch((err) => {
@@ -299,33 +296,6 @@ export function RepoProvider({ children }) {
       });
 
     return () => controller.abort();
-  }, []);
-
-  const syncRepos = useCallback(async () => {
-    setSyncing(true);
-    setSyncError(null);
-    try {
-      const syncResult = await triggerSyncApi();
-      if (syncResult.persisted === false && Array.isArray(syncResult.repos)) {
-        const normalized = syncResult.repos.map(normalizeRepo);
-        setRepos(normalized);
-        setTotalRepos(syncResult.count || normalized.length);
-        setSyncedAt(syncResult.synced_at || null);
-      } else {
-        const refreshed = await loadLocalRepos();
-        setRepos(refreshed.repos);
-        setTotalRepos(
-          refreshed.total || syncResult.count || refreshed.repos.length
-        );
-        setSyncedAt(syncResult.synced_at || refreshed.syncedAt || null);
-      }
-      setReferenceNowMs(Date.now());
-      setError(null);
-    } catch (err) {
-      setSyncError(err?.message || "Failed to sync repositories.");
-    } finally {
-      setSyncing(false);
-    }
   }, []);
 
   const routeMode = useMemo(() => {
@@ -590,10 +560,7 @@ export function RepoProvider({ children }) {
       syncedAt,
       referenceNowMs,
       loading,
-      syncing,
       error,
-      syncError,
-      syncRepos,
       theme,
       setTheme,
       settings,
@@ -643,10 +610,7 @@ export function RepoProvider({ children }) {
       syncedAt,
       referenceNowMs,
       loading,
-      syncing,
       error,
-      syncError,
-      syncRepos,
       theme,
       setTheme,
       settings,

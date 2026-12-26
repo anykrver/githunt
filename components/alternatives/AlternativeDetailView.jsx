@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import Button, { buttonClass } from "@/components/Button";
 import { BookmarkIcon, StarIcon, SwapIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
@@ -17,7 +18,11 @@ import {
   splitRepoName,
 } from "@/lib/repos";
 
-export default function AlternativeDetailView({ productName }) {
+export default function AlternativeDetailView({
+  productName,
+  initialEntry = null,
+  initialRelatedProducts = [],
+}) {
   const {
     alternativesCatalog,
     loading,
@@ -30,9 +35,11 @@ export default function AlternativeDetailView({ productName }) {
   const entry = useMemo(() => {
     const target = String(productName || "").trim().toLowerCase();
     return (
-      alternativesCatalog.find((p) => p.name.toLowerCase() === target) || null
+      alternativesCatalog.find((p) => p.name.toLowerCase() === target) ||
+      initialEntry ||
+      null
     );
-  }, [alternativesCatalog, productName]);
+  }, [alternativesCatalog, productName, initialEntry]);
 
   const sortedRepos = useMemo(() => {
     if (!entry) return [];
@@ -53,14 +60,15 @@ export default function AlternativeDetailView({ productName }) {
 
   const relatedProducts = useMemo(() => {
     if (!entry) return [];
-    return alternativesCatalog
+    const liveRelated = alternativesCatalog
       .filter(
         (p) =>
           p.primaryArea === entry.primaryArea &&
           p.name.toLowerCase() !== entry.name.toLowerCase()
       )
       .slice(0, 12);
-  }, [alternativesCatalog, entry]);
+    return liveRelated.length > 0 ? liveRelated : initialRelatedProducts;
+  }, [alternativesCatalog, entry, initialRelatedProducts]);
 
   if (loading && !entry) {
     return (
@@ -82,7 +90,7 @@ export default function AlternativeDetailView({ productName }) {
         </p>
         <Link
           href="/alternatives"
-          className="mt-4 inline-flex rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
+          className={buttonClass({ variant: "secondary", className: "mt-4" })}
         >
           Back to alternatives
         </Link>
@@ -99,7 +107,7 @@ export default function AlternativeDetailView({ productName }) {
       >
         <Link
           href="/alternatives"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+          className={buttonClass({ variant: "secondary" })}
         >
           <span aria-hidden="true">←</span>
           <span>All alternatives</span>
@@ -131,24 +139,20 @@ export default function AlternativeDetailView({ productName }) {
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#e5e7eb] bg-[#ffffff] p-1 text-xs dark:border-[#26292e] dark:bg-[#17191b]">
+        <div className="inline-flex gap-1 rounded-lg border border-[#e5e7eb] bg-[#ffffff] p-1 text-xs dark:border-[#26292e] dark:bg-[#17191b]">
           {[
             { id: "heat", label: "Heat" },
             { id: "stars", label: "Stars" },
             { id: "weekly", label: "Weekly gain" },
           ].map((opt) => (
-            <button
+            <Button
               key={opt.id}
-              type="button"
+              variant="ghost"
+              active={sortKey === opt.id}
               onClick={() => setSortKey(opt.id)}
-              className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                sortKey === opt.id
-                  ? "bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                  : "text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-              }`}
             >
               {opt.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -253,21 +257,18 @@ export default function AlternativeDetailView({ productName }) {
                     </td>
 
                     <td className="px-4 py-3.5 text-right">
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        active={saved}
+                        icon
                         onClick={() => toggleSaved(repo.repo)}
                         aria-pressed={saved}
                         aria-label={
                           saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`
                         }
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
-                          saved
-                            ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                            : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                        }`}
                       >
-                        <BookmarkIcon size={13} filled={saved} />
-                      </button>
+                        <BookmarkIcon size={14} filled={saved} />
+                      </Button>
                     </td>
                   </tr>
                 );

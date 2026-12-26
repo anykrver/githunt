@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Button, { buttonClass } from "@/components/Button";
 import {
   BookmarkIcon,
   GitHubIcon,
@@ -100,8 +101,10 @@ export default function RepoRow({ repo, rank }) {
                 </span>
               )}
 
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                active={saved}
+                icon
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleSaved(repo.repo);
@@ -109,14 +112,9 @@ export default function RepoRow({ repo, rank }) {
                 onKeyDown={(e) => e.stopPropagation()}
                 aria-pressed={saved}
                 aria-label={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
-                className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
-                  saved
-                    ? "border-[#15803d]/40 bg-[#dcfce7] text-[#15803d] dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-400"
-                    : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                }`}
               >
-                <BookmarkIcon size={13} filled={saved} />
-              </button>
+                <BookmarkIcon size={14} filled={saved} />
+              </Button>
 
               <a
                 href={githubUrl}
@@ -125,9 +123,9 @@ export default function RepoRow({ repo, rank }) {
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
                 aria-label={`Open ${repo.repo} on GitHub`}
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                className={buttonClass({ variant: "secondary", icon: true })}
               >
-                <GitHubIcon size={14} />
+                <GitHubIcon size={15} />
               </a>
             </div>
           </div>
@@ -190,7 +188,7 @@ export default function RepoRow({ repo, rank }) {
                     setSearchQuery(topic);
                   }}
                   onKeyDown={(e) => e.stopPropagation()}
-                  className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-[11px] text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                  className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-[11px] font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
                 >
                   {topic}
                 </button>

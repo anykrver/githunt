@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Button from "@/components/Button";
 import { CloseIcon, MailIcon } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 
@@ -48,14 +49,14 @@ export default function NewsletterModal() {
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
             <MailIcon size={17} />
           </span>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            icon
             onClick={() => setNewsletterOpen(false)}
             aria-label="Close newsletter modal"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#f4f5f6] dark:text-[#9ca3af] dark:hover:bg-[#26292e]"
           >
             <CloseIcon size={14} />
-          </button>
+          </Button>
         </div>
 
         <h2
@@ -84,12 +85,9 @@ export default function NewsletterModal() {
               aria-label="Email address"
               className="h-9 flex-1 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#6b7280] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af]"
             />
-            <button
-              type="submit"
-              className="h-9 shrink-0 rounded-lg bg-[#15803d] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
-            >
+            <Button type="submit" variant="primary">
               Subscribe
-            </button>
+            </Button>
           </form>
         )}
 

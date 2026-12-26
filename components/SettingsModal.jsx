@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Button from "@/components/Button";
 import { useRepos } from "@/components/RepoProvider";
 import { SORT_OPTIONS } from "@/lib/repos";
 
@@ -47,14 +48,14 @@ export default function SettingsModal() {
               Saved in this browser
             </p>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            icon
             onClick={() => setSettingsOpen(false)}
             aria-label="Close settings"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-xs text-[#6b7280] hover:bg-[#f4f5f6] dark:text-[#9ca3af] dark:hover:bg-[#26292e]"
           >
             ✕
-          </button>
+          </Button>
         </div>
 
         <div className="mt-4 space-y-4 text-xs">
@@ -105,24 +106,20 @@ export default function SettingsModal() {
             <div className="font-medium text-[#111827] dark:text-[#f3f4f6]">
               Theme
             </div>
-            <div className="mt-1.5 grid grid-cols-3 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-1 dark:border-[#26292e] dark:bg-[#0f1112]">
+            <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-1 dark:border-[#26292e] dark:bg-[#0f1112]">
               {[
                 { id: "system", label: "System" },
                 { id: "light", label: "Light" },
                 { id: "dark", label: "Dark" },
               ].map((opt) => (
-                <button
+                <Button
                   key={opt.id}
-                  type="button"
+                  variant="ghost"
+                  active={theme === opt.id}
                   onClick={() => setTheme(opt.id)}
-                  className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
-                    theme === opt.id
-                      ? "bg-[#ffffff] text-[#111827] shadow-xs dark:bg-[#26292e] dark:text-[#f3f4f6]"
-                      : "text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                  }`}
                 >
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -165,20 +162,12 @@ export default function SettingsModal() {
         </div>
 
         <div className="mt-5 flex items-center justify-between border-t border-[#e5e7eb] pt-3 dark:border-[#26292e]">
-          <button
-            type="button"
-            onClick={resetSettings}
-            className="rounded-lg border border-[#e5e7eb] px-3 py-1.5 text-xs font-medium text-[#6b7280] hover:bg-[#f4f5f6] hover:text-[#111827] dark:border-[#26292e] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
-          >
+          <Button variant="secondary" onClick={resetSettings}>
             Reset to defaults
-          </button>
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(false)}
-            className="rounded-lg bg-[#15803d] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#166534]"
-          >
+          </Button>
+          <Button variant="primary" onClick={() => setSettingsOpen(false)}>
             Done
-          </button>
+          </Button>
         </div>
       </div>
     </div>

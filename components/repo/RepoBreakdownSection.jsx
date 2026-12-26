@@ -109,13 +109,13 @@ export default function RepoBreakdownSection({
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#f9fafb] dark:hover:bg-[#1c1f23]"
+        className="flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left font-sans text-xs font-medium transition-colors hover:bg-[#f9fafb] dark:hover:bg-[#1c1f23]"
       >
         <div className="min-w-0">
-          <div className="text-[14px] font-semibold tracking-[-0.01em] text-[#111827] dark:text-[#f3f4f6]">
+          <div className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
             {expanded ? "Hide the full breakdown" : "Read the full breakdown"}
           </div>
-          <p className="mt-0.5 text-[12.5px] text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mt-0.5 text-xs font-normal text-[#6b7280] dark:text-[#9ca3af]">
             Overview, FAQ, use cases, quick start, and setup notes
           </p>
         </div>

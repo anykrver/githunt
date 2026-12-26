@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import Button, { buttonClass } from "@/components/Button";
 import {
   ArrowUpRightIcon,
   BookmarkIcon,
@@ -307,7 +308,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
         </p>
         <Link
           href="/"
-          className="mt-4 inline-flex rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
+          className={buttonClass({ variant: "secondary", className: "mt-4" })}
         >
           Back to directory
         </Link>
@@ -443,14 +444,10 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
           </li>
         </ol>
 
-        <button
-          type="button"
-          onClick={handleBack}
-          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[#e5e7eb] bg-[#ffffff] px-2.5 text-xs font-medium text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
-        >
+        <Button variant="secondary" onClick={handleBack}>
           <span aria-hidden="true">←</span>
           <span>Back</span>
-        </button>
+        </Button>
       </nav>
 
       {/* Top Two-Column Editorial Zone */}
@@ -573,7 +570,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   href={structured.header.websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-md bg-[#15803d] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
+                  className={buttonClass({ variant: "primary" })}
                 >
                   <span>Visit website</span>
                   <span aria-hidden="true">↗</span>
@@ -584,18 +581,16 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex h-10 items-center overflow-hidden rounded-md text-xs font-medium transition-colors ${
-                  structured.header.websiteUrl
-                    ? "border border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                    : "bg-[#15803d] font-semibold text-white hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
-                }`}
+                className={buttonClass({
+                  variant: structured.header.websiteUrl
+                    ? "secondary"
+                    : "primary",
+                })}
               >
-                <span className="inline-flex items-center gap-2 px-3.5">
-                  <GitHubIcon size={14} />
-                  <span>GitHub</span>
-                </span>
+                <GitHubIcon size={14} />
+                <span>GitHub</span>
                 <span
-                  className={`inline-flex h-full items-center gap-1 border-l px-3 font-mono tabular-nums ${
+                  className={`ml-1.5 inline-flex h-full items-center gap-1 border-l pl-2.5 font-mono tabular-nums ${
                     structured.header.websiteUrl
                       ? "border-[#e5e7eb] text-[#4b5563] dark:border-[#26292e] dark:text-[#d1d5db]"
                       : "border-white/20 dark:border-[#09120c]/20"
@@ -623,19 +618,15 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 githubUrl={githubUrl}
               />
 
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                active={saved}
                 onClick={() => toggleSaved(repo.repo)}
                 aria-pressed={saved}
-                className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
-                  saved
-                    ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                    : "border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                }`}
               >
                 <BookmarkIcon size={13} filled={saved} />
                 <span>{saved ? "Saved" : "Save"}</span>
-              </button>
+              </Button>
             </div>
           </header>
 
@@ -682,7 +673,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
           />
 
           {/* Live GitHub README Accordion */}
-          <section className="min-w-0 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
+          <section className="min-w-0 overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
             <button
               type="button"
               onClick={() =>
@@ -692,7 +683,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 })
               }
               aria-expanded={readmeExpanded}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#f9fafb] dark:hover:bg-[#1c1f23]"
+              className="flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left font-sans text-xs font-medium transition-colors hover:bg-[#f9fafb] dark:hover:bg-[#1c1f23]"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -701,12 +692,12 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   </span>
                   {readmeState.repo === repo.repo &&
                     readmeState.status === "loaded" && (
-                      <span className="rounded border border-[#e5e7eb] bg-[#f4f5f6] px-1.5 py-0.5 font-mono text-[10px] text-[#6b7280] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+                      <span className="rounded border border-[#e5e7eb] bg-[#f4f5f6] px-1.5 py-0.5 font-mono text-[10px] font-normal text-[#6b7280] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
                         README.md · {readmeState.branch}
                       </span>
                     )}
                 </div>
-                <p className="mt-0.5 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                <p className="mt-0.5 text-xs font-normal text-[#6b7280] dark:text-[#9ca3af]">
                   Original README documentation fetched directly from {repo.repo}
                 </p>
               </div>
@@ -763,12 +754,16 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
               <h2 className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
                 Repository links
               </h2>
-              <div className="mt-2 -mx-2 divide-y divide-[#f0f2f4] dark:divide-[#202328]">
+              <div className="mt-2 -mx-3.5 divide-y divide-[#f0f2f4] dark:divide-[#202328]">
                 <a
                   href={`${githubUrl}/archive/HEAD.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                  className={buttonClass({
+                    variant: "ghost",
+                    align: "between",
+                    className: "group w-full",
+                  })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <DownloadIcon
@@ -786,7 +781,11 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   href={`${githubUrl}/releases`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                  className={buttonClass({
+                    variant: "ghost",
+                    align: "between",
+                    className: "group w-full",
+                  })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <TagIcon
@@ -804,7 +803,11 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   href={`${githubUrl}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                  className={buttonClass({
+                    variant: "ghost",
+                    align: "between",
+                    className: "group w-full",
+                  })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <CircleDotIcon
@@ -818,10 +821,12 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                     className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
                   />
                 </a>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  active={copiedKey === "badge"}
+                  align="between"
                   onClick={() => handleCopyText("badge", badgeSnippet)}
-                  className="group flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                  className="group w-full"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {copiedKey === "badge" ? (
@@ -835,13 +840,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                         className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
                       />
                     )}
-                    <span
-                      className={
-                        copiedKey === "badge"
-                          ? "truncate text-[#15803d] dark:text-emerald-400"
-                          : "truncate"
-                      }
-                    >
+                    <span className="truncate">
                       {copiedKey === "badge"
                         ? "Copied Markdown badge"
                         : "Copy badge"}
@@ -850,7 +849,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#9ca3af] dark:text-[#6b7280]">
                     {copiedKey === "badge" ? "Done" : "MD"}
                   </span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -903,12 +902,16 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
               <h2 className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
                 Discussions
               </h2>
-              <div className="mt-2 -mx-2 divide-y divide-[#f0f2f4] dark:divide-[#202328]">
+              <div className="mt-2 -mx-3.5 divide-y divide-[#f0f2f4] dark:divide-[#202328]">
                 <a
                   href={`https://hn.algolia.com/?q=${encodeURIComponent(repo.repo)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                  className={buttonClass({
+                    variant: "ghost",
+                    align: "between",
+                    className: "group w-full",
+                  })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <HackerNewsIcon size={16} />
@@ -923,7 +926,11 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   href={`https://www.reddit.com/search/?q=${encodeURIComponent(repo.repo)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-[13px] font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
+                  className={buttonClass({
+                    variant: "ghost",
+                    align: "between",
+                    className: "group w-full",
+                  })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <RedditIcon size={16} />
@@ -949,14 +956,14 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
             <p className="mt-1.5 text-[13px] leading-5 text-[#6b7280] dark:text-[#9ca3af]">
               Daily momentum picks across areas, gathered without noise.
             </p>
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={() => setNewsletterOpen(true)}
-              className="mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#15803d] px-3 text-[13px] font-medium text-white transition-colors hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400"
+              className="mt-4 w-full"
             >
               <MailIcon size={14} />
               <span>Subscribe</span>
-            </button>
+            </Button>
           </section>
         </aside>
       </div>

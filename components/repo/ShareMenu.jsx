@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Button, { buttonClass } from "@/components/Button";
 import {
   CheckIcon,
   CopyIcon,
@@ -179,16 +180,15 @@ export default function ShareMenu({ name, slug, tagline, repoPath }) {
 
   return (
     <div ref={containerRef} className="relative">
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#e5e7eb] bg-[#ffffff] px-3.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
       >
         <ShareIcon size={13} />
         <span>Share</span>
-      </button>
+      </Button>
 
       {open && (
         <div
@@ -196,21 +196,21 @@ export default function ShareMenu({ name, slug, tagline, repoPath }) {
           aria-label={`Share ${name}`}
           className="absolute left-0 z-30 mt-2 w-56 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg dark:border-[#26292e] dark:bg-[#17191b]"
         >
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            active={copied}
+            align="start"
             role="menuitem"
             onClick={handleCopy}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+            className="w-full"
           >
             {copied ? (
               <CheckIcon size={14} className="text-[#15803d] dark:text-emerald-400" />
             ) : (
               <CopyIcon size={14} className="text-[#6b7280] dark:text-[#9ca3af]" />
             )}
-            <span className={copied ? "text-[#15803d] dark:text-emerald-400" : ""}>
-              {copied ? "Copied link" : "Copy link"}
-            </span>
-          </button>
+            <span>{copied ? "Copied link" : "Copy link"}</span>
+          </Button>
 
           <div
             role="separator"
@@ -225,7 +225,11 @@ export default function ShareMenu({ name, slug, tagline, repoPath }) {
               target={item.external === false ? undefined : "_blank"}
               rel={item.external === false ? undefined : "noopener noreferrer"}
               onClick={() => setOpen(false)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+              className={buttonClass({
+                variant: "ghost",
+                align: "start",
+                className: "w-full",
+              })}
             >
               <span className="flex size-4 items-center justify-center text-[#6b7280] dark:text-[#9ca3af]">
                 {item.icon}
@@ -240,15 +244,16 @@ export default function ShareMenu({ name, slug, tagline, repoPath }) {
                 role="separator"
                 className="my-1 border-t border-[#e5e7eb] dark:border-[#26292e]"
               />
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                align="start"
                 role="menuitem"
                 onClick={handleNativeShare}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+                className="w-full"
               >
                 <ShareIcon size={14} className="text-[#6b7280] dark:text-[#9ca3af]" />
                 <span>More share options…</span>
-              </button>
+              </Button>
             </>
           )}
         </div>

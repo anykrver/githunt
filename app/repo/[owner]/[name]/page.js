@@ -1,39 +1,36 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import { Suspense } from "react";
 import RepoDetailView from "@/components/repo/RepoDetailView";
-import { extractReposList, normalizeRepo } from "@/lib/repos";
-
-async function findRepoMeta(owner, name) {
-  const target = `${decodeURIComponent(owner)}/${decodeURIComponent(name)}`.toLowerCase();
-  try {
-    const filePath = path.join(process.cwd(), "public", "data", "repos.json");
-    const raw = await fs.readFile(filePath, "utf-8");
-    const repos = extractReposList(JSON.parse(raw));
-    return repos.find((r) => (r?.repo || "").toLowerCase() === target) || null;
-  } catch {
-    return null;
-  }
-}
+import { getRepoPath } from "@/lib/repos";
+import { buildPageMetadata } from "@/lib/seo";
+import { findRepoByOwnerName } from "@/lib/serverRepos";
 
 export async function generateMetadata({ params }) {
   const { owner, name } = await params;
-  const slug = `${decodeURIComponent(owner)}/${decodeURIComponent(name)}`;
-  const match = await findRepoMeta(owner, name);
-  return {
-    title: `${slug} — Githunt`,
-    description:
-      match?.line ||
-      match?.description ||
-      `Open-source repository details, momentum, and README for ${slug}.`,
-  };
+  const decodedOwner = decodeURIComponent(owner);
+  const decodedName = decodeURIComponent(name);
+  const match = await findRepoByOwnerName(decodedOwner, decodedName);
+  const slug = match?.repo || `${decodedOwner}/${decodedName}`;
+  const description =
+    match?.line ||
+    match?.description ||
+    `Open-source repository details, momentum, and README for ${slug}.`;
+
+  return buildPageMetadata({
+    title: slug,
+    description,
+    path: getRepoPath(slug),
+    ogTitle: `${slug} — Githunt`,
+    ogDescription: description,
+    imageAlt: `${slug} on Githunt`,
+  });
 }
 
 async function RepoDetailRouteContent({ params }) {
   const { owner, name } = await params;
-  const slug = `${decodeURIComponent(owner)}/${decodeURIComponent(name)}`;
-  const match = await findRepoMeta(owner, name);
-  const initialRepo = match ? normalizeRepo(match) : null;
+  const decodedOwner = decodeURIComponent(owner);
+  const decodedName = decodeURIComponent(name);
+  const slug = `${decodedOwner}/${decodedName}`;
+  const initialRepo = await findRepoByOwnerName(decodedOwner, decodedName);
   return <RepoDetailView repoSlug={slug} initialRepo={initialRepo} />;
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import Button, { buttonClass } from "@/components/Button";
 import GithuntLogo from "@/components/GithuntLogo";
 import {
   CloseIcon,
@@ -95,22 +96,19 @@ export default function Navbar() {
 
   const isDarkUi = theme === "dark";
 
-  const iconBtnClass =
-    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]";
-
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-[#e5e7eb] bg-[#ffffff]/95 backdrop-blur-sm dark:border-[#26292e] dark:bg-[#17191b]/95">
       <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
         {/* Left: Menu + Githunt Logo */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            icon
             onClick={() => setLeftDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] text-[#4b5563] transition-colors hover:bg-[#e5e7eb] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:border-[#26292e] dark:bg-[#1f2226] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
           >
             <MenuIcon size={16} />
-          </button>
+          </Button>
 
           <Link
             href="/"
@@ -146,14 +144,15 @@ export default function Navbar() {
             className="h-9 w-full min-w-0 cursor-text rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors hover:border-[#d1d5db] focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none sm:pr-16 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:hover:border-[#374151] dark:focus:border-emerald-700 dark:focus:bg-[#17191b]"
           />
           {searchQuery ? (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              icon
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2"
             >
               <CloseIcon size={13} />
-            </button>
+            </Button>
           ) : (
             <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded border border-[#e5e7eb] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] text-[#6b7280] sm:inline-block dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af]">
               {shortcutLabel}
@@ -163,44 +162,46 @@ export default function Navbar() {
 
         {/* Right: Secondary Utilities (hidden on mobile -> in LeftDrawer) + Theme Toggle */}
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setNewsletterOpen(true)}
-            aria-label="Newsletter"
-            title="Newsletter"
-            className={`hidden sm:flex ${iconBtnClass}`}
-          >
-            <MailIcon size={16} />
-          </button>
+          <div className="hidden items-center gap-1.5 sm:flex">
+            <Button
+              variant="secondary"
+              icon
+              onClick={() => setNewsletterOpen(true)}
+              aria-label="Newsletter"
+              title="Newsletter"
+            >
+              <MailIcon size={16} />
+            </Button>
 
-          <Link
-            href="/how"
-            aria-label="How Githunt works"
-            title="How Githunt works"
-            className={`hidden sm:flex ${iconBtnClass}`}
-          >
-            <InfoIcon size={16} />
-          </Link>
+            <Link
+              href="/how"
+              aria-label="How Githunt works"
+              title="How Githunt works"
+              className={buttonClass({ variant: "secondary", icon: true })}
+            >
+              <InfoIcon size={16} />
+            </Link>
 
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            aria-label="Settings"
-            title="Settings"
-            className={`hidden sm:flex ${iconBtnClass}`}
-          >
-            <SettingsIcon size={16} />
-          </button>
+            <Button
+              variant="secondary"
+              icon
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Settings"
+              title="Settings"
+            >
+              <SettingsIcon size={16} />
+            </Button>
+          </div>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            icon
             onClick={handleToggleTheme}
             aria-label="Toggle theme"
             title="Toggle light/dark theme"
-            className={iconBtnClass}
           >
             {isDarkUi ? <SunIcon size={16} /> : <MoonIcon size={16} />}
-          </button>
+          </Button>
         </div>
       </div>
     </header>

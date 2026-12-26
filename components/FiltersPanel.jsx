@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/Button";
 import { useRepos } from "@/components/RepoProvider";
 import { formatSlugTitle } from "@/lib/repos";
 
@@ -29,13 +30,13 @@ export default function FiltersPanel() {
           Filter repositories
         </span>
         {activeFilterCount > 0 && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            active
             onClick={() => clearFilters({ preserveArea: true })}
-            className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
           >
             Clear all ({activeFilterCount})
-          </button>
+          </Button>
         )}
       </div>
 

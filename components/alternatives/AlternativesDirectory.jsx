@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import Button, { buttonClass } from "@/components/Button";
 import { CloseIcon, SearchIcon, SwapIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
@@ -89,7 +90,7 @@ export default function AlternativesDirectory() {
 
         <Link
           href="/"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+          className={buttonClass({ variant: "secondary" })}
         >
           ← Explore
         </Link>
@@ -112,14 +113,15 @@ export default function AlternativesDirectory() {
               className="h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-700 dark:focus:bg-[#17191b]"
             />
             {productQuery && (
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                icon
                 onClick={() => setProductQuery("")}
                 aria-label="Clear product filter"
-                className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                className="absolute right-0.5 top-1/2 -translate-y-1/2"
               >
                 <CloseIcon size={13} />
-              </button>
+              </Button>
             )}
           </div>
 
@@ -131,35 +133,27 @@ export default function AlternativesDirectory() {
         {/* Area Filter Strip */}
         {areaFilters.length > 0 && (
           <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              active={!selectedArea}
               onClick={() => setSelectedArea("")}
-              className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                !selectedArea
-                  ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                  : "border-[#e5e7eb] bg-[#f4f5f6] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-              }`}
             >
               All areas
-            </button>
+            </Button>
             {areaFilters.map((area) => {
               const active = selectedArea === area.slug;
               return (
-                <button
+                <Button
                   key={area.slug}
-                  type="button"
+                  variant="secondary"
+                  active={active}
                   onClick={() => setSelectedArea(active ? "" : area.slug)}
-                  className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                    active
-                      ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                      : "border-[#e5e7eb] bg-[#f4f5f6] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                  }`}
                 >
                   {area.label}{" "}
                   <span className="font-mono text-[11px] opacity-75 tabular-nums">
                     {area.count}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>

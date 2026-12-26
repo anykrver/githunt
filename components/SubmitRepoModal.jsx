@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Button, { buttonClass } from "@/components/Button";
 import { CloseIcon, GitHubIcon } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 
@@ -118,14 +119,14 @@ export default function SubmitRepoModal() {
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
             <GitHubIcon size={17} />
           </span>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            icon
             onClick={handleClose}
             aria-label="Close submit repo modal"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#f4f5f6] dark:text-[#9ca3af] dark:hover:bg-[#26292e]"
           >
             <CloseIcon size={14} />
-          </button>
+          </Button>
         </div>
 
         <h2
@@ -151,18 +152,17 @@ export default function SubmitRepoModal() {
                 href={githubIssueUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#15803d] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                className={buttonClass({
+                  variant: "primary",
+                  className: "flex-1",
+                })}
               >
                 <GitHubIcon size={14} />
                 <span>Open GitHub Issue</span>
               </a>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="h-9 rounded-lg border border-[#e5e7eb] px-3 text-xs font-medium text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-              >
+              <Button variant="secondary" onClick={handleReset}>
                 Submit another
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -234,12 +234,9 @@ export default function SubmitRepoModal() {
               </p>
             )}
 
-            <button
-              type="submit"
-              className="h-9 w-full rounded-lg bg-[#15803d] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-emerald-600 dark:hover:bg-emerald-500"
-            >
+            <Button type="submit" variant="primary" className="w-full">
               Submit repo
-            </button>
+            </Button>
           </form>
         )}
       </div>

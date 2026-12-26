@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Button, { buttonClass } from "@/components/Button";
 import { BookmarkIcon, GitHubIcon, StarIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import RankDeltaBadge from "@/components/RankDeltaBadge";
@@ -79,7 +80,7 @@ export default function HeroRepoCard({ repo }) {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 text-[11px] font-medium tabular-nums">
           {settings.showPicksCount && repo.picks > 1 && (
             <span className="rounded-md border border-[#ccebd6] bg-[#ffffff] px-2 py-0.5 text-[#15803d] dark:border-[#233329] dark:bg-[#17191b] dark:text-emerald-400">
               picked {repo.picks}×
@@ -90,6 +91,31 @@ export default function HeroRepoCard({ repo }) {
               new
             </span>
           )}
+          <Button
+            variant="secondary"
+            active={saved}
+            icon
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleSaved(repo.repo);
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-pressed={saved}
+            aria-label={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
+          >
+            <BookmarkIcon size={14} filled={saved} />
+          </Button>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-label={`Open ${repo.repo} on GitHub`}
+            className={buttonClass({ variant: "secondary", icon: true })}
+          >
+            <GitHubIcon size={15} />
+          </a>
         </div>
       </div>
 
@@ -129,7 +155,7 @@ export default function HeroRepoCard({ repo }) {
                   setSearchQuery(topic);
                 }}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="rounded-md border border-[#e5e7eb] bg-[#ffffff] px-2 py-0.5 text-[11px] text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-[11px] font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
               >
                 {topic}
               </button>
@@ -172,42 +198,10 @@ export default function HeroRepoCard({ repo }) {
           href={detailPath}
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
-          className="rounded-lg bg-[#15803d] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#166534] dark:bg-emerald-600 dark:hover:bg-emerald-500"
+          className={buttonClass({ variant: "primary" })}
         >
           Read more
         </Link>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleSaved(repo.repo);
-            }}
-            onKeyDown={(e) => e.stopPropagation()}
-            aria-pressed={saved}
-            aria-label={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
-            className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
-              saved
-                ? "border-[#15803d]/40 bg-[#dcfce7] text-[#15803d] dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-400"
-                : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-            }`}
-          >
-            <BookmarkIcon size={14} filled={saved} />
-          </button>
-
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-            aria-label={`Open ${repo.repo} on GitHub`}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#ffffff] text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
-          >
-            <GitHubIcon size={15} />
-          </a>
-        </div>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Button from "@/components/Button";
 import { CheckIcon, CopyIcon } from "@/components/Icons";
 
 export default function CodeSnippetCard({
@@ -31,19 +32,15 @@ export default function CodeSnippetCard({
         <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
           {language}
         </span>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          active={copied}
           onClick={handleCopy}
           aria-label={copyLabel}
-          className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors ${
-            copied
-              ? "text-[#15803d] dark:text-emerald-400"
-              : "text-[#6b7280] hover:bg-[#e5e7eb]/70 hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
-          }`}
         >
           {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
           <span>{copied ? "Copied" : "Copy"}</span>
-        </button>
+        </Button>
       </div>
       <div className="flex min-w-0 items-center px-4 py-3.5">
         <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-[12.5px] leading-6 text-[#111827] dark:text-[#f3f4f6]">

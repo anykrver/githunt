@@ -1,10 +1,15 @@
 import Link from "next/link";
+import { buttonClass } from "@/components/Button";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "How Githunt works — Githunt",
+export const metadata = buildPageMetadata({
+  title: "How Githunt works",
   description:
     "How Githunt ranks open-source repositories, computes heat scores, and verifies vital signs.",
-};
+  path: "/how",
+  ogTitle: "How Githunt works — Githunt",
+  imageAlt: "How Githunt ranks open-source repositories",
+});
 
 export default function HowItWorksPage() {
   return (
@@ -21,7 +26,7 @@ export default function HowItWorksPage() {
 
         <Link
           href="/"
-          className="shrink-0 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3.5 py-2 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#26292e]"
+          className={buttonClass({ variant: "secondary" })}
         >
           Back to the list
         </Link>
@@ -43,8 +48,7 @@ export default function HowItWorksPage() {
               starwire
             </a>{" "}
             catalog into <code className="font-mono">/data/repos.json</code>{" "}
-            every two days via GitHub Actions and supports on-demand refreshes
-            from <code className="font-mono">/api/sync</code>. Each entry keeps
+            every 6 hours via automated GitHub Actions. Each entry keeps
             taxonomy facets (area, subarea, forms, platforms, integrations,
             alternatives) alongside live GitHub metrics.
           </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Button from "@/components/Button";
 import {
   AlternativesDiscoveryCard,
   BeingDiscussedCard,
@@ -12,7 +13,6 @@ import {
   ChevronDownIcon,
   CloseIcon,
   GitHubIcon,
-  RefreshIcon,
   SlidersIcon,
 } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
@@ -32,11 +32,10 @@ const BROWSE_TITLES = {
   saved: "Saved",
 };
 
-const IS_DEV = process.env.NODE_ENV === "development";
-
 export default function DirectoryView({
   mode = "all",
   areaSlug = null,
+  initialRepos = [],
   initialBrowseCounts = null,
   initialTotalCount = null,
   initialLatestDate = null,
@@ -46,10 +45,7 @@ export default function DirectoryView({
     filteredRepos,
     syncedAt,
     loading,
-    syncing,
     error,
-    syncError,
-    syncRepos,
     settings,
     routeMode,
     effectiveBrowse,
@@ -122,7 +118,11 @@ export default function DirectoryView({
     return maxDate || initialLatestDate || "recently";
   }, [repos, syncedAt, initialLatestDate]);
 
-  const visibleRepos = filteredRepos.slice(0, visibleCount);
+  const hasInitialRepos = Array.isArray(initialRepos) && initialRepos.length > 0;
+  const usingFallbackRepos =
+    hasInitialRepos && repos.length === 0 && (loading || Boolean(error));
+  const displayedRepos = usingFallbackRepos ? initialRepos : filteredRepos;
+  const visibleRepos = displayedRepos.slice(0, visibleCount);
   const heroRepo = visibleRepos[0] || null;
   const remainingRepos = visibleRepos.slice(1);
 
@@ -145,7 +145,9 @@ export default function DirectoryView({
     availableSortOptions.find((o) => o.value === sortBy)?.label || "Momentum";
 
   const displayedBrowseCounts =
-    loading && initialBrowseCounts ? initialBrowseCounts : browseCounts;
+    (loading || (error && repos.length === 0)) && initialBrowseCounts
+      ? initialBrowseCounts
+      : browseCounts;
   const showCountShimmer = loading && !initialBrowseCounts;
 
   const quickTabs = [
@@ -167,11 +169,15 @@ export default function DirectoryView({
     },
   ];
 
-  const catalogMetaText = loading
-    ? initialTotalCount !== null
+  const catalogMetaText = usingFallbackRepos
+    ? initialTotalCount !== null && initialTotalCount > 0
       ? `${initialTotalCount.toLocaleString()} repos · updated ${latestDate}`
-      : "Loading catalog"
-    : `${filteredRepos.length.toLocaleString()} repos · updated ${latestDate}`;
+      : `${initialRepos.length.toLocaleString()} repos · updated ${latestDate}`
+    : loading
+      ? initialTotalCount !== null && initialTotalCount > 0
+        ? `${initialTotalCount.toLocaleString()} repos · updated ${latestDate}`
+        : "Loading catalog"
+      : `${filteredRepos.length.toLocaleString()} repos · updated ${latestDate}`;
 
   const activeChips = [
     filters.subarea && {
@@ -216,7 +222,7 @@ export default function DirectoryView({
           {/* Homepage Hero Section */}
           {isHomepage ? (
             <>
-              <section className="mb-3.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-5 py-4 dark:border-[#26292e] dark:bg-[#17191b]">
+              <section className="mb-3.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] py-4 pl-5 pr-5 sm:pl-[81px] sm:pr-6 dark:border-[#26292e] dark:bg-[#17191b]">
                 <h1 className="text-balance text-xl font-semibold tracking-tight text-[#111827] sm:text-2xl dark:text-[#f3f4f6]">
                   Discover trending open-source repos &amp; SaaS alternatives
                 </h1>
@@ -226,21 +232,16 @@ export default function DirectoryView({
                   for paid software.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setAuthOpen(true)}
-                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#15803d] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-                  >
+                  <Button variant="primary" onClick={() => setAuthOpen(true)}>
                     <GitHubIcon size={14} />
                     <span>Continue with GitHub</span>
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="secondary"
                     onClick={() => setSubmitRepoOpen(true)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-4 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#f4f5f6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
                   >
                     <span>Submit a Repo</span>
-                  </button>
+                  </Button>
                 </div>
                 <p className="mt-2 text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
                   Free forever • Bookmark repos, upvote tools, and get the
@@ -257,21 +258,6 @@ export default function DirectoryView({
                     {catalogMetaText}
                   </p>
                 </div>
-
-                {IS_DEV && (
-                  <button
-                    type="button"
-                    onClick={syncRepos}
-                    disabled={syncing}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] disabled:opacity-50 dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                  >
-                    <RefreshIcon
-                      size={13}
-                      className={syncing ? "animate-spin" : ""}
-                    />
-                    <span>{syncing ? "Syncing" : "Sync repos"}</span>
-                  </button>
-                )}
               </div>
             </>
           ) : (
@@ -285,27 +271,6 @@ export default function DirectoryView({
                   {catalogMetaText}
                 </p>
               </div>
-
-              {IS_DEV && (
-                <button
-                  type="button"
-                  onClick={syncRepos}
-                  disabled={syncing}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] disabled:opacity-50 dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                >
-                  <RefreshIcon
-                    size={13}
-                    className={syncing ? "animate-spin" : ""}
-                  />
-                  <span>{syncing ? "Syncing" : "Sync repos"}</span>
-                </button>
-              )}
-            </div>
-          )}
-
-          {syncError && (
-            <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
-              Sync error: {syncError}
             </div>
           )}
 
@@ -318,15 +283,11 @@ export default function DirectoryView({
               {quickTabs.map((tab) => {
                 const active = effectiveBrowse === tab.id;
                 return (
-                  <button
+                  <Button
                     key={tab.id}
-                    type="button"
+                    variant="secondary"
+                    active={active}
                     onClick={() => setBrowseMode(tab.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                      active
-                        ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                        : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                    }`}
                   >
                     <span>{tab.label}</span>
                     {showCountShimmer ? (
@@ -339,7 +300,7 @@ export default function DirectoryView({
                         {tab.count.toLocaleString()}
                       </span>
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </nav>
@@ -348,38 +309,30 @@ export default function DirectoryView({
           {/* Inline Subarea Pills when an Area is active */}
           {effectiveArea && facetOptions.subareas.length > 0 && (
             <div className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                active={!filters.subarea}
                 onClick={() => setFilter("subarea", "")}
-                className={`shrink-0 rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-                  !filters.subarea
-                    ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                    : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                }`}
               >
                 All {formatAreaLabel(effectiveArea)}
-              </button>
+              </Button>
               {facetOptions.subareas.map((sub) => {
                 const subActive =
                   filters.subarea.toLowerCase() === sub.value.toLowerCase();
                 return (
-                  <button
+                  <Button
                     key={sub.value}
-                    type="button"
+                    variant="secondary"
+                    active={subActive}
                     onClick={() =>
                       setFilter("subarea", subActive ? "" : sub.value)
                     }
-                    className={`shrink-0 rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
-                      subActive
-                        ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                        : "border-[#e5e7eb] bg-[#ffffff] text-[#6b7280] hover:text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-                    }`}
                   >
                     {formatSlugTitle(sub.value)}{" "}
                     <span className="font-mono text-[11px] opacity-75 tabular-nums">
                       {sub.count}
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -389,18 +342,17 @@ export default function DirectoryView({
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative" ref={sortSheetRef}>
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   onClick={() => setSortSheetOpen((prev) => !prev)}
                   aria-expanded={sortSheetOpen}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-3 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
                 >
                   <span className="text-[#6b7280] dark:text-[#9ca3af]">
                     Sort:
                   </span>
                   <span className="font-semibold">{activeSortLabel}</span>
                   <ChevronDownIcon size={12} className="text-[#6b7280]" />
-                </button>
+                </Button>
 
                 {sortSheetOpen && (
                   <div
@@ -411,20 +363,18 @@ export default function DirectoryView({
                     {availableSortOptions.map((option) => {
                       const selected = sortBy === option.value;
                       return (
-                        <button
+                        <Button
                           key={option.value}
-                          type="button"
+                          variant="ghost"
+                          active={selected}
+                          align="between"
                           role="radio"
                           aria-checked={selected}
                           onClick={() => {
                             setSortBy(option.value);
                             setSortSheetOpen(false);
                           }}
-                          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
-                            selected
-                              ? "bg-[#eef7f1] font-semibold text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                              : "text-[#111827] hover:bg-[#f4f5f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                          }`}
+                          className="w-full"
                         >
                           <span>{option.label}</span>
                           <span
@@ -439,22 +389,18 @@ export default function DirectoryView({
                               <span className="h-1.5 w-1.5 rounded-full bg-[#15803d] dark:bg-emerald-400" />
                             )}
                           </span>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
                 )}
               </div>
 
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                active={filtersOpen || activeFilterCount > 0}
                 onClick={() => setFiltersOpen((prev) => !prev)}
                 aria-expanded={filtersOpen}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
-                  filtersOpen || activeFilterCount > 0
-                    ? "border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
-                    : "border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
-                }`}
               >
                 <SlidersIcon size={14} />
                 <span>Filters</span>
@@ -463,57 +409,42 @@ export default function DirectoryView({
                     {activeFilterCount}
                   </span>
                 )}
-              </button>
+              </Button>
 
               {activeChips.map((chip) => (
-                <button
+                <Button
                   key={chip.key}
-                  type="button"
+                  variant="secondary"
+                  active
                   onClick={() => setFilter(chip.key, "")}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#15803d]/40 bg-[#eef7f1] px-3 text-xs font-medium text-[#15803d] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400"
                 >
                   <span>{chip.label}</span>
                   <CloseIcon size={12} />
-                </button>
+                </Button>
               ))}
             </div>
 
             {(activeFilterCount > 0 ||
               searchQuery ||
               (routeMode === "all" && effectiveBrowse !== "all")) && (
-              <button
-                type="button"
-                onClick={resetView}
-                className="text-xs font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-              >
+              <Button variant="ghost" onClick={resetView}>
                 Reset view
-              </button>
+              </Button>
             )}
           </div>
 
           <FiltersPanel />
 
-          {/* Error State */}
-          {error && !loading && (
+          {/* Error State (only shown when no cached/SSR fallback repos are available) */}
+          {error && !loading && !usingFallbackRepos && !heroRepo && (
             <div className="rounded-xl border border-rose-300 bg-rose-50 p-5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
               <p className="font-semibold">Unable to load repository catalog</p>
               <p className="mt-1">{error}</p>
-              {IS_DEV && (
-                <button
-                  type="button"
-                  onClick={syncRepos}
-                  disabled={syncing}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 font-medium text-white hover:bg-rose-700"
-                >
-                  <RefreshIcon size={13} />
-                  <span>{syncing ? "Syncing" : "Retry sync"}</span>
-                </button>
-              )}
             </div>
           )}
 
-          {/* Loading Skeleton */}
-          {loading && !error && (
+          {/* Loading Skeleton (only shown when no SSR fallback repos exist) */}
+          {loading && !error && !usingFallbackRepos && (
             <div className="space-y-4">
               <div className="h-48 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
               <div className="divide-y divide-[#e5e7eb] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:divide-[#26292e] dark:border-[#26292e] dark:bg-[#17191b]">
@@ -531,7 +462,7 @@ export default function DirectoryView({
           )}
 
           {/* Empty State */}
-          {!loading && !error && filteredRepos.length === 0 && (
+          {!loading && !error && !usingFallbackRepos && filteredRepos.length === 0 && (
             <div className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-6 py-12 text-center dark:border-[#26292e] dark:bg-[#17191b]">
               <p className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
                 No matching repositories
@@ -545,7 +476,7 @@ export default function DirectoryView({
           )}
 
           {/* #1 Hero Card + #2+ Grouped Card Chunks + Mobile-Only Inline Discovery Cards */}
-          {!loading && !error && heroRepo && (
+          {heroRepo && (
             <>
               <HeroRepoCard repo={heroRepo} />
 
@@ -581,22 +512,21 @@ export default function DirectoryView({
                 ))}
               </div>
 
-              {visibleCount < filteredRepos.length && (
+              {!usingFallbackRepos && visibleCount < filteredRepos.length && (
                 <div className="mt-6 text-center">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
                     onClick={() =>
                       setPagination({
                         key: filterKey,
                         count: visibleCount + PAGE_SIZE,
                       })
                     }
-                    className="rounded-lg border border-[#e5e7eb] bg-[#ffffff] px-5 py-2 text-xs font-medium text-[#111827] transition-colors hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]"
                   >
                     Load more (
                     {(filteredRepos.length - visibleCount).toLocaleString()}{" "}
                     remaining)
-                  </button>
+                  </Button>
                 </div>
               )}
             </>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import Button from "@/components/Button";
 import { LayersIcon, MessageIcon, SwapIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
@@ -237,20 +238,19 @@ export function CollectionDiscoveryCard() {
         </div>
 
         <div className="mt-3 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 text-xs dark:border-[#26292e]">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            active
             onClick={() => setBrowseMode("collections")}
-            className="font-medium text-[#15803d] hover:underline dark:text-emerald-400"
           >
             See the stack →
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
             onClick={() => setBrowseMode("collections")}
-            className="text-[#6b7280] hover:underline dark:text-[#9ca3af]"
           >
             All collections
-          </button>
+          </Button>
         </div>
       </section>
 
