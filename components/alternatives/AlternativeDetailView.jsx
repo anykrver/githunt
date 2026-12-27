@@ -229,12 +229,12 @@ export default function AlternativeDetailView({
                       </Link>
                     </td>
 
-                    <td className="px-3 py-3.5 font-mono font-medium text-[#111827] dark:text-[#f3f4f6]">
+                    <td className="px-3 py-3.5 font-mono font-medium whitespace-nowrap text-[#111827] dark:text-[#f3f4f6]">
                       <span className="inline-flex items-center gap-1">
                         <StarIcon
                           size={12}
                           filled
-                          className="text-[#ca8a04]"
+                          className="text-[#ca8a04] dark:text-[#eab308]"
                         />
                         <span>{formatCompactNumber(repo.stars)}</span>
                       </span>
@@ -261,11 +261,13 @@ export default function AlternativeDetailView({
                         variant="secondary"
                         active={saved}
                         icon
+                        title={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
                         onClick={() => toggleSaved(repo.repo)}
                         aria-pressed={saved}
                         aria-label={
                           saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`
                         }
+                        className="max-sm:h-10 max-sm:w-10"
                       >
                         <BookmarkIcon size={14} filled={saved} />
                       </Button>

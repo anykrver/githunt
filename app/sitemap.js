@@ -46,6 +46,12 @@ export default async function sitemap() {
       priority: 0.9,
     },
     {
+      url: `${SITE_URL}/collections`,
+      lastModified: fallbackDate,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: `${SITE_URL}/areas`,
       lastModified: fallbackDate,
       changeFrequency: "weekly",
@@ -56,6 +62,18 @@ export default async function sitemap() {
       lastModified: fallbackDate,
       changeFrequency: "monthly",
       priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/sitemap`,
+      lastModified: fallbackDate,
+      changeFrequency: "weekly",
+      priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}/privacy`,
+      lastModified: fallbackDate,
+      changeFrequency: "monthly",
+      priority: 0.3,
     },
   ];
 

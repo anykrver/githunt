@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Button, { buttonClass } from "@/components/Button";
 import { ArrowRightIcon, ChevronDownIcon, SearchIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
@@ -26,27 +26,6 @@ export default function AlternativesSearchBand() {
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
   const scrollRef = useRef(null);
-
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key !== "/") return;
-      const tag = event.target?.tagName?.toLowerCase();
-      if (tag === "input" || tag === "textarea" || event.target?.isContentEditable) {
-        return;
-      }
-      event.preventDefault();
-      inputRef.current?.focus();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    const handleScrollSwaps = (direction) => {
-    scrollRef.current?.scrollBy({
-      left: direction * 280,
-      behavior: "smooth",
-    });
-  };
-
-  return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
 
   const swapPairs = useMemo(() => {
     if (!alternativesCatalog?.length) {
@@ -129,14 +108,17 @@ export default function AlternativesSearchBand() {
                 spellCheck={false}
                 maxLength={120}
                 placeholder="Notion, Slack, Cursor, OpenAI..."
-                className="h-full min-w-0 flex-1 appearance-none bg-transparent pr-12 pl-11 text-base font-medium text-[#111827] outline-none placeholder:font-normal placeholder:text-[#6b7280] [&::-webkit-search-cancel-button]:hidden dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af]"
+                className="h-full min-w-0 flex-1 appearance-none bg-transparent pr-14 pl-11 text-base font-medium text-[#111827] outline-none placeholder:font-normal placeholder:text-[#6b7280] [&::-webkit-search-cancel-button]:hidden dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af]"
               />
-              <kbd
-                aria-hidden="true"
-                className="mr-3.5 hidden rounded border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 font-mono text-[11px] text-[#6b7280] sm:inline-block dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]"
+              <Button
+                type="submit"
+                variant="ghost"
+                icon
+                aria-label="Search open source alternatives"
+                className="mr-2 sm:mr-2.5"
               >
-                /
-              </kbd>
+                <ArrowRightIcon size={16} />
+              </Button>
             </div>
           </form>
         </div>

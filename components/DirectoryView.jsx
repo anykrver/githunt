@@ -9,10 +9,10 @@ import {
 } from "@/components/DiscoveryCards";
 import FiltersPanel from "@/components/FiltersPanel";
 import HeroRepoCard from "@/components/HeroRepoCard";
+import HomeHero from "@/components/HomeHero";
 import {
   ChevronDownIcon,
   CloseIcon,
-  GitHubIcon,
   SlidersIcon,
 } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
@@ -39,6 +39,8 @@ export default function DirectoryView({
   initialBrowseCounts = null,
   initialTotalCount = null,
   initialLatestDate = null,
+  initialAlternativesCount = 0,
+  initialTopAlternatives = [],
 }) {
   const {
     repos,
@@ -63,8 +65,6 @@ export default function DirectoryView({
     facetOptions,
     filtersOpen,
     setFiltersOpen,
-    setAuthOpen,
-    setSubmitRepoOpen,
   } = useRepos();
 
   const [sortSheetOpen, setSortSheetOpen] = useState(false);
@@ -215,43 +215,33 @@ export default function DirectoryView({
   ].filter(Boolean);
 
   return (
-    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-4 pb-16 sm:pt-5">
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-        {/* Main Feed Column */}
-        <div className="min-w-0 flex-1">
-          {/* Homepage Hero Section */}
-          {isHomepage ? (
-            <>
-              <section className="mb-3.5 rounded-xl border border-[#e5e7eb] bg-[#ffffff] py-4 pl-5 pr-5 sm:pl-[81px] sm:pr-6 dark:border-[#26292e] dark:bg-[#17191b]">
-                <h1 className="text-balance text-xl font-semibold tracking-tight text-[#111827] sm:text-2xl dark:text-[#f3f4f6]">
-                  Discover trending open-source repos &amp; SaaS alternatives
-                </h1>
-                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#6b7280] sm:text-sm dark:text-[#9ca3af]">
-                  Ranked daily by real star momentum—not noise. Find breakout
-                  GitHub tools, weekly releases, and self-hosted replacements
-                  for paid software.
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                  <Button variant="primary" onClick={() => setAuthOpen(true)}>
-                    <GitHubIcon size={14} />
-                    <span>Continue with GitHub</span>
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setSubmitRepoOpen(true)}
-                  >
-                    <span>Submit a Repo</span>
-                  </Button>
-                </div>
-                <p className="mt-2 text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
-                  Free forever • Bookmark repos, upvote tools, and get the
-                  weekly top 10.
-                </p>
-              </section>
+    <main className="w-full flex-1">
+      {isHomepage && (
+        <HomeHero
+          initialTotalCount={initialTotalCount || 0}
+          initialAlternativesCount={initialAlternativesCount}
+          initialTopAlternatives={initialTopAlternatives}
+        />
+      )}
 
+      <div
+        id="catalog-feed"
+        className={`mx-auto w-full max-w-[1160px] scroll-mt-16 px-4 pb-16 ${
+          isHomepage ? "pt-6 sm:pt-8" : "pt-4 sm:pt-5"
+        }`}
+      >
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+          {/* Main Feed Column */}
+          <div className="min-w-0 flex-1">
+            {/* Homepage Section Heading */}
+            {isHomepage ? (
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-baseline gap-2.5">
-                  <h2 className="text-sm font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                  <h2
+                    id="catalog-feed-heading"
+                    tabIndex={-1}
+                    className="text-base font-semibold tracking-tight text-[#111827] outline-none dark:text-[#f3f4f6]"
+                  >
                     {pageTitle}
                   </h2>
                   <p className="text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
@@ -259,8 +249,7 @@ export default function DirectoryView({
                   </p>
                 </div>
               </div>
-            </>
-          ) : (
+            ) : (
             /* Subpage Header (/trending, /area/[slug]) */
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -541,6 +530,7 @@ export default function DirectoryView({
             <CollectionDiscoveryCard />
           </aside>
         )}
+        </div>
       </div>
     </main>
   );

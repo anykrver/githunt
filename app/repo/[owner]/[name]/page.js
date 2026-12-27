@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import RepoDetailView from "@/components/repo/RepoDetailView";
 import { getRepoPath } from "@/lib/repos";
 import { buildPageMetadata } from "@/lib/seo";
-import { findRepoByOwnerName } from "@/lib/serverRepos";
+import { findRepoByOwnerName, getRepoSignalsCached } from "@/lib/serverRepos";
 
 export async function generateMetadata({ params }) {
   const { owner, name } = await params;
@@ -30,8 +30,18 @@ async function RepoDetailRouteContent({ params }) {
   const decodedOwner = decodeURIComponent(owner);
   const decodedName = decodeURIComponent(name);
   const slug = `${decodedOwner}/${decodedName}`;
-  const initialRepo = await findRepoByOwnerName(decodedOwner, decodedName);
-  return <RepoDetailView repoSlug={slug} initialRepo={initialRepo} />;
+  const [initialRepo, initialSignals] = await Promise.all([
+    findRepoByOwnerName(decodedOwner, decodedName),
+    getRepoSignalsCached(decodedOwner, decodedName).catch(() => null),
+  ]);
+  return (
+    <RepoDetailView
+      key={slug.toLowerCase()}
+      repoSlug={slug}
+      initialRepo={initialRepo}
+      initialSignals={initialSignals}
+    />
+  );
 }
 
 export default function RepoDetailPage({ params }) {

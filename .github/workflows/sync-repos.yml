@@ -33,7 +33,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/sync_repos.py
 
-      - name: Validate updated repos.json
+      - name: Validate updated repos.json and collections.json
         run: |
           python - <<'PY'
           import json, pathlib, sys
@@ -45,12 +45,23 @@ jobs:
           if not isinstance(data, list) or len(data) == 0:
               print("ERROR: public/data/repos.json must be a non-empty JSON array", file=sys.stderr)
               sys.exit(1)
-          print(f"Validated public/data/repos.json with {len(data)} repos")
+          slugs = [str(r.get("repo", "")).lower() for r in data if isinstance(r, dict)]
+          if len(slugs) != len(set(slugs)):
+              print("ERROR: duplicate repository slugs detected in public/data/repos.json", file=sys.stderr)
+              sys.exit(1)
+          c = pathlib.Path("data/collections.json")
+          if c.exists():
+              cols = json.loads(c.read_text(encoding="utf-8"))
+              if not isinstance(cols, list) or len(cols) == 0:
+                  print("ERROR: data/collections.json must be a non-empty JSON array", file=sys.stderr)
+                  sys.exit(1)
+              print(f"Validated data/collections.json with {len(cols)} collections")
+          print(f"Validated public/data/repos.json with {len(data)} unique repos")
           PY
 
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/repos.json public/data/mentions.json data/star_history.json
+          git add public/data/repos.json public/data/mentions.json data/star_history.json data/collections.json
           git diff --staged --quiet || (git commit -m "chore: scheduled repo sync" && git push)

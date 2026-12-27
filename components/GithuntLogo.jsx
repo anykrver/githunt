@@ -37,12 +37,17 @@ export function GithuntMark({ size = 28, className = "" }) {
 export default function GithuntLogo({
   size = 28,
   showTagline = false,
+  compactOnXs = false,
   className = "",
 }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap ${className}`}>
       <GithuntMark size={size} />
-      <span className="flex flex-col leading-none">
+      <span
+        className={`flex-col leading-none ${
+          compactOnXs ? "hidden min-[380px]:flex" : "flex"
+        }`}
+      >
         <span className="text-[16px] font-semibold tracking-tight">
           <span className="text-[#111827] dark:text-[#f3f4f6]">Git</span>
           <span className="text-[#16a34a] dark:text-[#22c55e]">hunt</span>

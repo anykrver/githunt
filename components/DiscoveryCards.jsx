@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import Button from "@/components/Button";
+import { buttonClass } from "@/components/Button";
 import {
   HackerNewsIcon,
   LayersIcon,
@@ -206,7 +206,7 @@ export function BeingDiscussedCard() {
 }
 
 export function CollectionDiscoveryCard() {
-  const { repos, referenceNowMs, setBrowseMode, settings } = useRepos();
+  const { repos, referenceNowMs, settings } = useRepos();
 
   const stack = useMemo(() => {
     return repos
@@ -265,19 +265,18 @@ export function CollectionDiscoveryCard() {
         </div>
 
         <div className="mt-3 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 text-xs dark:border-[#26292e]">
-          <Button
-            variant="ghost"
-            active
-            onClick={() => setBrowseMode("collections")}
+          <Link
+            href="/?col=all"
+            className={buttonClass({ variant: "ghost", active: true })}
           >
             See the stack →
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setBrowseMode("collections")}
+          </Link>
+          <Link
+            href="/?col=all"
+            className={buttonClass({ variant: "ghost" })}
           >
             All collections
-          </Button>
+          </Link>
         </div>
       </section>
 

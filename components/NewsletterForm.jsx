@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useId, useState, useSyncExternalStore } from "react";
-import Button from "@/components/Button";
+import { ArrowUpRightIcon } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 
 export const NEWSLETTER_STORAGE_KEY = "githunt:newsletter_email";
 export const NEWSLETTER_TITLE = "The best new open source, once a week";
 export const NEWSLETTER_DESCRIPTION =
-  "A concise weekly digest of rising repositories, hidden gems, and high-signal developer tools. Free, unsubscribe anytime.";
+  "Rising repositories and developer tools, sent weekly. Unsubscribe anytime.";
 
 const NEWSLETTER_EVENT = "githunt:newsletter-updated";
 
@@ -75,14 +75,16 @@ export default function NewsletterForm({
       {subscribedEmail ? (
         <div
           role="status"
-          className="mt-4 rounded-lg border border-[#15803d]/30 bg-[#eef7f1] px-3.5 py-2.5 text-xs font-medium text-[#15803d] dark:border-emerald-800 dark:bg-[#18281f] dark:text-emerald-300"
+          className="mt-4 rounded-lg border border-[#15803d]/30 bg-[#eef7f1] px-3 py-2 text-xs leading-5 text-[#15803d] dark:border-emerald-800 dark:bg-[#18281f] dark:text-emerald-300"
         >
-          Subscribed {subscribedEmail} for the weekly digest.
+          Subscribed {subscribedEmail} — next issue arrives weekly.
         </div>
       ) : (
         <form
           onSubmit={handleSubmit}
-          className={`mt-4 flex gap-2 ${isStacked ? "flex-col" : "flex-row"}`}
+          className={`mt-4 flex gap-2 ${
+            isStacked ? "flex-col" : "flex-row max-[340px]:flex-col"
+          }`}
         >
           <label htmlFor={inputId} className="sr-only">
             Email address
@@ -95,29 +97,30 @@ export default function NewsletterForm({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@domain.com"
-            className={`h-9 min-w-0 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:ring-2 focus:ring-[#15803d]/20 focus:outline-none dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-700 dark:focus:bg-[#17191b] ${
+            className={`h-9 min-w-0 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:border-[#15803d]/60 focus:bg-[#ffffff] focus:ring-2 focus:ring-[#15803d]/20 focus:outline-none dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-600 dark:focus:bg-[#17191b] ${
               isStacked ? "w-full" : "flex-1"
             }`}
           />
-          <Button
+          <button
             type="submit"
-            variant="primary"
-            className={isStacked ? "w-full" : ""}
+            className={`inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#111827] px-3.5 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-[#1f2937] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:bg-[#f3f4f6] dark:text-[#111827] dark:hover:bg-[#e5e7eb] ${
+              isStacked ? "w-full" : ""
+            }`}
           >
             Subscribe
-          </Button>
+          </button>
         </form>
       )}
 
       {showFooter && (
-        <div className="mt-4 flex items-center justify-between border-t border-[#e5e7eb] pt-3 text-xs dark:border-[#26292e]">
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#e5e7eb] pt-3 text-xs leading-4 dark:border-[#26292e]">
           <Link
             href="/trending"
             onClick={() => {
               setBrowseMode("trending");
               onNavigate?.();
             }}
-            className="font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+            className="font-medium text-[#111827] transition-colors hover:text-[#15803d] dark:text-[#e5e7eb] dark:hover:text-emerald-400"
           >
             Read past issues →
           </Link>
@@ -125,9 +128,10 @@ export default function NewsletterForm({
             href="/rss.xml"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-[11px] text-[#6b7280] hover:underline dark:text-[#9ca3af]"
+            className="inline-flex items-center gap-1 font-mono text-xs text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
           >
-            RSS Feed
+            <span>RSS feed</span>
+            <ArrowUpRightIcon size={12} />
           </a>
         </div>
       )}

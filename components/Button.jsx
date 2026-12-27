@@ -1,5 +1,10 @@
 const BASE_CLASS =
-  "inline-flex h-9 shrink-0 items-center rounded-lg font-sans text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex shrink-0 items-center font-sans font-medium whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow,filter] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 disabled:pointer-events-none disabled:opacity-50";
+
+const SIZE_CLASSES = {
+  md: "h-9 rounded-lg text-xs",
+  lg: "h-11 rounded-md text-sm",
+};
 
 const ALIGN_CLASSES = {
   center: "justify-center",
@@ -22,6 +27,7 @@ const VARIANT_CLASSES = {
 
 export function buttonClass({
   variant = "secondary",
+  size = "md",
   active = false,
   icon = false,
   align = "center",
@@ -29,17 +35,25 @@ export function buttonClass({
 } = {}) {
   const variantKey =
     active && variant !== "primary" ? `${variant}-active` : variant;
-  const layoutClass = icon ? "w-9" : "gap-1.5 px-3.5";
+  const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
+  const layoutClass = icon
+    ? size === "lg"
+      ? "w-11"
+      : "w-9"
+    : size === "lg"
+      ? "gap-2 px-4"
+      : "gap-1.5 px-3.5";
   const alignClass = ALIGN_CLASSES[align] || ALIGN_CLASSES.center;
   const colorClass = VARIANT_CLASSES[variantKey] || VARIANT_CLASSES.secondary;
 
-  return [BASE_CLASS, alignClass, layoutClass, colorClass, className]
+  return [BASE_CLASS, sizeClass, alignClass, layoutClass, colorClass, className]
     .filter(Boolean)
     .join(" ");
 }
 
 export default function Button({
   variant = "secondary",
+  size = "md",
   active = false,
   icon = false,
   align = "center",
@@ -52,6 +66,7 @@ export default function Button({
       type={type}
       className={buttonClass({
         variant,
+        size,
         active,
         icon,
         align,

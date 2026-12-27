@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Button from "@/components/Button";
-import { CloseIcon, MailIcon } from "@/components/Icons";
+import { CloseIcon } from "@/components/Icons";
 import NewsletterForm, {
   NEWSLETTER_DESCRIPTION,
   NEWSLETTER_TITLE,
@@ -35,10 +35,14 @@ export default function NewsletterModal() {
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 text-[#111827] shadow-xl dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
       >
-        <div className="flex items-start justify-between">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
-            <MailIcon size={16} />
-          </span>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+            <span>Weekly digest</span>
+            <span aria-hidden="true" className="text-[#d1d5db] dark:text-[#374151]">
+              ·
+            </span>
+            <span className="font-mono">Free</span>
+          </div>
           <Button
             variant="ghost"
             icon
@@ -51,11 +55,11 @@ export default function NewsletterModal() {
 
         <h2
           id="newsletter-modal-title"
-          className="mt-4 text-base font-semibold leading-snug tracking-[-0.01em] text-[#111827] dark:text-[#f3f4f6]"
+          className="mt-3 text-balance text-base font-semibold leading-6 tracking-normal text-[#111827] dark:text-[#f3f4f6]"
         >
           {NEWSLETTER_TITLE}
         </h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+        <p className="mt-2 text-[13px] leading-5 text-[#4b5563] dark:text-[#9ca3af]">
           {NEWSLETTER_DESCRIPTION}
         </p>
 

@@ -254,3 +254,122 @@ Security: the only official downloads are the release assets at https://github.c
   assert.match(result.text, /streams your screen and your voice/i);
   assert.ok(result.text.endsWith("License: MIT."));
 });
+
+test("buildEditorialTldr targets 100-160 words for rich READMEs with problem, workflow, and features", () => {
+  const readme = `
+# NovaTrace
+
+NovaTrace is a lightweight OpenTelemetry trace viewer for local development.
+
+## Why
+
+Cloud observability dashboards require Docker stacks, sign-up accounts, and cloud billing just to inspect a few hundred spans from a local service.
+
+## How it works
+
+1. Start the local collector on port 4317 with one binary.
+2. Point your application's OTLP exporter at localhost.
+3. Inspect correlated logs, latencies, and error stacks in the browser UI.
+
+## Features
+
+- Zero-config ingestion: accepts OTLP over gRPC and HTTP automatically.
+- SQLite persistence: stores traces in a single local file for fast offline querying.
+- Flamegraph timeline: highlights slow spans and database bottlenecks immediately.
+- [ ] Cloud team sync: planned enterprise collaboration workspace.
+
+## Roadmap
+
+- Multi-region clustering and S3 cold archival are planned for v2.0.
+`;
+
+  const result = buildEditorialTldr({
+    markdown: readme,
+    repo: {
+      repo: "acme/novatrace",
+      description: "Lightweight local OpenTelemetry trace viewer",
+      language: "Go",
+      license: "Apache-2.0",
+    },
+  });
+
+  const words = result.text.split(/\s+/).length;
+  assert.ok(words >= 90 && words <= 165, `Expected ~100-160 words, got ${words}: ${result.text}`);
+  assert.match(result.text, /Cloud observability dashboards require/i);
+  assert.match(result.text, /Workflow:/i);
+  assert.match(result.text, /Zero-config ingestion/i);
+  assert.match(result.text, /SQLite persistence/i);
+  assert.doesNotMatch(result.text, /Cloud team sync/i, "Unchecked task list items must not be presented as implemented");
+  assert.doesNotMatch(result.text, /Multi-region clustering|S3 cold archival/i, "Roadmap items must not be presented as implemented");
+  assert.ok(result.text.endsWith("License: Apache-2.0."));
+});
+
+test("buildEditorialTldr strips language switchers, Discord invites, and chart footnotes", () => {
+  const readme = `
+# WinRust
+
+English · Русский · Українська · 日本語 · Português (Brasil) · 简体中文 · 繁體中文 (台灣) · 한국어 · Español · Français · Türkçe · Deutsch
+
+WinRust is a native Windows shell replacement written in Rust with a taskbar, file manager, NTFS search, and task manager.
+
+Discord: https://discord.com/invite/example123
+
+The figures cover each production as a whole, including supporting sessions. Model cost is an estimate at historical rates and excludes GPU charges.
+`;
+
+  const result = buildEditorialTldr({
+    markdown: readme,
+    repo: {
+      repo: "HuhDept/WinRust",
+      description: "Windows shell replacement with taskbar, file manager and search in Rust",
+      language: "Rust",
+      license: "Apache-2.0",
+    },
+  });
+
+  assert.doesNotMatch(result.text, /Русский|日本語|한국어|Deutsch/);
+  assert.doesNotMatch(result.text, /discord/i);
+  assert.doesNotMatch(result.text, /figures cover|Model cost is an estimate/i);
+  assert.match(result.text, /Windows shell replacement/i);
+  assert.ok(result.text.endsWith("License: Apache-2.0."));
+});
+
+test("buildEditorialTldr rejects empty/placeholder curated breakdown.tldr and uses verified facts instead", () => {
+  const emptyRes = buildEditorialTldr({
+    markdown: "AcmeTool compiles TypeScript config files into typed runtime validators with zero dependencies.",
+    repo: {
+      repo: "acme/acmetool",
+      language: "TypeScript",
+      license: "MIT",
+      breakdown: { tldr: "   " },
+    },
+  });
+  assert.match(emptyRes.text, /AcmeTool compiles TypeScript config files/i);
+
+  const placeholderRes = buildEditorialTldr({
+    markdown: "AcmeTool compiles TypeScript config files into typed runtime validators with zero dependencies.",
+    repo: {
+      repo: "acme/acmetool",
+      language: "TypeScript",
+      license: "MIT",
+      breakdown: { tldr: "No summary available." },
+    },
+  });
+  assert.match(placeholderRes.text, /AcmeTool compiles TypeScript config files/i);
+});
+
+test("buildEditorialTldr never pads sparse or missing README repos with fabricated claims", () => {
+  const sparse = buildEditorialTldr({
+    markdown: "",
+    repo: {
+      repo: "acme/tiny",
+      line: "Minimal CSV column printer",
+      language: "C",
+      license: "ISC",
+    },
+  });
+  const words = sparse.text.split(/\s+/).length;
+  assert.ok(words <= 25, `Expected concise factual fallback, got ${words} words: ${sparse.text}`);
+  assert.match(sparse.text, /Minimal CSV column printer/i);
+  assert.ok(sparse.text.endsWith("License: ISC."));
+});

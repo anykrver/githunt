@@ -148,6 +148,10 @@ export default function LeftDrawer() {
       router.push("/alternatives");
       return;
     }
+    if (modeId === "collections") {
+      router.push("/?col=all");
+      return;
+    }
     setBrowseMode(modeId);
     if (pathname !== "/") {
       router.push(modeId === "all" ? "/" : `/?f=${encodeURIComponent(modeId)}`);
@@ -427,10 +431,10 @@ export default function LeftDrawer() {
             </ul>
           </section>
 
-          {/* Mobile Utility Actions (moved out of header on < sm to avoid clipping) */}
+          {/* More / Utility & Legal Links (Sitemap & Privacy always visible below Settings) */}
           <section
             aria-labelledby="drawer-more-heading"
-            className="border-t border-[#e5e7eb] pt-4 sm:hidden dark:border-[#26292e]"
+            className="border-t border-[#e5e7eb] pt-4 dark:border-[#26292e]"
           >
             <h2
               id="drawer-more-heading"
@@ -439,7 +443,7 @@ export default function LeftDrawer() {
               More
             </h2>
             <ul className="space-y-1">
-              <li>
+              <li className="sm:hidden">
                 <Button
                   variant="ghost"
                   align="start"
@@ -458,7 +462,7 @@ export default function LeftDrawer() {
                 </Button>
               </li>
 
-              <li>
+              <li className="sm:hidden">
                 <Link
                   href="/how"
                   onClick={() => setLeftDrawerOpen(false)}
@@ -477,7 +481,7 @@ export default function LeftDrawer() {
                 </Link>
               </li>
 
-              <li>
+              <li className="sm:hidden">
                 <Button
                   variant="ghost"
                   align="start"
@@ -494,6 +498,60 @@ export default function LeftDrawer() {
                     <span>Settings</span>
                   </span>
                 </Button>
+              </li>
+
+              <li>
+                <Link
+                  href="/sitemap"
+                  onClick={() => setLeftDrawerOpen(false)}
+                  className={buttonClass({
+                    variant: "ghost",
+                    active: pathname === "/sitemap",
+                    align: "start",
+                    className: "w-full",
+                  })}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                      <CompassIcon
+                        size={16}
+                        className={
+                          pathname === "/sitemap"
+                            ? ACTIVE_ICON_CLASS
+                            : MUTED_ICON_CLASS
+                        }
+                      />
+                    </span>
+                    <span>Sitemap</span>
+                  </span>
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="/privacy"
+                  onClick={() => setLeftDrawerOpen(false)}
+                  className={buttonClass({
+                    variant: "ghost",
+                    active: pathname === "/privacy",
+                    align: "start",
+                    className: "w-full",
+                  })}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                      <ShieldIcon
+                        size={16}
+                        className={
+                          pathname === "/privacy"
+                            ? ACTIVE_ICON_CLASS
+                            : MUTED_ICON_CLASS
+                        }
+                      />
+                    </span>
+                    <span>Privacy policy</span>
+                  </span>
+                </Link>
               </li>
             </ul>
           </section>

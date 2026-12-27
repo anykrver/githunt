@@ -11,8 +11,10 @@ import {
   CircleDotIcon,
   CopyIcon,
   DownloadIcon,
+  ExternalLinkIcon,
   EyeIcon,
   GitHubIcon,
+  GlobeIcon,
   HackerNewsIcon,
   MessageCircleIcon,
   RedditIcon,
@@ -20,7 +22,6 @@ import {
   StarIcon,
   SwapIcon,
   TagIcon,
-  TrendUpIcon,
 } from "@/components/Icons";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import OwnerAvatar from "@/components/OwnerAvatar";
@@ -93,7 +94,11 @@ function formatVerifiedDate(dateInput) {
   }
 }
 
-export default function RepoDetailView({ repoSlug, initialRepo = null }) {
+export default function RepoDetailView({
+  repoSlug,
+  initialRepo = null,
+  initialSignals = null,
+}) {
   const router = useRouter();
   const {
     repos,
@@ -131,17 +136,39 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
     repo: null,
     isLong: false,
   });
-  const [readmeState, setReadmeState] = useState({
-    repo: null,
-    status: "idle",
-    content: "",
-    branch: "HEAD",
-    error: "",
-    signals: null,
-  });
+  const initialTargetSlug = initialRepo?.repo || repoSlug || null;
+  const initialReadmeText = initialSignals?.readme || "";
+  const initialHasReadme = Boolean(initialReadmeText.trim());
+  const [readmeState, setReadmeState] = useState(() =>
+    initialSignals && initialTargetSlug
+      ? {
+          repo: initialTargetSlug,
+          status: initialHasReadme ? "loaded" : "error",
+          content: initialReadmeText,
+          branch: initialSignals.branch || "HEAD",
+          error: initialHasReadme ? "" : "README.md not found",
+          signals: initialSignals,
+        }
+      : {
+          repo: null,
+          status: "idle",
+          content: "",
+          branch: "HEAD",
+          error: "",
+          signals: null,
+        }
+  );
 
   useEffect(() => {
     if (!repo?.repo) return undefined;
+    // Skip redundant client fetch when SSR already loaded the README for this repo.
+    if (
+      initialSignals?.readme?.trim() &&
+      initialTargetSlug &&
+      initialTargetSlug.toLowerCase() === repo.repo.toLowerCase()
+    ) {
+      return undefined;
+    }
     const { owner, name } = splitRepoName(repo.repo);
     if (!owner || !name) return undefined;
 
@@ -172,7 +199,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
       });
 
     return () => controller.abort();
-  }, [repo]);
+  }, [repo, initialSignals, initialTargetSlug]);
 
   useEffect(() => {
     const el = readmeInnerRef.current;
@@ -213,14 +240,17 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
     [repo, referenceNowMs, activeSignals]
   );
 
+  // Compute the TL;DR once from the initial server-loaded repo + README signals
+  // so it renders immediately on first paint and never jumps or rewrites after opening.
+  const tldrRepo = initialRepo || repo;
   const editorialTldr = useMemo(() => {
-    if (!repo) return null;
-    const readmeContent =
-      readmeState.repo === repo.repo && readmeState.status === "loaded"
-        ? readmeState.content
-        : "";
-    return buildEditorialTldr({ markdown: readmeContent, repo });
-  }, [repo, readmeState]);
+    if (!tldrRepo) return null;
+    return buildEditorialTldr({
+      markdown: initialSignals?.readme || "",
+      repo: tldrRepo,
+      signals: initialSignals || null,
+    });
+  }, [tldrRepo, initialSignals]);
 
   const vitals = useMemo(
     () => (repo ? computeVitalSigns(repo, repos) : null),
@@ -379,6 +409,12 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
   );
   const verifiedLabel = formatVerifiedDate(structured.header.lastVerified);
   const starsToday = getStarsToday(repo);
+  const hasStarDelta = starsToday > 0 || repo.starsThisWeek > 0;
+  const starDeltaLabel =
+    starsToday > 0
+      ? `+${formatNumber(starsToday)} today`
+      : `+${formatNumber(repo.starsThisWeek)} this week`;
+  const hasRankDelta = Number(repo.rankDelta) !== 0;
   const allTopics = Array.from(
     new Set([...(repo.tags || []), ...(repo.topics || [])])
   );
@@ -434,57 +470,59 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
 
   return (
     <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
-      {/* Breadcrumb Bar */}
-      <nav
-        aria-label="Breadcrumb"
-        className="mb-8 flex flex-wrap items-center justify-between gap-3"
-      >
-        <ol className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
-          <li>
-            <Link
-              href="/"
-              className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
-            >
-              Home
-            </Link>
-          </li>
-          {repo.area && (
-            <>
-              <li aria-hidden="true">/</li>
-              <li>
-                <Link
-                  href={`/area/${encodeURIComponent(repo.area)}`}
-                  className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
-                >
-                  {formatAreaLabel(repo.area)}
-                </Link>
-              </li>
-            </>
-          )}
-          {repo.subarea && repo.area && (
-            <>
-              <li aria-hidden="true">/</li>
-              <li>
-                <Link
-                  href={`/area/${encodeURIComponent(repo.area)}?sa=${encodeURIComponent(repo.subarea)}`}
-                  className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
-                >
-                  {formatSlugTitle(repo.subarea)}
-                </Link>
-              </li>
-            </>
-          )}
-          <li aria-hidden="true">/</li>
-          <li className="truncate font-medium text-[#111827] dark:text-[#f3f4f6]">
-            {name}
-          </li>
-        </ol>
+      {/* Breadcrumb Bar (aligned to main column width on desktop) */}
+      <div className="mb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-14">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 items-center justify-between gap-3"
+        >
+          <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
+            <li>
+              <Link
+                href="/"
+                className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
+              >
+                Home
+              </Link>
+            </li>
+            {repo.area && (
+              <>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link
+                    href={`/area/${encodeURIComponent(repo.area)}`}
+                    className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
+                  >
+                    {formatAreaLabel(repo.area)}
+                  </Link>
+                </li>
+              </>
+            )}
+            {repo.subarea && repo.area && (
+              <>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link
+                    href={`/area/${encodeURIComponent(repo.area)}?sa=${encodeURIComponent(repo.subarea)}`}
+                    className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
+                  >
+                    {formatSlugTitle(repo.subarea)}
+                  </Link>
+                </li>
+              </>
+            )}
+            <li aria-hidden="true">/</li>
+            <li className="truncate font-medium text-[#111827] dark:text-[#f3f4f6]">
+              {name}
+            </li>
+          </ol>
 
-        <Button variant="secondary" onClick={handleBack}>
-          <span aria-hidden="true">←</span>
-          <span>Back</span>
-        </Button>
-      </nav>
+          <Button variant="secondary" onClick={handleBack} className="shrink-0">
+            <span aria-hidden="true">←</span>
+            <span>Back</span>
+          </Button>
+        </nav>
+      </div>
 
       {/* Top Two-Column Editorial Zone */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-14">
@@ -530,74 +568,113 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
               </div>
             </div>
 
-            {/* Project Facts Badges */}
+            {/* Short Description */}
+            <p className="mt-4 max-w-[65ch] text-[15px] leading-6 text-[#111827] dark:text-[#e5e7eb]">
+              {structured.header.tagline}
+            </p>
+
+            {/* Repository Stats & Verification Ledger */}
             <div
               aria-label="Project facts"
-              className="mt-5 space-y-1.5 text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]"
+              className="mt-4 border-y border-[#e5e7eb] dark:border-[#26292e]"
             >
-              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-                <span className="inline-flex items-center gap-1 font-medium text-[#111827] dark:text-[#f3f4f6]">
-                  <StarIcon size={13} filled className="text-[#ca8a04]" />
-                  <span>{formatCompactNumber(repo.stars)} stars</span>
-                </span>
-
-                {(starsToday > 0 || repo.starsThisWeek > 0) && (
-                  <span className="inline-flex items-center gap-1 font-medium text-[#15803d] dark:text-emerald-400">
-                    <TrendUpIcon size={13} />
-                    <span>
-                      {starsToday > 0
-                        ? `+${formatNumber(starsToday)} today`
-                        : `+${formatNumber(repo.starsThisWeek)} this week`}
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-4 sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-x-8">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <dt className="text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+                    Stars
+                  </dt>
+                  <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono tabular-nums">
+                    <span className="text-base font-medium leading-6 text-[#111827] dark:text-[#f3f4f6]">
+                      {formatCompactNumber(repo.stars)}
                     </span>
-                  </span>
-                )}
+                    {hasStarDelta && (
+                      <span className="text-xs font-medium leading-4 text-[#15803d] dark:text-emerald-400">
+                        {starDeltaLabel}
+                      </span>
+                    )}
+                  </dd>
+                </div>
 
-                <span>{repo.license || "No license"}</span>
-
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 rounded-full ${activity.dotClass}`}
-                  />
-                  <span
-                    className={
-                      activity.level === "active"
-                        ? "font-medium text-[#15803d] dark:text-emerald-400"
-                        : ""
-                    }
-                  >
-                    {structured.header.activityLabel}
-                  </span>
-                </span>
-
-                {repo.pushedAt && <span>Last push {updatedLabel}</span>}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-[11px]">
-                {verifiedLabel && <span>Last verified {verifiedLabel}</span>}
                 {repo.rank && (
-                  <span className="inline-flex items-center gap-1.5 text-[#111827] dark:text-[#e5e7eb]">
-                    <span>Global rank #{repo.rank}</span>
-                    <RankDeltaBadge delta={repo.rankDelta} />
-                  </span>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <dt className="text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+                      Global rank
+                    </dt>
+                    <dd className="flex items-center gap-2 font-mono tabular-nums">
+                      <span className="text-base font-medium leading-6 text-[#111827] dark:text-[#f3f4f6]">
+                        #{repo.rank}
+                      </span>
+                      {hasRankDelta && <RankDeltaBadge delta={repo.rankDelta} />}
+                    </dd>
+                  </div>
                 )}
+
                 {repo.language && (
-                  <span className="inline-flex items-center gap-1.5 text-[#4b5563] dark:text-[#d1d5db]">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <dt className="text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+                      Language
+                    </dt>
+                    <dd className="flex h-6 items-center gap-2 text-sm font-medium leading-6 text-[#111827] dark:text-[#f3f4f6]">
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: getLanguageColor(repo.language) }}
+                      />
+                      <span className="truncate">{repo.language}</span>
+                    </dd>
+                  </div>
+                )}
+
+                <div className="flex min-w-0 flex-col gap-1">
+                  <dt className="text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+                    License
+                  </dt>
+                  <dd className="truncate text-sm font-medium leading-6 text-[#111827] dark:text-[#f3f4f6]">
+                    {repo.license || "No license"}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#e5e7eb] py-3 text-xs leading-4 text-[#4b5563] dark:border-[#26292e] dark:text-[#9ca3af]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="inline-flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: getLanguageColor(repo.language) }}
+                      className={`h-2 w-2 shrink-0 rounded-full ${activity.dotClass}`}
                     />
-                    <span>{repo.language}</span>
+                    <span
+                      className={
+                        activity.level === "active"
+                          ? "font-medium text-[#111827] dark:text-[#e5e7eb]"
+                          : ""
+                      }
+                    >
+                      {structured.header.activityLabel}
+                    </span>
+                  </span>
+
+                  {repo.pushedAt && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="text-[#d1d5db] dark:text-[#374151]"
+                      >
+                        ·
+                      </span>
+                      <span className="tabular-nums">
+                        Last push {updatedLabel}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                {verifiedLabel && (
+                  <span className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]">
+                    Last verified {verifiedLabel}
                   </span>
                 )}
               </div>
             </div>
-
-            {/* Single Concise Tagline */}
-            <p className="mt-4 max-w-[68ch] text-base leading-7 text-[#111827] dark:text-[#e5e7eb]">
-              {structured.header.tagline}
-            </p>
 
             {/* Primary CTA Buttons */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
@@ -605,11 +682,13 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 <a
                   href={structured.header.websiteUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonClass({ variant: "primary" })}
+                  rel="nofollow noopener noreferrer"
+                  aria-label={`Visit ${structured.header.name} website (opens in a new tab)`}
+                  className="order-1 inline-flex h-11 min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-gradient-to-b from-[#16a34a] to-[#15803d] px-5 text-sm font-medium whitespace-nowrap text-white shadow-[0_0_0_1px_#166534] transition-[transform,background-color,border-color,color,box-shadow,filter] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-px hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f5f6] disabled:pointer-events-none disabled:opacity-50 sm:w-auto sm:px-8 dark:from-emerald-400 dark:to-emerald-500 dark:text-[#09120c] dark:shadow-[0_0_0_1px_#059669] dark:focus-visible:ring-offset-[#0f1112] [&_svg]:pointer-events-none [&_svg]:shrink-0"
                 >
+                  <GlobeIcon size={16} />
                   <span>Visit website</span>
-                  <span aria-hidden="true">↗</span>
+                  <ExternalLinkIcon size={14} />
                 </a>
               )}
 
@@ -617,35 +696,50 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Visit ${repo.repo} on GitHub, ${formatNumber(repo.stars)} stars (opens in a new tab)`}
                 className={buttonClass({
                   variant: structured.header.websiteUrl
                     ? "secondary"
                     : "primary",
+                  size: "lg",
+                  className:
+                    "order-2 min-h-11 min-w-0 flex-1 px-4 hover:-translate-y-px sm:flex-none [&_svg]:shrink-0",
                 })}
               >
-                <GitHubIcon size={14} />
+                <GitHubIcon size={15} />
                 <span>GitHub</span>
                 <span
-                  className={`ml-1.5 inline-flex h-full items-center gap-1 border-l pl-2.5 font-mono tabular-nums ${
+                  className={`ml-1.5 inline-flex h-full items-center gap-1 border-l pl-2.5 font-mono text-xs tabular-nums ${
                     structured.header.websiteUrl
-                      ? "border-[#e5e7eb] text-[#4b5563] dark:border-[#26292e] dark:text-[#d1d5db]"
-                      : "border-white/20 dark:border-[#09120c]/20"
+                      ? "border-[#e5e7eb] text-[#374151] dark:border-[#26292e] dark:text-[#d1d5db]"
+                      : "border-white/25 dark:border-[#09120c]/25"
                   }`}
                 >
-                  <StarIcon size={12} filled={!structured.header.websiteUrl} />
+                  <StarIcon
+                    size={12}
+                    filled
+                    className={
+                      structured.header.websiteUrl
+                        ? "text-[#ca8a04] dark:text-[#eab308]"
+                        : ""
+                    }
+                  />
                   <span>{formatCompactNumber(repo.stars)}</span>
                 </span>
               </a>
 
-              <ShareMenu
-                name={structured.header.name}
-                slug={repo.repo}
-                tagline={structured.header.tagline}
-                repoPath={getRepoPath(repo.repo)}
-              />
+              <div className="order-3 shrink-0">
+                <ShareMenu
+                  name={structured.header.name}
+                  slug={repo.repo}
+                  tagline={structured.header.tagline}
+                  repoPath={getRepoPath(repo.repo)}
+                  buttonSize="lg"
+                />
+              </div>
             </div>
 
-            <div className="mt-3 flex flex-nowrap items-center justify-between gap-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
               <AskAiBar
                 name={structured.header.name}
                 slug={repo.repo}
@@ -659,6 +753,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 active={saved}
                 onClick={() => toggleSaved(repo.repo)}
                 aria-pressed={saved}
+                aria-label={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
+                className="shrink-0 max-sm:min-h-10"
               >
                 <BookmarkIcon size={13} filled={saved} />
                 <span>{saved ? "Saved" : "Save"}</span>
@@ -676,11 +772,6 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#15803d] dark:text-emerald-400">
                   <MessageCircleIcon size={14} className="h-3.5 w-3.5" />
                   <span>TL;DR</span>
-                  {isReadmeLoading && !hasCuratedBreakdown && (
-                    <span className="font-sans text-[10px] font-normal normal-case tracking-normal text-[#6b7280] dark:text-[#9ca3af]">
-                      Refining from README…
-                    </span>
-                  )}
                 </div>
                 <p className="max-w-none text-[15px] leading-7 text-[#111827] dark:text-[#f3f4f6]">
                   {editorialTldr.leadName ? (
@@ -737,7 +828,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                aria-label={`View ${repo.repo} on GitHub (opens in a new tab)`}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#6b7280] transition-colors hover:bg-[#e5e7eb]/50 hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
               >
                 <span>View on GitHub</span>
                 <ArrowUpRightIcon size={12} />
@@ -798,13 +890,20 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
 
         {/* Sticky Right 320px Rail */}
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-20">
-          <section className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]">
+          <section
+            data-tint="color"
+            className="surface-card surface-card--static surface-tint tint-card overflow-hidden"
+            style={{
+              "--tint":
+                AREA_TINT_COLORS[repo.area?.toLowerCase()] || "#729ad4",
+            }}
+          >
             {/* Repository Links */}
             <div className="px-5 pt-5 pb-3">
-              <h2 className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+              <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
                 Repository links
               </h2>
-              <div className="mt-2 -mx-3.5 divide-y divide-[#f0f2f4] dark:divide-[#202328]">
+              <div className="mt-2.5 -mx-3.5 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                 <a
                   href={`${githubUrl}/archive/HEAD.zip`}
                   target="_blank"
@@ -812,7 +911,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   className={buttonClass({
                     variant: "ghost",
                     align: "between",
-                    className: "group w-full",
+                    className:
+                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
                   })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -834,7 +934,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   className={buttonClass({
                     variant: "ghost",
                     align: "between",
-                    className: "group w-full",
+                    className:
+                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
                   })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -856,7 +957,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   className={buttonClass({
                     variant: "ghost",
                     align: "between",
-                    className: "group w-full",
+                    className:
+                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
                   })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -876,7 +978,11 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   active={copiedKey === "badge"}
                   align="between"
                   onClick={() => handleCopyText("badge", badgeSnippet)}
-                  className="group w-full"
+                  className={`group w-full ${
+                    copiedKey === "badge"
+                      ? ""
+                      : "hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
+                  }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {copiedKey === "badge" ? (
@@ -904,8 +1010,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
             </div>
 
             {structured.header.alternativeTo.length > 0 && (
-              <div className="border-t border-[#e5e7eb] px-5 py-4 dark:border-[#26292e]">
-                <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+              <div className="border-t border-black/[0.06] px-5 py-4 dark:border-white/[0.07]">
+                <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
                   <SwapIcon
                     size={12}
                     className="text-[#15803d] dark:text-emerald-400"
@@ -917,7 +1023,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                     <Link
                       key={product}
                       href={getAlternativePath(product)}
-                      className="rounded-md bg-[#eef7f1] px-2.5 py-1 text-xs font-medium text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
+                      className="rounded-md border border-[#15803d]/20 bg-[#eef7f1] px-2.5 py-1 text-xs font-medium text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:border-emerald-800/60 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
                     >
                       {product}
                     </Link>
@@ -928,8 +1034,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
 
             {/* Topics */}
             {allTopics.length > 0 && (
-              <div className="border-t border-[#e5e7eb] px-5 py-4 dark:border-[#26292e]">
-                <h2 className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+              <div className="border-t border-black/[0.06] px-5 py-4 dark:border-white/[0.07]">
+                <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
                   Topics
                 </h2>
                 <div className="mt-3 flex flex-wrap gap-1.5">
@@ -938,7 +1044,7 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                       key={topic}
                       href={`/?q=${encodeURIComponent(topic)}`}
                       onClick={() => setSearchQuery(topic)}
-                      className="rounded-md bg-[#f4f5f6] px-2.5 py-1 font-mono text-[11px] text-[#4b5563] transition-colors hover:bg-[#e5e7eb] hover:text-[#111827] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
+                      className="rounded-md border border-black/[0.07] bg-white/75 px-2.5 py-1 font-mono text-[11px] text-[#4b5563] transition-colors hover:border-black/[0.15] hover:bg-white hover:text-[#111827] dark:border-white/[0.08] dark:bg-[#0f1112]/60 dark:text-[#9ca3af] dark:hover:border-white/[0.18] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
                     >
                       {topic}
                     </Link>
@@ -948,11 +1054,11 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
             )}
 
             {/* Discussions */}
-            <div className="border-t border-[#e5e7eb] px-5 pt-4 pb-3 dark:border-[#26292e]">
-              <h2 className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+            <div className="border-t border-black/[0.06] px-5 pt-4 pb-3 dark:border-white/[0.07]">
+              <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
                 Discussions
               </h2>
-              <div className="mt-2 -mx-3.5 divide-y divide-[#f0f2f4] dark:divide-[#202328]">
+              <div className="mt-2.5 -mx-3.5 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                 <a
                   href={`https://hn.algolia.com/?q=${encodeURIComponent(repo.repo)}`}
                   target="_blank"
@@ -960,7 +1066,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   className={buttonClass({
                     variant: "ghost",
                     align: "between",
-                    className: "group w-full",
+                    className:
+                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
                   })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -979,7 +1086,8 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                   className={buttonClass({
                     variant: "ghost",
                     align: "between",
-                    className: "group w-full",
+                    className:
+                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
                   })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -1006,10 +1114,32 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
         categoryCards.length > 0) && (
         <div className="mt-12 space-y-10 border-t border-[#e5e7eb] pt-10 dark:border-[#26292e]">
           {alternativeCards.length > 0 && primaryAlternativeEntry && (
-            <section className="min-w-0">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-                <h2 className="text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+            <section
+              id="alternatives"
+              className="group/section relative scroll-mt-24"
+              aria-labelledby="alternatives-heading"
+            >
+              <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#9ca3af] dark:text-[#6b7280]">
+                <SwapIcon
+                  size={14}
+                  className="h-3.5 w-3.5 text-[#6b7280] dark:text-[#9ca3af]"
+                />
+                <span>alternatives</span>
+              </div>
+
+              <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+                <h2
+                  id="alternatives-heading"
+                  className="max-w-3xl text-2xl font-semibold leading-tight text-[#111827] sm:text-[25px] dark:text-[#f3f4f6]"
+                >
                   Other ways to replace {primaryAlternativeEntry.name}
+                  <a
+                    href="#alternatives"
+                    className="ml-2 font-mono text-base font-normal text-[#9ca3af] opacity-0 transition-opacity duration-200 hover:text-[#15803d] group-hover/section:opacity-100 dark:text-[#6b7280] dark:hover:text-emerald-400"
+                    aria-label={`Link to Other ways to replace ${primaryAlternativeEntry.name}`}
+                  >
+                    #
+                  </a>
                 </h2>
                 <Link
                   href={getAlternativePath(primaryAlternativeEntry.name)}
@@ -1020,48 +1150,92 @@ export default function RepoDetailView({ repoSlug, initialRepo = null }) {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {alternativeCards.map((peer) => {
+              <div className="grid gap-3 sm:grid-cols-2" data-zone="item-alternatives">
+                {alternativeCards.map((peer, idx) => {
                   const { owner: peerOwner, name: peerName } = splitRepoName(
                     peer.repo
                   );
+                  const tint = SIMILAR_CARD_TINTS[idx % SIMILAR_CARD_TINTS.length];
                   return (
-                    <Link
+                    <article
                       key={peer.repo}
-                      href={getRepoPath(peer.repo)}
-                      className="flex flex-col justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23]"
+                      data-tint={tint ? "color" : undefined}
+                      className="surface-card surface-tint tint-card relative flex gap-3.5 p-5 max-sm:p-4"
+                      data-rank={idx + 1}
+                      style={tint ? { "--tint": tint } : undefined}
                     >
-                      <div>
-                        <div className="flex items-center gap-2.5">
-                          <OwnerAvatar
-                            owner={peerOwner}
-                            ownerId={peer.ownerId}
-                            size={32}
-                          />
-                          <div className="min-w-0">
-                            <div className="truncate text-[15px] font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                      <OwnerAvatar
+                        owner={peerOwner}
+                        ownerId={peer.ownerId}
+                        size={40}
+                        className="flex-none self-start object-contain"
+                        style={{ width: 40, height: 40, borderRadius: 9 }}
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <div className="flex min-w-0 items-start gap-2">
+                          <h3 className="min-w-0 flex-1 truncate pt-0.5 text-[16px] font-semibold leading-tight tracking-[-0.015em] text-[#111827] dark:text-[#f3f4f6]">
+                            <Link
+                              href={getRepoPath(peer.repo)}
+                              className="surface-hit"
+                            >
                               {peerName}
-                            </div>
-                            <div className="truncate font-mono text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
-                              {peerOwner}
-                            </div>
-                          </div>
+                            </Link>
+                          </h3>
                         </div>
 
-                        <p className="mt-3 line-clamp-2 text-xs leading-5 text-[#6b7280] dark:text-[#9ca3af]">
+                        <p className="mt-1.5 flex min-w-0 items-center gap-[7px] whitespace-nowrap text-[13px]">
+                          <span className="flex-none text-[#9ca3af] dark:text-[#6b7280]">
+                            Alternative to
+                          </span>
+                          <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[#4b5563] dark:text-[#d1d5db]">
+                            <span className="truncate">
+                              {primaryAlternativeEntry.name}
+                            </span>
+                          </span>
+                        </p>
+
+                        <p className="mt-2 line-clamp-2 text-[14px] leading-normal text-[#4b5563] dark:text-[#9ca3af]">
                           {peer.line || peer.description}
                         </p>
-                      </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 font-mono text-[11px] tabular-nums dark:border-[#26292e]">
-                        <span className="text-[#111827] dark:text-[#f3f4f6]">
-                          ☆ {formatNumber(peer.stars)}
-                        </span>
-                        <span className="text-[#15803d] dark:text-emerald-400">
-                          +{formatCompactNumber(peer.starsThisWeek)}/wk
-                        </span>
+                        <ul
+                          aria-label="Project facts"
+                          className="card-facts mt-auto min-w-0 pt-3.5 font-mono text-[12px] leading-none text-[#6b7280] dark:text-[#9ca3af]"
+                        >
+                          <li className="min-w-0" data-fact="stars">
+                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[12px] font-normal tabular-nums text-[#6b7280] dark:text-[#9ca3af]">
+                              <StarIcon
+                                size={14}
+                                className="flex-none translate-y-[0.1px] text-[#6b7280] dark:text-[#9ca3af]"
+                              />
+                              <span>
+                                {formatNumber(peer.stars)}
+                                <span className="sr-only"> GitHub stars</span>
+                              </span>
+                            </span>
+                          </li>
+                          <li
+                            className="flex min-w-0 items-center gap-1.5"
+                            data-fact="license"
+                          >
+                            {peer.license && (
+                              <>
+                                <ScaleIcon
+                                  size={14}
+                                  className="size-3.5 flex-none text-[#6b7280] dark:text-[#9ca3af]"
+                                />
+                                <span className="truncate" title={peer.license}>
+                                  <span aria-hidden="true">{peer.license}</span>
+                                  <span className="sr-only">
+                                    License {peer.license}
+                                  </span>
+                                </span>
+                              </>
+                            )}
+                          </li>
+                        </ul>
                       </div>
-                    </Link>
+                    </article>
                   );
                 })}
               </div>

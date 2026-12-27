@@ -48,7 +48,14 @@ async function copyToClipboard(text) {
   }
 }
 
-export default function ShareMenu({ name, slug, tagline, repoPath }) {
+export default function ShareMenu({
+  name,
+  slug,
+  tagline,
+  repoPath,
+  buttonSize = "md",
+  className = "",
+}) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const containerRef = useRef(null);
@@ -182,19 +189,22 @@ export default function ShareMenu({ name, slug, tagline, repoPath }) {
     <div ref={containerRef} className="relative">
       <Button
         variant="secondary"
+        size={buttonSize}
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label="Share"
+        className={`max-sm:w-11 max-sm:px-0 ${className}`.trim()}
       >
-        <ShareIcon size={13} />
-        <span>Share</span>
+        <ShareIcon size={buttonSize === "lg" ? 15 : 13} />
+        <span className="max-sm:sr-only">Share</span>
       </Button>
 
       {open && (
         <div
           role="menu"
           aria-label={`Share ${name}`}
-          className="absolute left-0 z-30 mt-2 w-56 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg dark:border-[#26292e] dark:bg-[#17191b]"
+          className="absolute left-0 z-30 mt-2 w-56 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg max-sm:right-0 max-sm:left-auto dark:border-[#26292e] dark:bg-[#17191b]"
         >
           <Button
             variant="ghost"

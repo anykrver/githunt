@@ -1,7 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import { MailIcon } from "@/components/Icons";
 import NewsletterForm, {
   NEWSLETTER_DESCRIPTION,
   NEWSLETTER_TITLE,
@@ -13,23 +12,26 @@ export default function NewsletterCard() {
   return (
     <section
       aria-labelledby={headingId}
-      className="surface-card surface-card--static p-5"
+      data-tint="color"
+      className="surface-card surface-card--static surface-tint tint-cluster p-5"
+      style={{ "--tint": "#729ad4" }}
     >
-      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
-        <MailIcon size={16} />
-      </span>
+      <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+        <span>Weekly digest</span>
+        <span>Free</span>
+      </div>
 
       <h2
         id={headingId}
-        className="mt-4 text-base font-semibold leading-snug tracking-[-0.01em] text-[#111827] dark:text-[#f3f4f6]"
+        className="mt-3 text-balance text-base font-semibold leading-6 tracking-normal text-[#111827] dark:text-[#f3f4f6]"
       >
         {NEWSLETTER_TITLE}
       </h2>
-      <p className="mt-1.5 text-xs leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+      <p className="mt-2 text-[13px] leading-5 text-[#4b5563] dark:text-[#9ca3af]">
         {NEWSLETTER_DESCRIPTION}
       </p>
 
-      <NewsletterForm layout="stacked" />
+      <NewsletterForm layout="compact" />
     </section>
   );
 }

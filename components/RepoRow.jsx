@@ -64,8 +64,8 @@ export default function RepoRow({ repo, rank }) {
     >
       <div className="flex items-start gap-3">
         {/* Rank + Movement + 40x40 Avatar */}
-        <div className="flex shrink-0 items-center gap-2 pt-0.5">
-          <div className="flex w-11 flex-col items-end gap-1">
+        <div className="flex shrink-0 items-center gap-2.5 pt-0.5">
+          <div className="flex min-w-6 shrink-0 flex-col items-center gap-1">
             <span className="font-mono text-xs font-medium text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
               {rank}
             </span>
@@ -105,6 +105,7 @@ export default function RepoRow({ repo, rank }) {
                 variant="secondary"
                 active={saved}
                 icon
+                title={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleSaved(repo.repo);
@@ -112,6 +113,7 @@ export default function RepoRow({ repo, rank }) {
                 onKeyDown={(e) => e.stopPropagation()}
                 aria-pressed={saved}
                 aria-label={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
+                className="max-sm:h-10 max-sm:w-10"
               >
                 <BookmarkIcon size={14} filled={saved} />
               </Button>
@@ -120,10 +122,16 @@ export default function RepoRow({ repo, rank }) {
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                title={`Open ${repo.repo} on GitHub`}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
-                aria-label={`Open ${repo.repo} on GitHub`}
-                className={buttonClass({ variant: "secondary", icon: true })}
+                aria-label={`Open ${repo.repo} on GitHub (opens in a new tab)`}
+                className={buttonClass({
+                  variant: "secondary",
+                  icon: true,
+                  className:
+                    "max-sm:h-10 max-sm:w-10 hover:border-[#111827]/25 hover:text-[#111827] dark:hover:border-[#4b5563] dark:hover:text-[#f3f4f6]",
+                })}
               >
                 <GitHubIcon size={15} />
               </a>

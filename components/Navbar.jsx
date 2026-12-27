@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Button, { buttonClass } from "@/components/Button";
 import GithuntLogo from "@/components/GithuntLogo";
 import {
-  CloseIcon,
   InfoIcon,
   MailIcon,
   MenuIcon,
@@ -16,6 +14,7 @@ import {
   SunIcon,
 } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
+import SearchModal from "@/components/SearchModal";
 
 const subscribeNoop = () => () => {};
 function getShortcutServerSnapshot() {
@@ -31,12 +30,9 @@ function getShortcutClientSnapshot() {
 }
 
 export default function Navbar() {
-  const router = useRouter();
   const {
-    pathname,
     theme,
     setTheme,
-    searchQuery,
     setSearchQuery,
     setLeftDrawerOpen,
     setSettingsOpen,
@@ -44,7 +40,9 @@ export default function Navbar() {
     setBrowseMode,
     clearFilters,
   } = useRepos();
-  const searchInputRef = useRef(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+
   const shortcutLabel = useSyncExternalStore(
     subscribeNoop,
     getShortcutClientSnapshot,
@@ -57,19 +55,38 @@ export default function Navbar() {
         (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
       const isSlash =
         event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey;
-      if (isCmdK || isSlash) {
-        const tag = event.target?.tagName?.toLowerCase();
-        if (
-          isSlash &&
-          (tag === "input" ||
-            tag === "textarea" ||
-            event.target?.isContentEditable)
-        ) {
-          return;
-        }
-        event.preventDefault();
-        searchInputRef.current?.focus();
+      if (!isCmdK && !isSlash) return;
+
+      const tag = event.target?.tagName?.toLowerCase();
+      if (
+        isSlash &&
+        (tag === "input" ||
+          tag === "textarea" ||
+          tag === "select" ||
+          event.target?.isContentEditable)
+      ) {
+        return;
       }
+
+      if (isSlash) {
+        const heroInput = document.getElementById("home-search-q");
+        if (heroInput) {
+          const rect = heroInput.getBoundingClientRect();
+          const isVisible =
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.top >= 56 &&
+            rect.bottom <= window.innerHeight;
+          if (isVisible) {
+            event.preventDefault();
+            heroInput.focus();
+            return;
+          }
+        }
+      }
+
+      event.preventDefault();
+      setSearchOpen(true);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -97,113 +114,90 @@ export default function Navbar() {
   const isDarkUi = theme === "dark";
 
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-[#e5e7eb] bg-[#ffffff]/95 backdrop-blur-sm dark:border-[#26292e] dark:bg-[#17191b]/95">
-      <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
-        {/* Left: Menu + Githunt Logo */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Button
-            variant="secondary"
-            icon
-            onClick={() => setLeftDrawerOpen(true)}
-            aria-label="Open navigation menu"
-          >
-            <MenuIcon size={16} />
-          </Button>
-
-          <Link
-            href="/"
-            onClick={handleLogoClick}
-            aria-label="Githunt home"
-            className="rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30"
-          >
-            <GithuntLogo size={26} />
-          </Link>
-        </div>
-
-        {/* Center: Search Input */}
-        <div className="relative min-w-0 flex-1 sm:max-w-lg">
-          <SearchIcon
-            size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280] dark:text-[#9ca3af]"
-          />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              const nextVal = e.target.value;
-              setSearchQuery(nextVal);
-              if (pathname !== "/" && !pathname?.startsWith("/area/")) {
-                router.push(
-                  nextVal.trim() ? `/?q=${encodeURIComponent(nextVal)}` : "/"
-                );
-              }
-            }}
-            placeholder={'Search repos, languages, or "Notion alternative"...'}
-            aria-label="Search repositories"
-            className="h-9 w-full min-w-0 cursor-text rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors hover:border-[#d1d5db] focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none sm:pr-16 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:hover:border-[#374151] dark:focus:border-emerald-700 dark:focus:bg-[#17191b]"
-          />
-          {searchQuery ? (
-            <Button
-              variant="ghost"
-              icon
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-              className="absolute right-0.5 top-1/2 -translate-y-1/2"
-            >
-              <CloseIcon size={13} />
-            </Button>
-          ) : (
-            <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded border border-[#e5e7eb] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] text-[#6b7280] sm:inline-block dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af]">
-              {shortcutLabel}
-            </kbd>
-          )}
-        </div>
-
-        {/* Right: Secondary Utilities (hidden on mobile -> in LeftDrawer) + Theme Toggle */}
-        <div className="flex shrink-0 items-center gap-1.5">
-          <div className="hidden items-center gap-1.5 sm:flex">
+    <>
+      <header className="sticky top-0 z-30 h-14 border-b border-[#e5e7eb] bg-[#ffffff]/95 backdrop-blur-sm dark:border-[#26292e] dark:bg-[#17191b]/95">
+        <div className="mx-auto flex h-full max-w-[1160px] flex-nowrap items-center justify-between gap-3 px-3 sm:px-4">
+          {/* Left: Menu + Githunt Logo */}
+          <div className="flex shrink-0 flex-nowrap items-center gap-2 sm:gap-3">
             <Button
               variant="secondary"
               icon
-              onClick={() => setNewsletterOpen(true)}
-              aria-label="Newsletter"
-              title="Newsletter"
+              onClick={() => setLeftDrawerOpen(true)}
+              aria-label="Open navigation menu"
             >
-              <MailIcon size={16} />
+              <MenuIcon size={16} />
             </Button>
 
             <Link
-              href="/how"
-              aria-label="How Githunt works"
-              title="How Githunt works"
-              className={buttonClass({ variant: "secondary", icon: true })}
+              href="/"
+              onClick={handleLogoClick}
+              aria-label="Githunt home"
+              className="inline-flex shrink-0 items-center rounded-lg py-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30"
             >
-              <InfoIcon size={16} />
+              <GithuntLogo size={26} />
             </Link>
+          </div>
+
+          {/* Right: Search icon button + Secondary utilities (sm+) + Theme toggle */}
+          <div className="flex shrink-0 flex-nowrap items-center gap-1.5">
+            <Button
+              variant="secondary"
+              icon
+              onClick={() => setSearchOpen(true)}
+              aria-label={`Search (${shortcutLabel})`}
+              aria-expanded={searchOpen}
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Control+k Meta+k /"
+              title={`Search (${shortcutLabel})`}
+            >
+              <SearchIcon size={16} />
+            </Button>
+
+            <div className="hidden flex-nowrap items-center gap-1.5 sm:flex">
+              <Button
+                variant="secondary"
+                icon
+                onClick={() => setNewsletterOpen(true)}
+                aria-label="Newsletter"
+                title="Newsletter"
+              >
+                <MailIcon size={16} />
+              </Button>
+
+              <Link
+                href="/how"
+                aria-label="How Githunt works"
+                title="How Githunt works"
+                className={buttonClass({ variant: "secondary", icon: true })}
+              >
+                <InfoIcon size={16} />
+              </Link>
+
+              <Button
+                variant="secondary"
+                icon
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Settings"
+                title="Settings"
+              >
+                <SettingsIcon size={16} />
+              </Button>
+            </div>
 
             <Button
               variant="secondary"
               icon
-              onClick={() => setSettingsOpen(true)}
-              aria-label="Settings"
-              title="Settings"
+              onClick={handleToggleTheme}
+              aria-label={isDarkUi ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDarkUi ? "Switch to light mode" : "Switch to dark mode"}
             >
-              <SettingsIcon size={16} />
+              {isDarkUi ? <SunIcon size={16} /> : <MoonIcon size={16} />}
             </Button>
           </div>
-
-          <Button
-            variant="secondary"
-            icon
-            onClick={handleToggleTheme}
-            aria-label="Toggle theme"
-            title="Toggle light/dark theme"
-          >
-            {isDarkUi ? <SunIcon size={16} /> : <MoonIcon size={16} />}
-          </Button>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {searchOpen && <SearchModal onClose={closeSearch} />}
+    </>
   );
 }
