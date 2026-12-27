@@ -7,6 +7,7 @@ import {
   normalizeRepo,
   SOURCE_DATA_URL,
 } from "@/lib/repos";
+import { buildEditorialTldr, isValidTldr } from "@/lib/readmeTldr";
 import {
   atomicWriteJson,
   dedupeMergeAndRank,
@@ -116,6 +117,28 @@ export async function GET(request) {
       );
       const count = ranked.length;
 
+      // Ensure newly arriving repos immediately receive a valid metadata-grounded TL;DR.
+      // Existing repos (especially curated/README-backed entries) are never overwritten.
+      let tldrsGenerated = 0;
+      const enriched = ranked.map((repo) => {
+        const key = String(repo?.repo || "").toLowerCase();
+        if (existingBySlug.has(key)) return repo;
+        if (isValidTldr(repo?.breakdown?.tldr)) return repo;
+        const generated = buildEditorialTldr({ repo });
+        if (!isValidTldr(generated?.text)) return repo;
+        tldrsGenerated += 1;
+        return {
+          ...repo,
+          breakdown: {
+            ...(repo.breakdown && typeof repo.breakdown === "object"
+              ? repo.breakdown
+              : {}),
+            tldr: generated.text.trim(),
+            tldr_source: "metadata",
+          },
+        };
+      });
+
       if (count === 0) {
         return NextResponse.json(
           {
@@ -143,11 +166,12 @@ export async function GET(request) {
       const syncedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 
       try {
-        await atomicWriteJson(outputPath, ranked);
+        await atomicWriteJson(outputPath, enriched);
         return NextResponse.json({
           ok: true,
           count,
           duplicates_skipped: duplicatesSkipped,
+          tldrs_generated: tldrsGenerated,
           synced_at: syncedAt,
         });
       } catch (writeErr) {
@@ -156,9 +180,10 @@ export async function GET(request) {
             ok: true,
             count,
             duplicates_skipped: duplicatesSkipped,
+            tldrs_generated: tldrsGenerated,
             synced_at: syncedAt,
             persisted: false,
-            repos: ranked,
+            repos: enriched,
           });
         }
         throw writeErr;

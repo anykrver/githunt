@@ -77,8 +77,16 @@ export default function CollectionsView({
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-8 flex items-center justify-between gap-3"
+          className="mb-8 flex flex-wrap items-center gap-3"
         >
+          <Link
+            href="/?col=all"
+            className={buttonClass({ variant: "secondary", className: "shrink-0" })}
+          >
+            <span aria-hidden="true">←</span>
+            <span>All collections</span>
+          </Link>
+
           <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#4b5563] dark:text-[#9ca3af]">
             <li>
               <Link
@@ -102,14 +110,6 @@ export default function CollectionsView({
               {activeCollection.title}
             </li>
           </ol>
-
-          <Link
-            href="/?col=all"
-            className={buttonClass({ variant: "secondary", className: "shrink-0" })}
-          >
-            <span aria-hidden="true">←</span>
-            <span>All collections</span>
-          </Link>
         </nav>
 
         {/* Collection Header */}
@@ -254,8 +254,19 @@ export default function CollectionsView({
   // All Collections directory view (/?col=all)
   return (
     <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
+      {/* Back navigation */}
+      <div className="mb-5 flex items-center">
+        <Link
+          href="/"
+          className={buttonClass({ variant: "secondary", className: "shrink-0" })}
+        >
+          <span aria-hidden="true">←</span>
+          <span>Explore</span>
+        </Link>
+      </div>
+
       {/* Header */}
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
+      <header className="mb-6 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
             <LayersIcon size={14} className="text-[#15803d] dark:text-emerald-400" />
@@ -269,14 +280,6 @@ export default function CollectionsView({
             need maps to the top-ranked alternative in the catalog.
           </p>
         </div>
-
-        <Link
-          href="/"
-          className={buttonClass({ variant: "secondary", className: "shrink-0" })}
-        >
-          <span aria-hidden="true">←</span>
-          <span>Explore</span>
-        </Link>
       </header>
 
       {/* Filter bar */}

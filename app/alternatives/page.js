@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import AlternativesDirectory from "@/components/alternatives/AlternativesDirectory";
 import { buildPageMetadata } from "@/lib/seo";
+import { getAlternativesDirectoryCached } from "@/lib/serverRepos";
 
 export const metadata = buildPageMetadata({
   title: "Open-Source Alternatives",
@@ -7,9 +9,30 @@ export const metadata = buildPageMetadata({
     "Browse commercial software products mapped to open-source GitHub alternatives.",
   path: "/alternatives",
   ogTitle: "Open-Source Alternatives — Githunt",
+  ogDescription:
+    "Browse commercial software products mapped to open-source GitHub alternatives.",
   imageAlt: "Open-Source Alternatives on Githunt",
 });
 
+async function AlternativesRouteContent() {
+  const catalog = await getAlternativesDirectoryCached();
+  return <AlternativesDirectory initialCatalog={catalog} />;
+}
+
 export default function AlternativesPage() {
-  return <AlternativesDirectory />;
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
+          <div className="mb-6 h-20 rounded-xl bg-[#e5e7eb]/60 dark:bg-[#17191b]" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="h-36 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+            <div className="h-36 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+          </div>
+        </main>
+      }
+    >
+      <AlternativesRouteContent />
+    </Suspense>
+  );
 }

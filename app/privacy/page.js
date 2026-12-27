@@ -14,7 +14,17 @@ export const metadata = buildPageMetadata({
 export default function PrivacyPolicyPage() {
   return (
     <main className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-6 pb-20">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
+      <div className="mb-5 flex items-center">
+        <Link
+          href="/"
+          className={buttonClass({ variant: "secondary", className: "shrink-0" })}
+        >
+          <span aria-hidden="true">←</span>
+          <span>Explore</span>
+        </Link>
+      </div>
+
+      <header className="mb-6 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
         <div>
           <h1 className="text-2xl font-semibold leading-8 tracking-tight text-[#111827] dark:text-[#f3f4f6]">
             Privacy policy
@@ -24,14 +34,6 @@ export default function PrivacyPolicyPage() {
             updated December 27, 2026.
           </p>
         </div>
-
-        <Link
-          href="/"
-          className={buttonClass({ variant: "secondary", className: "shrink-0" })}
-        >
-          <span aria-hidden="true">←</span>
-          <span>Explore</span>
-        </Link>
       </header>
 
       <div className="space-y-4">
@@ -80,7 +82,8 @@ export default function PrivacyPolicyPage() {
               <code className="font-mono text-xs text-[#111827] dark:text-[#e5e7eb]">
                 githunt:newsletter_email
               </code>{" "}
-              — email saved locally when you submit the weekly digest form.
+              — remembers the email you subscribed with after sending it to our
+              beehiiv newsletter.
             </li>
             <li>
               <code className="font-mono text-xs text-[#111827] dark:text-[#e5e7eb]">

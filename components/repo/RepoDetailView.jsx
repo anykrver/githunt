@@ -474,8 +474,13 @@ export default function RepoDetailView({
       <div className="mb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-14">
         <nav
           aria-label="Breadcrumb"
-          className="flex min-w-0 items-center justify-between gap-3"
+          className="flex min-w-0 flex-wrap items-center gap-3"
         >
+          <Button variant="secondary" onClick={handleBack} className="shrink-0">
+            <span aria-hidden="true">←</span>
+            <span>Back</span>
+          </Button>
+
           <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
             <li>
               <Link
@@ -516,11 +521,6 @@ export default function RepoDetailView({
               {name}
             </li>
           </ol>
-
-          <Button variant="secondary" onClick={handleBack} className="shrink-0">
-            <span aria-hidden="true">←</span>
-            <span>Back</span>
-          </Button>
         </nav>
       </div>
 
@@ -791,7 +791,6 @@ export default function RepoDetailView({
 
           {/* 3. Expandable Full Breakdown Container */}
           <RepoBreakdownSection
-            keyFacts={structured.key_facts}
             overview={structured.overview}
             useCases={structured.use_cases}
             quickStartGuide={structured.quick_start_guide}
@@ -908,22 +907,17 @@ export default function RepoDetailView({
                   href={`${githubUrl}/archive/HEAD.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonClass({
-                    variant: "ghost",
-                    align: "between",
-                    className:
-                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
-                  })}
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <DownloadIcon
-                      size={14}
+                      size={15}
                       className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
                     />
                     <span className="truncate">Download ZIP</span>
                   </span>
                   <ArrowUpRightIcon
-                    size={13}
+                    size={14}
                     className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
                   />
                 </a>
@@ -931,22 +925,17 @@ export default function RepoDetailView({
                   href={`${githubUrl}/releases`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonClass({
-                    variant: "ghost",
-                    align: "between",
-                    className:
-                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
-                  })}
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <TagIcon
-                      size={14}
+                      size={15}
                       className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
                     />
                     <span className="truncate">Releases</span>
                   </span>
                   <ArrowUpRightIcon
-                    size={13}
+                    size={14}
                     className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
                   />
                 </a>
@@ -954,45 +943,38 @@ export default function RepoDetailView({
                   href={`${githubUrl}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonClass({
-                    variant: "ghost",
-                    align: "between",
-                    className:
-                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
-                  })}
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <CircleDotIcon
-                      size={14}
+                      size={15}
                       className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
                     />
                     <span className="truncate">Good first issues</span>
                   </span>
                   <ArrowUpRightIcon
-                    size={13}
+                    size={14}
                     className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
                   />
                 </a>
-                <Button
-                  variant="ghost"
-                  active={copiedKey === "badge"}
-                  align="between"
+                <button
+                  type="button"
                   onClick={() => handleCopyText("badge", badgeSnippet)}
-                  className={`group w-full ${
+                  className={`group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 ${
                     copiedKey === "badge"
-                      ? ""
-                      : "hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
+                      ? "bg-[#eef7f1] text-[#15803d] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-[#1f3327]"
+                      : "text-[#374151] hover:bg-black/[0.04] hover:text-[#111827] dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {copiedKey === "badge" ? (
                       <CheckIcon
-                        size={14}
+                        size={15}
                         className="text-[#15803d] dark:text-emerald-400"
                       />
                     ) : (
                       <CopyIcon
-                        size={14}
+                        size={15}
                         className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
                       />
                     )}
@@ -1002,10 +984,10 @@ export default function RepoDetailView({
                         : "Copy badge"}
                     </span>
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#9ca3af] dark:text-[#6b7280]">
+                  <span className="font-mono text-[11px] uppercase leading-none tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
                     {copiedKey === "badge" ? "Done" : "MD"}
                   </span>
-                </Button>
+                </button>
               </div>
             </div>
 
@@ -1013,7 +995,7 @@ export default function RepoDetailView({
               <div className="border-t border-black/[0.06] px-5 py-4 dark:border-white/[0.07]">
                 <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
                   <SwapIcon
-                    size={12}
+                    size={13}
                     className="text-[#15803d] dark:text-emerald-400"
                   />
                   <span>Replaces</span>
@@ -1023,7 +1005,7 @@ export default function RepoDetailView({
                     <Link
                       key={product}
                       href={getAlternativePath(product)}
-                      className="rounded-md border border-[#15803d]/20 bg-[#eef7f1] px-2.5 py-1 text-xs font-medium text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:border-emerald-800/60 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
+                      className="rounded-md border border-[#15803d]/20 bg-[#eef7f1] px-2.5 py-1.5 text-[13px] font-medium leading-none text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:border-emerald-800/60 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
                     >
                       {product}
                     </Link>
@@ -1044,7 +1026,7 @@ export default function RepoDetailView({
                       key={topic}
                       href={`/?q=${encodeURIComponent(topic)}`}
                       onClick={() => setSearchQuery(topic)}
-                      className="rounded-md border border-black/[0.07] bg-white/75 px-2.5 py-1 font-mono text-[11px] text-[#4b5563] transition-colors hover:border-black/[0.15] hover:bg-white hover:text-[#111827] dark:border-white/[0.08] dark:bg-[#0f1112]/60 dark:text-[#9ca3af] dark:hover:border-white/[0.18] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
+                      className="max-w-full truncate rounded-md border border-black/[0.07] bg-white/75 px-2.5 py-1.5 font-mono text-[12px] leading-none text-[#4b5563] transition-colors hover:border-black/[0.15] hover:bg-white hover:text-[#111827] dark:border-white/[0.08] dark:bg-[#0f1112]/60 dark:text-[#9ca3af] dark:hover:border-white/[0.18] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
                     >
                       {topic}
                     </Link>
@@ -1063,19 +1045,14 @@ export default function RepoDetailView({
                   href={`https://hn.algolia.com/?q=${encodeURIComponent(repo.repo)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonClass({
-                    variant: "ghost",
-                    align: "between",
-                    className:
-                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
-                  })}
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <HackerNewsIcon size={16} />
                     <span className="truncate">Hacker News</span>
                   </span>
                   <ArrowUpRightIcon
-                    size={13}
+                    size={14}
                     className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
                   />
                 </a>
@@ -1083,19 +1060,14 @@ export default function RepoDetailView({
                   href={`https://www.reddit.com/search/?q=${encodeURIComponent(repo.repo)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonClass({
-                    variant: "ghost",
-                    align: "between",
-                    className:
-                      "group w-full hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
-                  })}
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <RedditIcon size={16} />
                     <span className="truncate">Reddit</span>
                   </span>
                   <ArrowUpRightIcon
-                    size={13}
+                    size={14}
                     className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
                   />
                 </a>

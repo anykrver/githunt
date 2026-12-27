@@ -25,13 +25,29 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Install dependencies
         run: pip install requests
+
+      - name: Snapshot existing catalog before sync
+        run: cp public/data/repos.json /tmp/repos.before.json
 
       - name: Sync GitHub stats and momentum ranking
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/sync_repos.py
+
+      - name: Auto-generate TL;DRs for new upcoming repos
+        run: node scripts/generate_tldrs.mjs --before /tmp/repos.before.json --fetch-readmes --max-fetch 100
+
+      - name: Run TL;DR catalog and sync reliability tests
+        run: |
+          node --test tests/tldrCatalog.test.mjs tests/readmeTldr.test.mjs tests/syncReliability.test.mjs
+          python -m unittest tests/test_sync_repos.py -v
 
       - name: Validate updated repos.json and collections.json
         run: |

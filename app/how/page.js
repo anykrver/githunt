@@ -14,7 +14,17 @@ export const metadata = buildPageMetadata({
 export default function HowItWorksPage() {
   return (
     <main className="mx-auto w-full max-w-[880px] flex-1 px-4 py-8">
-      <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#e5e7eb] pb-4 dark:border-[#26292e]">
+      <div className="mb-5 flex items-center">
+        <Link
+          href="/"
+          className={buttonClass({ variant: "secondary", className: "shrink-0" })}
+        >
+          <span aria-hidden="true">←</span>
+          <span>Back to the list</span>
+        </Link>
+      </div>
+
+      <div className="mb-6 border-b border-[#e5e7eb] pb-4 dark:border-[#26292e]">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
             How Githunt works
@@ -23,13 +33,6 @@ export default function HowItWorksPage() {
             Ranking methodology, signal checks, vital signs, and setup effort.
           </p>
         </div>
-
-        <Link
-          href="/"
-          className={buttonClass({ variant: "secondary" })}
-        >
-          Back to the list
-        </Link>
       </div>
 
       <div className="space-y-4">

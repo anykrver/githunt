@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import random
+import re
 import sys
 import tempfile
 import time
@@ -33,7 +34,11 @@ BASE_BACKOFF_SECONDS = 1.0
 MAX_BACKOFF_SECONDS = 15.0
 MIN_CATALOG_FOR_DROP_GUARD = 20
 MAX_CATASTROPHIC_DROP_RATIO = 0.5
-INVALID_TLDR_PLACEHOLDERS = {"no summary available.", "n/a", "none", "tbd", "todo"}
+INVALID_TLDR_PLACEHOLDERS = {"no summary available.", "n/a", "none", "tbd", "todo", "placeholder"}
+INVALID_TLDR_PREFIX_RE = re.compile(
+    r"^(?:error\s*:|failed to |unable to |(?:todo|tbd|n/a|none|placeholder)(?:\s*[:\-—]|\.(?:\s|$)|$))",
+    re.IGNORECASE,
+)
 
 
 def to_int(value: object, default: int = 0) -> int:
@@ -113,9 +118,23 @@ def is_valid_tldr(value: object) -> bool:
         return False
     if clean.lower() in INVALID_TLDR_PLACEHOLDERS:
         return False
-    if clean.lower().startswith(("error:", "failed to ", "unable to ")):
+    if INVALID_TLDR_PREFIX_RE.match(clean):
+        return False
+    if re.match(r"^<[a-z!/]", clean, re.IGNORECASE):
         return False
     return True
+
+
+def breakdown_priority(value: object) -> int:
+    """Rank breakdown quality so curated/README TL;DRs never downgrade to metadata fallbacks."""
+    if not is_valid_breakdown(value):
+        return 0
+    src = str(value.get("tldr_source") or "").strip().lower()
+    if not src or src == "curated":
+        return 3
+    if src == "readme":
+        return 2
+    return 1
 
 
 def is_valid_breakdown(value: object) -> bool:
@@ -433,10 +452,12 @@ def merge_repo_record(raw: dict, existing: dict | None) -> dict:
 
     merged_license = extract_license(raw) or extract_license(base)
 
-    # Preserve valid curated breakdown (and TL;DR) when incoming is empty, malformed, or placeholder.
-    if is_valid_breakdown(raw.get("breakdown")):
+    # Preserve valid curated or README-backed breakdown (and TL;DR) when incoming is empty, malformed, placeholder, or lower-priority.
+    incoming_priority = breakdown_priority(raw.get("breakdown"))
+    existing_priority = breakdown_priority(base.get("breakdown"))
+    if incoming_priority > 0 and incoming_priority >= existing_priority:
         breakdown = raw["breakdown"]
-    elif is_valid_breakdown(base.get("breakdown")):
+    elif existing_priority > 0:
         breakdown = base["breakdown"]
     else:
         breakdown = None

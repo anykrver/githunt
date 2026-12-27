@@ -211,7 +211,7 @@ All interactive buttons and button-styled links share `h-9`, `rounded-lg`, `text
 - **`FooterWordmark`:** Non-interactive (`pointer-events-none aria-hidden="true"`) oversized `"Githunt"` display mark beneath the search band.
 
 ### 7.5 Repository Detail & Editorial Components
-- **`RepoBreakdownSection`:** Structured key facts, overview icon rows (`Audience`, `Problem`, `Solution`, `Differentiators`), keyboard-accessible `QuickStartTabs`, tech stack groups, and FAQ accordion. Headings carry hover/focus-revealed `#` anchor links (`scroll-mt-28`).
+- **`RepoBreakdownSection`:** Overview icon rows (`Audience`, `Problem`, `Solution`, `Differentiators`), keyboard-accessible `QuickStartTabs`, tech stack groups, and FAQ accordion. Headings carry hover/focus-revealed `#` anchor links (`scroll-mt-28`).
 - **`CodeSnippetCard`:** Recessed code box with header bar (language label + live-region Copy button) and horizontally scrollable `pre > code`.
 - **`MarkdownRenderer`:** Renders GitHub-flavored Markdown + safe allowlisted raw HTML, with `scroll-mt-24` headings, GitHub alerts, and `.readme.long` truncation (`max-height: 300px`) fading into the card surface (`#ffffff` / `#17191b`).
 - **`AskAiBar`:** Horizontal `Ask AI` micro-bar (`uppercase tracking-[0.06em]`) linking to ChatGPT (`#10a37f`), Claude (`#d97757`), Perplexity (`#20808d`), and Grok with pre-filled canonical prompts.

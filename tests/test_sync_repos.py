@@ -197,6 +197,56 @@ class TestSyncReposReliability(unittest.TestCase):
             )
             self.assertEqual(json.loads(out.read_text(encoding="utf-8")), updated)
 
+    def test_tldr_validation_and_priority_prevent_downgrade(self):
+        # Names starting with "todo" like todo.txt must stay valid.
+        self.assertTrue(
+            sync_repos.is_valid_tldr(
+                "todo.txt — A complete primer on the whys and hows of todo.txt."
+            )
+        )
+        self.assertFalse(sync_repos.is_valid_tldr("TODO: write summary later"))
+        self.assertFalse(sync_repos.is_valid_tldr("Error: timeout while calling LLM"))
+
+        existing_readme = {
+            "repo": "acme/beta",
+            "stars": 100,
+            "breakdown": {
+                "tldr": "Beta is a fast CLI linter written in Rust for CI checks.",
+                "tldr_source": "readme",
+            },
+        }
+        incoming_metadata = {
+            "repo": "acme/beta",
+            "stars": 120,
+            "breakdown": {
+                "tldr": "Beta is a CLI linter. License: MIT.",
+                "tldr_source": "metadata",
+            },
+        }
+        merged = sync_repos.merge_repo_record(incoming_metadata, existing_readme)
+        self.assertEqual(merged["stars"], 120)
+        self.assertEqual(merged["breakdown"]["tldr_source"], "readme")
+        self.assertEqual(merged["breakdown"]["tldr"], existing_readme["breakdown"]["tldr"])
+
+        # Curated (no tldr_source) must never be downgraded by incoming readme/metadata.
+        existing_curated = {
+            "repo": "acme/gamma",
+            "stars": 200,
+            "breakdown": {"tldr": "Gamma is a curated summary that must remain untouched."},
+        }
+        merged_curated = sync_repos.merge_repo_record(
+            {
+                "repo": "acme/gamma",
+                "stars": 210,
+                "breakdown": {
+                    "tldr": "Gamma automated README summary that should not override curated.",
+                    "tldr_source": "readme",
+                },
+            },
+            existing_curated,
+        )
+        self.assertEqual(merged_curated["breakdown"]["tldr"], existing_curated["breakdown"]["tldr"])
+
 
 if __name__ == "__main__":
     unittest.main()

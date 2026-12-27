@@ -21,6 +21,11 @@ test("isValidTldr and isValidBreakdown reject empty, placeholder, HTML, and erro
   assert.equal(isValidTldr("No summary available."), false);
   assert.equal(isValidTldr("Error: rate limit exceeded while generating summary"), false);
   assert.equal(isValidTldr("<p>Broken HTML output from failed model</p>"), false);
+  assert.equal(isValidTldr("TODO: write a summary later"), false);
+  assert.equal(
+    isValidTldr("todo.txt — A complete primer on the whys and hows of todo.txt."),
+    true
+  );
   assert.equal(
     isValidTldr("OpenClaw is a self-hosted personal AI assistant that runs locally."),
     true

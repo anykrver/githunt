@@ -38,7 +38,7 @@ export default function CodeSnippetCard({
       className={`overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] ${className}`}
     >
       <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-1.5 dark:border-[#26292e]">
-        <span className="font-mono text-xs text-[#4b5563] dark:text-[#9ca3af]">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
           {language}
         </span>
         <div className="flex items-center gap-2">
@@ -60,7 +60,7 @@ export default function CodeSnippetCard({
         <pre
           tabIndex={0}
           aria-label={`${label} (${language}), scrollable`}
-          className="min-w-0 overflow-x-auto rounded font-mono text-xs leading-6 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:text-[#f3f4f6]"
+          className="min-w-0 overflow-x-auto rounded font-mono text-[13px] leading-6 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:text-[#f3f4f6]"
         >
           <code>{code}</code>
         </pre>

@@ -162,7 +162,6 @@ try {
       for (let i = 1; i < headings.length; i++) {
         if (headings[i] - headings[i - 1] > 1) skipped = true;
       }
-      const keyFactsDl = section?.querySelector('#key-facts')?.closest('section')?.querySelector('dl');
       const techStackDl = section?.querySelector('#tech-stack')?.closest('section')?.querySelector('dl');
       const useCasesUl = section?.querySelector('#use-cases')?.closest('section')?.querySelector('ul');
       const quickStartOl = section?.querySelector('#quick-start')?.closest('section')?.querySelector('ol');
@@ -181,7 +180,6 @@ try {
         tocLinks,
         skippedHeading: skipped,
         headingsSample: headings.slice(0, 12),
-        hasKeyFactsDl: Boolean(keyFactsDl),
         hasTechStackDl: Boolean(techStackDl),
         hasUseCasesUl: Boolean(useCasesUl),
         hasQuickStartOl: Boolean(quickStartOl),
@@ -197,7 +195,6 @@ try {
   console.log("SEMANTICS:", JSON.stringify({ ...semantics, breakdownText: undefined }, null, 2));
   assert.ok(semantics.tocLinks.length >= 4, "Sticky TOC must link to breakdown sections");
   assert.equal(semantics.skippedHeading, false, `Heading hierarchy must never skip levels: ${semantics.headingsSample}`);
-  assert.equal(semantics.hasKeyFactsDl, true, "Key Facts must use <dl>");
   assert.equal(semantics.hasTechStackDl, true, "Tech Stack must use <dl>");
   assert.equal(semantics.hasUseCasesUl, true, "Use Cases must use <ul>");
   assert.equal(semantics.hasQuickStartOl, true, "Quick Start steps must use <ol>");

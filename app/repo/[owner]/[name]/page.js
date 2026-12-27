@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import RepoDetailView from "@/components/repo/RepoDetailView";
 import { getRepoPath } from "@/lib/repos";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, getRepoOgImagePath } from "@/lib/seo";
 import { findRepoByOwnerName, getRepoSignalsCached } from "@/lib/serverRepos";
 
 export async function generateMetadata({ params }) {
@@ -21,6 +21,7 @@ export async function generateMetadata({ params }) {
     path: getRepoPath(slug),
     ogTitle: `${slug} — Githunt`,
     ogDescription: description,
+    imageUrl: getRepoOgImagePath(slug),
     imageAlt: `${slug} on Githunt`,
   });
 }
