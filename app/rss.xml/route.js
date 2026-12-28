@@ -1,6 +1,6 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { extractReposList, getRepoPath } from "@/lib/repos";
+import { getRepoPath } from "@/lib/repos";
+import { SITE_URL } from "@/lib/seo";
+import { getAllReposCached } from "@/lib/serverRepos";
 
 function escapeXml(value) {
   return String(value || "")
@@ -11,30 +11,22 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
-export async function GET(request) {
-  const origin = new URL(request.url).origin;
-  let repos = [];
-
-  try {
-    const filePath = path.join(process.cwd(), "public", "data", "repos.json");
-    const raw = await fs.readFile(filePath, "utf-8");
-    repos = extractReposList(JSON.parse(raw)).slice(0, 50);
-  } catch {
-    repos = [];
-  }
+export async function GET() {
+  const { repos: allRepos } = await getAllReposCached();
+  const repos = allRepos.slice(0, 50);
 
   const itemsXml = repos
     .map((repo) => {
-      const link = `${origin}${getRepoPath(repo.repo)}`;
+      const link = `${SITE_URL}${getRepoPath(repo.repo)}`;
       const title = escapeXml(repo.repo);
-      const weekStars = repo.starsThisWeek ?? repo.stars_week ?? 0;
+      const weekStars = repo.starsThisWeek ?? 0;
       const description = escapeXml(
         `${repo.line || repo.description || ""} (${repo.stars || 0} stars, +${weekStars}/wk)`
       );
-      const pubDate =
-        repo.pushedAt || repo.pushed_at || repo.firstSeen || repo.picked_at;
-      const dateTag = pubDate
-        ? `<pubDate>${new Date(pubDate).toUTCString()}</pubDate>`
+      const pubDate = repo.pushedAt || repo.firstSeen;
+      const dateMs = pubDate ? Date.parse(pubDate) : NaN;
+      const dateTag = !Number.isNaN(dateMs)
+        ? `<pubDate>${new Date(dateMs).toUTCString()}</pubDate>`
         : "";
 
       return `    <item>
@@ -48,11 +40,12 @@ export async function GET(request) {
     .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Githunt</title>
-    <link>${escapeXml(origin)}</link>
-    <description>Open-source repos worth a look, gathered from across the web and refreshed every two days.</description>
+    <link>${escapeXml(SITE_URL)}</link>
+    <atom:link href="${escapeXml(`${SITE_URL}/rss.xml`)}" rel="self" type="application/rss+xml" />
+    <description>Open-source repos worth a look, gathered from across the web and refreshed daily.</description>
 ${itemsXml}
   </channel>
 </rss>`;
@@ -60,6 +53,7 @@ ${itemsXml}
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
 }

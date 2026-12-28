@@ -13,7 +13,7 @@ export const metadata = buildPageMetadata({
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-6 pb-20">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
       <div className="mb-5 flex items-center">
         <Link
           href="/"
@@ -111,6 +111,7 @@ export default function PrivacyPolicyPage() {
               className="font-medium text-[#15803d] underline dark:text-emerald-400"
             >
               boffti/starwire
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>{" "}
             repository and{" "}
             <a
@@ -120,6 +121,7 @@ export default function PrivacyPolicyPage() {
               className="font-medium text-[#15803d] underline dark:text-emerald-400"
             >
               starwire.foo
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             . When displaying repository pages, Githunt fetches public README
             files, build manifests, and metadata from GitHub (

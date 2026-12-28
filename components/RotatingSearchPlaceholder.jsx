@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export const SEARCH_PROMPT_EXAMPLES = [
   "offline website builder",
@@ -15,31 +16,11 @@ export const SEARCH_PROMPT_EXAMPLES = [
   "self-hosted Airtable database",
 ];
 
-function subscribeReducedMotion(callback) {
-  if (typeof window === "undefined" || !window.matchMedia) return () => {};
-  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  mq.addEventListener("change", callback);
-  return () => mq.removeEventListener("change", callback);
-}
-
-function getReducedMotionSnapshot() {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function getReducedMotionServerSnapshot() {
-  return true;
-}
-
 export default function RotatingSearchPlaceholder({
   visible = true,
   className = "",
 }) {
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    getReducedMotionServerSnapshot
-  );
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", true);
 
   const [state, setState] = useState({
     phraseIndex: 0,

@@ -207,6 +207,19 @@ html.dark .surface-tint.tint-capsule[data-tint="color"]:focus-visible {
   html {
     scroll-behavior: auto;
   }
+
+  .githunt-marquee-track,
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 .hero-soft-gradient {

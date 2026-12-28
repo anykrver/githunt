@@ -1,24 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Button from "@/components/Button";
 import { CloseIcon, GitHubIcon, MailIcon } from "@/components/Icons";
+import Modal from "@/components/Modal";
 import { useRepos } from "@/components/RepoProvider";
 
 export default function AuthModal() {
   const { authOpen, setAuthOpen, setNewsletterOpen } = useRepos();
   const [oauthNotice, setOauthNotice] = useState(false);
-
-  useEffect(() => {
-    if (!authOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setAuthOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [authOpen, setAuthOpen]);
-
-  if (!authOpen) return null;
 
   const handleClose = () => {
     setOauthNotice(false);
@@ -26,19 +16,17 @@ export default function AuthModal() {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="auth-modal-title"
-      onClick={handleClose}
+    <Modal
+      open={authOpen}
+      onClose={handleClose}
+      labelledBy="auth-modal-title"
+      panelClassName="max-w-md p-6"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-6 text-[#111827] shadow-xl dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
-      >
         <div className="flex items-start justify-between">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
+          >
             <GitHubIcon size={18} />
           </span>
           <Button
@@ -73,7 +61,10 @@ export default function AuthModal() {
           </Button>
 
           {oauthNotice && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+            <div
+              role="status"
+              className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+            >
               GitHub OAuth isn&apos;t connected yet in this environment. Your
               bookmarks still save automatically in this browser, and you can
               join the weekly top 10 by email below.
@@ -96,7 +87,6 @@ export default function AuthModal() {
         <p className="mt-4 text-center text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
           Free forever • No spam, unsubscribe anytime.
         </p>
-      </div>
-    </div>
+    </Modal>
   );
 }

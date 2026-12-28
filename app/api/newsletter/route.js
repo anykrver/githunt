@@ -66,13 +66,17 @@ export async function POST(request) {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (err) {
+    const isTimeout =
+      err?.name === "TimeoutError" || err?.name === "AbortError";
     console.error("beehiiv subscription request failed:", err);
     return NextResponse.json(
       {
         ok: false,
-        error: "Could not reach the newsletter service. Please try again.",
+        error: isTimeout
+          ? "The newsletter service timed out. Please try again."
+          : "Could not reach the newsletter service. Please try again.",
       },
-      { status: 502 }
+      { status: isTimeout ? 504 : 502 }
     );
   }
 

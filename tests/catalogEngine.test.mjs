@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
+  FEATURED_COLLECTION_IDS,
+  resolveFeaturedCollections,
+  summarizeCollectionCard,
+} from "../lib/collections.js";
+import {
   buildAlternativesCatalog,
   computeBrowseCounts,
   computeContextualFacets,
@@ -12,6 +17,7 @@ import {
   filterRepos,
   getAvailableSortOptions,
   getHeroHeadline,
+  getSearchSuggestions,
   getSetupWorkflows,
   sortRepos,
 } from "../lib/catalogEngine.js";
@@ -22,10 +28,14 @@ import {
   computeVitalSigns,
   getAlternativePath,
   getInstallCommands,
+  getLatestRepoDate,
   getRepoPath,
   getStarsToday,
+  isAiRepo,
   isCreatedWithinDays,
   normalizeRepo,
+  safeDecodeURIComponent,
+  slugify,
 } from "../lib/repos.js";
 import {
   buildCatalogSearchParams,
@@ -511,4 +521,69 @@ test("computeSimilarRepos aligns with Starwire similarity ranking", () => {
     }),
     []
   );
+});
+
+test("resolveFeaturedCollections resolves For solopreneurs and For designers stacks cleanly", () => {
+  const realPath = path.join(process.cwd(), "public", "data", "repos.json");
+  const raw = JSON.parse(fs.readFileSync(realPath, "utf-8"));
+  const repos = (Array.isArray(raw) ? raw : raw.repos).map(normalizeRepo);
+
+  const featured = resolveFeaturedCollections(repos);
+  assert.equal(featured.length, FEATURED_COLLECTION_IDS.length);
+  assert.equal(featured[0].id, "solopreneurs");
+  assert.equal(featured[0].title, "For solopreneurs");
+  assert.equal(featured[1].id, "designers");
+  assert.equal(featured[1].title, "For designers");
+
+  for (const col of featured) {
+    assert.ok(col.picks.length > 0, `${col.id} should resolve picks`);
+    const seen = new Set();
+    for (const pick of col.picks) {
+      const slug = pick.repo.repo.toLowerCase();
+      assert.equal(seen.has(slug), false, `duplicate repo ${slug} in ${col.id}`);
+      seen.add(slug);
+    }
+
+    const summary = summarizeCollectionCard(col);
+    assert.equal(summary.id, col.id);
+    assert.equal(summary.toolsCount, col.picks.length);
+    assert.ok(summary.replacedTotal > 0);
+    assert.ok(summary.replacedPreview.length > 0);
+    assert.ok(summary.previewRepos.length > 0 && summary.previewRepos.length <= 4);
+  }
+});
+
+test("shared helpers handle malformed URI encoding, slugs, AI checks, latest date, and search suggestions", () => {
+  assert.equal(safeDecodeURIComponent("hello%20world"), "hello world");
+  assert.equal(safeDecodeURIComponent("%E0%A4%A"), "%E0%A4%A");
+  assert.equal(slugify("Claude Code / Pro!"), "claude-code-pro");
+  assert.equal(isAiRepo({ area: "AI" }), true);
+  assert.equal(isAiRepo({ area: "dev" }), false);
+  assert.equal(getLatestRepoDate(FIXTURE_REPOS), "2026-12-22");
+  assert.equal(getLatestRepoDate([]), null);
+
+  const alternativesCatalog = buildAlternativesCatalog(FIXTURE_REPOS);
+  const defaultResults = getSearchSuggestions({
+    query: "",
+    repos: FIXTURE_REPOS,
+    alternativesCatalog,
+    idPrefix: "modal",
+    includeDefaultAlts: true,
+    defaultAltLimit: 2,
+  });
+  assert.equal(defaultResults.isEmpty, true);
+  assert.equal(defaultResults.alternatives.length, 2);
+  assert.equal(defaultResults.repos.length, 0);
+
+  const matched = getSearchSuggestions({
+    query: "notion",
+    repos: FIXTURE_REPOS,
+    alternativesCatalog,
+    idPrefix: "home",
+  });
+  assert.equal(matched.isEmpty, false);
+  assert.equal(matched.alternatives[0].label, "Notion");
+  assert.equal(matched.alternatives[0].id, "home-alt-notion");
+  assert.ok(matched.repos.length >= 1);
+  assert.equal(matched.flat.length, matched.alternatives.length + matched.repos.length);
 });

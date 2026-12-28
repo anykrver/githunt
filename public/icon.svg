@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Githunt">
+  <rect width="64" height="64" rx="14" fill="#0B0F0E" />
+  <path fill="#FFFFFF" d="M32 10A22 22 0 1 0 54 32H40.5V39.2H44A14 14 0 1 1 32 18Z" />
+  <path fill="#22C55E" d="M39 11.5H52.5V25H46.6V21.55L34.25 33.9L30.1 29.75L42.45 17.4H39Z" />
+  <circle fill="#22C55E" cx="32" cy="32" r="4.9" />
+</svg>

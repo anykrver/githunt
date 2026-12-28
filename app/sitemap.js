@@ -1,5 +1,9 @@
 import { cacheLife } from "next/cache";
-import { getAlternativePath, getRepoPath } from "@/lib/repos";
+import {
+  DEFAULT_REFERENCE_DATE_ISO,
+  getAlternativePath,
+  getRepoPath,
+} from "@/lib/repos";
 import { SITE_URL } from "@/lib/seo";
 import {
   getAllReposCached,
@@ -24,7 +28,10 @@ export default async function sitemap() {
     getAreasListCached(),
   ]);
 
-  const fallbackDate = toValidDate(latestDate, new Date("2026-12-22T00:00:00Z"));
+  const fallbackDate = toValidDate(
+    latestDate,
+    new Date(DEFAULT_REFERENCE_DATE_ISO)
+  );
 
   const staticRoutes = [
     {

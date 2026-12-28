@@ -4,41 +4,16 @@ import Link from "next/link";
 import { useId, useState, useSyncExternalStore } from "react";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
+import { createStringStorageStore, STORAGE_KEYS } from "@/lib/storage";
 
-export const NEWSLETTER_STORAGE_KEY = "githunt:newsletter_email";
+export const NEWSLETTER_STORAGE_KEY = STORAGE_KEYS.newsletterEmail;
 export const NEWSLETTER_RSS_URL =
   "https://rss.beehiiv.com/feeds/UcTox4uP9g.xml";
 export const NEWSLETTER_TITLE = "The best new open source, once a week";
 export const NEWSLETTER_DESCRIPTION =
   "Rising repositories and developer tools, sent weekly. Unsubscribe anytime.";
 
-const NEWSLETTER_EVENT = "githunt:newsletter-updated";
-
-function subscribeNewsletter(listener) {
-  if (typeof window === "undefined") return () => {};
-  const handleStorage = (event) => {
-    if (!event.key || event.key === NEWSLETTER_STORAGE_KEY) listener();
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(NEWSLETTER_EVENT, listener);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(NEWSLETTER_EVENT, listener);
-  };
-}
-
-function getNewsletterSnapshot() {
-  if (typeof window === "undefined") return "";
-  try {
-    return window.localStorage.getItem(NEWSLETTER_STORAGE_KEY) || "";
-  } catch {
-    return "";
-  }
-}
-
-function getNewsletterServerSnapshot() {
-  return "";
-}
+const newsletterStore = createStringStorageStore(NEWSLETTER_STORAGE_KEY, "");
 
 export default function NewsletterForm({
   layout = "inline",
@@ -49,9 +24,9 @@ export default function NewsletterForm({
   const inputId = useId();
   const errorId = useId();
   const savedEmail = useSyncExternalStore(
-    subscribeNewsletter,
-    getNewsletterSnapshot,
-    getNewsletterServerSnapshot
+    newsletterStore.subscribe,
+    newsletterStore.getSnapshot,
+    newsletterStore.getServerSnapshot
   );
   const [email, setEmail] = useState("");
   const [sessionEmail, setSessionEmail] = useState("");
@@ -90,12 +65,7 @@ export default function NewsletterForm({
         return;
       }
 
-      try {
-        window.localStorage.setItem(NEWSLETTER_STORAGE_KEY, trimmed);
-        window.dispatchEvent(new Event(NEWSLETTER_EVENT));
-      } catch {
-        // ignore storage errors
-      }
+      newsletterStore.setSnapshot(trimmed);
       setSessionEmail(trimmed);
       setEmail("");
     } catch {
@@ -141,14 +111,14 @@ export default function NewsletterForm({
                 if (error) setError("");
               }}
               placeholder="you@domain.com"
-              className={`h-9 min-w-0 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:border-[#15803d]/60 focus:bg-[#ffffff] focus:ring-2 focus:ring-[#15803d]/20 focus:outline-none disabled:opacity-60 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-600 dark:focus:bg-[#17191b] ${
+              className={`h-9 min-w-0 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#4b5563] transition-colors focus:border-[#15803d] focus:bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] disabled:opacity-60 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-500 dark:focus:bg-[#17191b] dark:focus-visible:outline-emerald-400 ${
                 isStacked ? "w-full" : "flex-1"
               }`}
             />
             <button
               type="submit"
               disabled={submitting}
-              className={`inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#111827] px-3.5 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-[#1f2937] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 disabled:opacity-60 dark:bg-[#f3f4f6] dark:text-[#111827] dark:hover:bg-[#e5e7eb] ${
+              className={`inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#111827] px-3.5 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-[#1f2937] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] disabled:opacity-60 dark:bg-[#f3f4f6] dark:text-[#111827] dark:hover:bg-[#e5e7eb] dark:focus-visible:outline-emerald-400 ${
                 isStacked ? "w-full" : ""
               }`}
             >
@@ -186,6 +156,7 @@ export default function NewsletterForm({
             className="inline-flex items-center gap-1 font-mono text-xs text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
           >
             <span>RSS feed</span>
+            <span className="sr-only"> (opens in a new tab)</span>
             <ArrowUpRightIcon size={12} />
           </a>
         </div>

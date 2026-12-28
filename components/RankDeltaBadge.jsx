@@ -34,7 +34,7 @@ export default function RankDeltaBadge({ delta = 0, className = "" }) {
     <span
       aria-label="Rank unchanged"
       title="No rank change"
-      className={`inline-flex items-center justify-center px-1 font-mono text-[10px] leading-none text-[#9ca3af] tabular-nums dark:text-[#6b7280] ${className}`}
+      className={`inline-flex items-center justify-center px-1 font-mono text-[10px] leading-none text-[#4b5563] tabular-nums dark:text-[#9ca3af] ${className}`}
     >
       —
     </span>

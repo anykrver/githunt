@@ -13,6 +13,10 @@ import {
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
 import {
+  RAW_COLLECTIONS,
+  resolveFeaturedCollections,
+} from "@/lib/collections";
+import {
   formatMentionPoints,
   getMentionSourceLabel,
   selectBeingDiscussed,
@@ -70,7 +74,10 @@ export function AlternativesDiscoveryCard() {
   if (productList.length === 0) return null;
 
   return (
-    <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+    <section
+      aria-label="Alternatives discovery"
+      className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+    >
       <div className="flex items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-1.5 text-xs font-medium text-[#15803d] dark:text-emerald-400">
@@ -83,7 +90,7 @@ export function AlternativesDiscoveryCard() {
         </div>
         <Link
           href="/alternatives"
-          className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+          className="inline-flex min-h-6 items-center text-xs font-medium text-[#15803d] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
         >
           All {totalProducts} products
         </Link>
@@ -107,7 +114,7 @@ export function AlternativesDiscoveryCard() {
                 <div className="truncate text-xs font-medium text-[#111827] dark:text-[#f3f4f6]">
                   {prod.name}
                 </div>
-                <div className="font-mono text-[10px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                <div className="font-mono text-[10px] text-[#4b5563] tabular-nums dark:text-[#9ca3af]">
                   {prod.count} repos
                 </div>
               </div>
@@ -118,6 +125,7 @@ export function AlternativesDiscoveryCard() {
                     owner={splitRepoName(r.repo).owner}
                     ownerId={r.ownerId}
                     size={20}
+                    decorative
                     className="rounded-full ring-1 ring-white dark:ring-[#17191b]"
                   />
                 ))}
@@ -170,7 +178,12 @@ export function BeingDiscussedCard() {
                 href={getRepoPath(repo.repo)}
                 className="group flex w-full items-start gap-2.5 text-left"
               >
-                <OwnerAvatar owner={owner} ownerId={repo.ownerId} size={28} />
+                <OwnerAvatar
+                  owner={owner}
+                  ownerId={repo.ownerId}
+                  size={28}
+                  decorative
+                />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-xs font-semibold text-[#111827] transition-colors group-hover:text-[#15803d] dark:text-[#f3f4f6] dark:group-hover:text-emerald-400">
                     {name}
@@ -186,7 +199,7 @@ export function BeingDiscussedCard() {
                 href={post.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1.5 ml-[38px] inline-flex max-w-[calc(100%-38px)] items-center gap-1.5 text-[11px] font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                className="mt-1.5 ml-[38px] inline-flex min-h-6 max-w-[calc(100%-38px)] items-center gap-1.5 text-[11px] font-medium text-[#4b5563] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
               >
                 {isHn ? (
                   <HackerNewsIcon size={13} />
@@ -196,6 +209,7 @@ export function BeingDiscussedCard() {
                 <span className="truncate tabular-nums">
                   {sourceLabel} · {pointsLabel}
                 </span>
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </div>
           );
@@ -223,6 +237,11 @@ export function CollectionDiscoveryCard() {
       );
   }, [repos, referenceNowMs]);
 
+  const featuredCollections = useMemo(
+    () => resolveFeaturedCollections(repos),
+    [repos]
+  );
+
   if (stack.length === 0) return null;
 
   const previewItems = stack.slice(0, 6);
@@ -230,7 +249,10 @@ export function CollectionDiscoveryCard() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+      <section
+        aria-label="High-signal open-source stack"
+        className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+      >
         <div className="flex items-center gap-1.5 text-xs font-medium text-[#15803d] dark:text-emerald-400">
           <LayersIcon size={13} />
           <span>Collection</span>
@@ -248,17 +270,19 @@ export function CollectionDiscoveryCard() {
               key={r.repo}
               href={getRepoPath(r.repo)}
               title={r.repo}
-              className="transition-opacity hover:opacity-80"
+              className="rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
             >
               <OwnerAvatar
                 owner={splitRepoName(r.repo).owner}
                 ownerId={r.ownerId}
                 size={32}
+                decorative
               />
+              <span className="sr-only">View {r.repo}</span>
             </Link>
           ))}
           {extraCount > 0 && (
-            <span className="flex h-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-2 font-mono text-[11px] font-medium text-[#6b7280] tabular-nums dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+            <span className="flex h-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-2 font-mono text-[11px] font-medium text-[#4b5563] tabular-nums dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
               +{extraCount}
             </span>
           )}
@@ -266,13 +290,13 @@ export function CollectionDiscoveryCard() {
 
         <div className="mt-3 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 text-xs dark:border-[#26292e]">
           <Link
-            href="/?col=all"
+            href="/collections"
             className={buttonClass({ variant: "ghost", active: true })}
           >
             See the stack →
           </Link>
           <Link
-            href="/?col=all"
+            href="/collections"
             className={buttonClass({ variant: "ghost" })}
           >
             All collections
@@ -281,7 +305,10 @@ export function CollectionDiscoveryCard() {
       </section>
 
       {settings.showGithubListCard && (
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]">
+        <section
+        aria-label="High-signal open-source stack"
+        className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+      >
           <div className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
             Source catalog on GitHub
           </div>
@@ -292,10 +319,67 @@ export function CollectionDiscoveryCard() {
             href="https://github.com/boffti/starwire"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+            className="mt-2.5 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-[#15803d] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
           >
-            boffti/starwire ↗
+            boffti/starwire <span aria-hidden="true">↗</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
+        </section>
+      )}
+
+      {featuredCollections.length > 0 && (
+        <section
+          aria-label="Curated collections by role"
+          className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#15803d] dark:text-emerald-400">
+                <LayersIcon size={13} />
+                <span>Collections</span>
+              </div>
+              <h3 className="mt-0.5 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+                Stacks by role
+              </h3>
+            </div>
+            <Link
+              href="/collections"
+              className="inline-flex min-h-6 items-center text-xs font-medium text-[#15803d] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
+            >
+              All {RAW_COLLECTIONS.length}
+            </Link>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {featuredCollections.map((col) => (
+              <Link
+                key={col.id}
+                href={`/collections?col=${encodeURIComponent(col.id)}`}
+                data-tint="color"
+                className="surface-card surface-tint tint-capsule inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#111827] dark:text-[#f3f4f6]"
+              >
+                <span>{col.title}</span>
+                <span className="font-mono text-[10px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                  {col.picks.length}
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-3 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 text-xs dark:border-[#26292e]">
+            <Link
+              href="/#collections"
+              className={buttonClass({ variant: "ghost", active: true })}
+            >
+              View stack cards ↓
+            </Link>
+            <Link
+              href="/collections"
+              className={buttonClass({ variant: "ghost" })}
+            >
+              All {RAW_COLLECTIONS.length} →
+            </Link>
+          </div>
         </section>
       )}
     </div>

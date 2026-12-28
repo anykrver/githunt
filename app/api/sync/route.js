@@ -31,6 +31,29 @@ function isAuthorized(request) {
   return crypto.timingSafeEqual(actualBuf, expectedBuf);
 }
 
+function applyMetadataTldrsForNewRepos(ranked, existingBySlug) {
+  let tldrsGenerated = 0;
+  const enriched = ranked.map((repo) => {
+    const key = String(repo?.repo || "").toLowerCase();
+    if (existingBySlug.has(key)) return repo;
+    if (isValidTldr(repo?.breakdown?.tldr)) return repo;
+    const generated = buildEditorialTldr({ repo });
+    if (!isValidTldr(generated?.text)) return repo;
+    tldrsGenerated += 1;
+    return {
+      ...repo,
+      breakdown: {
+        ...(repo.breakdown && typeof repo.breakdown === "object"
+          ? repo.breakdown
+          : {}),
+        tldr: generated.text.trim(),
+        tldr_source: "metadata",
+      },
+    };
+  });
+  return { enriched, tldrsGenerated };
+}
+
 export async function GET(request) {
   if (!process.env.CRON_SECRET) {
     return NextResponse.json(
@@ -117,28 +140,6 @@ export async function GET(request) {
       );
       const count = ranked.length;
 
-      // Ensure newly arriving repos immediately receive a valid metadata-grounded TL;DR.
-      // Existing repos (especially curated/README-backed entries) are never overwritten.
-      let tldrsGenerated = 0;
-      const enriched = ranked.map((repo) => {
-        const key = String(repo?.repo || "").toLowerCase();
-        if (existingBySlug.has(key)) return repo;
-        if (isValidTldr(repo?.breakdown?.tldr)) return repo;
-        const generated = buildEditorialTldr({ repo });
-        if (!isValidTldr(generated?.text)) return repo;
-        tldrsGenerated += 1;
-        return {
-          ...repo,
-          breakdown: {
-            ...(repo.breakdown && typeof repo.breakdown === "object"
-              ? repo.breakdown
-              : {}),
-            tldr: generated.text.trim(),
-            tldr_source: "metadata",
-          },
-        };
-      });
-
       if (count === 0) {
         return NextResponse.json(
           {
@@ -162,6 +163,13 @@ export async function GET(request) {
           { status: 502 }
         );
       }
+
+      // Ensure newly arriving repos immediately receive a valid metadata-grounded TL;DR.
+      // Existing repos (especially curated/README-backed entries) are never overwritten.
+      const { enriched, tldrsGenerated } = applyMetadataTldrsForNewRepos(
+        ranked,
+        existingBySlug
+      );
 
       const syncedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 

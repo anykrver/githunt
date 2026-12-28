@@ -26,7 +26,7 @@ const CORE_PAGES = [
   { href: "/", label: "Explore directory" },
   { href: "/trending", label: "Rising fast (Trending)" },
   { href: "/alternatives", label: "Open-source alternatives" },
-  { href: "/?col=all", label: "Collections" },
+  { href: "/collections", label: "Collections" },
   { href: "/areas", label: "Areas overview" },
   { href: "/how", label: "How Githunt works" },
   { href: "/privacy", label: "Privacy policy" },
@@ -45,7 +45,7 @@ export default async function SitemapPage() {
   const topRepos = repos.slice(0, 60);
 
   return (
-    <main className="mx-auto w-full max-w-[960px] flex-1 px-4 pt-6 pb-20">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[960px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
       <div className="mb-5 flex items-center">
         <Link
           href="/"
@@ -105,7 +105,7 @@ export default async function SitemapPage() {
               Collections ({RAW_COLLECTIONS.length})
             </h2>
             <Link
-              href="/?col=all"
+              href="/collections"
               className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
             >
               View all →
@@ -115,7 +115,7 @@ export default async function SitemapPage() {
             {RAW_COLLECTIONS.map((col) => (
               <li key={col.id}>
                 <Link
-                  href={`/?col=${encodeURIComponent(col.id)}`}
+                  href={`/collections?col=${encodeURIComponent(col.id)}`}
                   className="text-sm text-[#111827] transition-colors hover:text-[#15803d] hover:underline dark:text-[#e5e7eb] dark:hover:text-emerald-400"
                 >
                   {col.title}

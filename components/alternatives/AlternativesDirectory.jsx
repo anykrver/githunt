@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BrandLogo, hasBrandLogo } from "@/components/BrandLogos";
 import Button, { buttonClass } from "@/components/Button";
-import { CloseIcon, SearchIcon, SwapIcon } from "@/components/Icons";
+import ErrorBanner from "@/components/ErrorBanner";
+import { SwapIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
+import SearchFilterInput from "@/components/SearchFilterInput";
 import {
   getAlternativePath,
   getAreaMeta,
@@ -30,7 +32,7 @@ function formatPreviewNames(repos, totalCount) {
 }
 
 export default function AlternativesDirectory({ initialCatalog = null }) {
-  const { alternativesCatalog, loading, error, settings } = useRepos();
+  const { alternativesCatalog, loading, error, retryLoad, settings } = useRepos();
   const [productQuery, setProductQuery] = useState("");
   const [selectedArea, setSelectedArea] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -100,7 +102,7 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
       {/* Back navigation */}
       <div className="mb-5 flex items-center">
         <Link
@@ -135,32 +137,18 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
 
       {/* Filter bar */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="relative min-w-[240px] flex-1 max-w-md">
-          <SearchIcon
-            size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#4b5563] dark:text-[#9ca3af]"
-          />
-          <input
-            type="search"
-            value={productQuery}
-            onChange={(e) => handleQueryChange(e.target.value)}
-            placeholder="Filter products or repos, like Notion or Figma"
-            aria-label="Filter commercial products"
-            className="h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:border-[#15803d]/60 focus:ring-2 focus:ring-[#15803d]/20 focus:outline-none dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-600"
-          />
-          {productQuery && (
-            <button
-              type="button"
-              onClick={() => handleQueryChange("")}
-              aria-label="Clear filter"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-            >
-              <CloseIcon size={14} />
-            </button>
-          )}
-        </div>
+        <SearchFilterInput
+          value={productQuery}
+          onChange={handleQueryChange}
+          placeholder="Filter products or repos, like Notion or Figma"
+          ariaLabel="Filter commercial products"
+        />
 
-        <span className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]">
+        <span
+          role="status"
+          aria-live="polite"
+          className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]"
+        >
           {filteredProducts.length.toLocaleString()} of{" "}
           {catalog.length.toLocaleString()} products
         </span>
@@ -169,12 +157,14 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
       {/* Area filter strip */}
       {areaFilters.length > 0 && (
         <div
+          role="group"
           aria-label="Filter by area"
           className="mb-6 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <Button
             variant="secondary"
             active={!selectedArea}
+            aria-pressed={!selectedArea}
             onClick={() => handleAreaChange("")}
           >
             All areas
@@ -186,10 +176,17 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
                 key={area.slug}
                 variant="secondary"
                 active={active}
+                aria-pressed={active}
                 onClick={() => handleAreaChange(active ? "" : area.slug)}
               >
                 {area.label}{" "}
-                <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                <span
+                  className={`font-mono text-[11px] tabular-nums ${
+                    active
+                      ? "text-[#15803d] dark:text-emerald-400"
+                      : "text-[#4b5563] dark:text-[#9ca3af]"
+                  }`}
+                >
                   {area.count}
                 </span>
               </Button>
@@ -198,10 +195,12 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
         </div>
       )}
 
-      {error && isLoading && (
-        <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
-          {error}
-        </div>
+      {error && !loading && catalog.length === 0 && (
+        <ErrorBanner
+          title="Unable to load alternatives catalog"
+          message={error}
+          onRetry={retryLoad}
+        />
       )}
 
       {isLoading && !error && (
@@ -209,13 +208,13 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-36 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]"
+              className="h-36 animate-pulse rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]"
             />
           ))}
         </div>
       )}
 
-      {!isLoading && filteredProducts.length === 0 && (
+      {!isLoading && !(error && catalog.length === 0) && filteredProducts.length === 0 && (
         <div className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-8 text-center dark:border-[#26292e] dark:bg-[#17191b]">
           <p className="text-sm font-medium text-[#111827] dark:text-[#f3f4f6]">
             {productQuery.trim()
@@ -250,7 +249,7 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
                 <Link
                   key={prod.name}
                   href={getAlternativePath(prod.name)}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23]"
+                  className="group flex h-full flex-col justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23] dark:focus-visible:outline-emerald-400"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -277,6 +276,7 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
                           owner={splitRepoName(r.repo).owner}
                           ownerId={r.ownerId}
                           size={26}
+                          decorative
                           className="rounded-md"
                         />
                       ))}

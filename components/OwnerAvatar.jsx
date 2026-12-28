@@ -8,6 +8,8 @@ export default function OwnerAvatar({
   size = 40,
   className = "",
   style = undefined,
+  eager = false,
+  decorative = false,
 }) {
   const cleanOwner = String(owner || "").trim();
   const hasOwnerId = ownerId !== null && ownerId !== undefined && ownerId !== "";
@@ -62,7 +64,7 @@ export default function OwnerAvatar({
       <span
         aria-hidden="true"
         style={style}
-        className={`flex shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] font-mono font-semibold text-[#6b7280] dark:border-[#26292e] dark:bg-[#26292e] dark:text-[#9ca3af] ${sizeClass} ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] font-mono font-semibold text-[#4b5563] dark:border-[#26292e] dark:bg-[#26292e] dark:text-[#d1d5db] ${sizeClass} ${className}`}
       >
         {initials}
       </span>
@@ -78,11 +80,12 @@ export default function OwnerAvatar({
       <img
         ref={imgRef}
         src={currentSrc}
-        alt={`${cleanOwner || "Repository owner"} avatar`}
+        alt={decorative ? "" : `${cleanOwner || "Repository owner"} avatar`}
         width={size}
         height={size}
-        loading="lazy"
-        decoding="async"
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
+        decoding={eager ? "sync" : "async"}
         referrerPolicy="no-referrer"
         onError={() =>
           setState({

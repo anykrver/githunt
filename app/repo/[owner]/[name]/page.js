@@ -1,13 +1,24 @@
 import { Suspense } from "react";
 import RepoDetailView from "@/components/repo/RepoDetailView";
-import { getRepoPath } from "@/lib/repos";
-import { buildPageMetadata, getRepoOgImagePath } from "@/lib/seo";
+import {
+  formatAreaLabel,
+  getRepoPath,
+  safeDecodeURIComponent,
+  splitRepoName,
+} from "@/lib/repos";
+import {
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  getRepoOgImagePath,
+  serializeJsonLd,
+} from "@/lib/seo";
 import { findRepoByOwnerName, getRepoSignalsCached } from "@/lib/serverRepos";
 
 export async function generateMetadata({ params }) {
   const { owner, name } = await params;
-  const decodedOwner = decodeURIComponent(owner);
-  const decodedName = decodeURIComponent(name);
+  const decodedOwner = safeDecodeURIComponent(owner);
+  const decodedName = safeDecodeURIComponent(name);
   const match = await findRepoByOwnerName(decodedOwner, decodedName);
   const slug = match?.repo || `${decodedOwner}/${decodedName}`;
   const description =
@@ -23,25 +34,95 @@ export async function generateMetadata({ params }) {
     ogDescription: description,
     imageUrl: getRepoOgImagePath(slug),
     imageAlt: `${slug} on Githunt`,
+    robots: match ? undefined : { index: false, follow: true },
   });
+}
+
+function buildRepoJsonLd(repo, slug) {
+  const repoPath = getRepoPath(slug);
+  const canonicalUrl = `${SITE_URL}${repoPath}`;
+  const { owner, name } = splitRepoName(slug);
+  const breadcrumbs = [{ name: "Home", url: "/" }];
+  if (repo?.area) {
+    breadcrumbs.push({
+      name: formatAreaLabel(repo.area),
+      url: `/area/${encodeURIComponent(repo.area)}`,
+    });
+  }
+  breadcrumbs.push({ name: name || slug, url: repoPath });
+
+  const software = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    name: repo?.repo || slug,
+    url: canonicalUrl,
+    codeRepository: `https://github.com/${repo?.repo || slug}`,
+    description:
+      repo?.line ||
+      repo?.description ||
+      `Open-source GitHub repository ${slug}.`,
+    author: owner
+      ? {
+          "@type": "Organization",
+          name: owner,
+          url: `https://github.com/${encodeURIComponent(owner)}`,
+        }
+      : undefined,
+    programmingLanguage: repo?.language || undefined,
+    license:
+      repo?.license && repo.license !== "NOASSERTION"
+        ? repo.license
+        : undefined,
+    dateCreated: repo?.createdAt || undefined,
+    dateModified: repo?.pushedAt || repo?.lastVerified || undefined,
+    interactionStatistic:
+      Number.isFinite(repo?.stars) && repo.stars > 0
+        ? {
+            "@type": "InteractionCounter",
+            interactionType: "https://schema.org/LikeAction",
+            userInteractionCount: repo.stars,
+          }
+        : undefined,
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [software, buildBreadcrumbJsonLd(breadcrumbs)],
+  };
 }
 
 async function RepoDetailRouteContent({ params }) {
   const { owner, name } = await params;
-  const decodedOwner = decodeURIComponent(owner);
-  const decodedName = decodeURIComponent(name);
+  const decodedOwner = safeDecodeURIComponent(owner);
+  const decodedName = safeDecodeURIComponent(name);
   const slug = `${decodedOwner}/${decodedName}`;
   const [initialRepo, initialSignals] = await Promise.all([
     findRepoByOwnerName(decodedOwner, decodedName),
-    getRepoSignalsCached(decodedOwner, decodedName).catch(() => null),
+    getRepoSignalsCached(decodedOwner, decodedName).catch((err) => {
+      console.error(`Failed to load signals for ${slug}:`, err);
+      return null;
+    }),
   ]);
+
+  const jsonLd = initialRepo ? buildRepoJsonLd(initialRepo, slug) : null;
+
   return (
-    <RepoDetailView
-      key={slug.toLowerCase()}
-      repoSlug={slug}
-      initialRepo={initialRepo}
-      initialSignals={initialSignals}
-    />
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(jsonLd),
+          }}
+        />
+      )}
+      <RepoDetailView
+        key={slug.toLowerCase()}
+        repoSlug={slug}
+        initialRepo={initialRepo}
+        initialSignals={initialSignals}
+      />
+    </>
   );
 }
 
@@ -49,9 +130,15 @@ export default function RepoDetailPage({ params }) {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6">
-          <div className="mb-4 h-6 w-36 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
-          <div className="h-44 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
+          <div className="mb-8 h-9 w-64 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-14">
+            <div className="space-y-6">
+              <div className="h-44 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+              <div className="h-64 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+            </div>
+            <div className="h-72 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+          </div>
         </main>
       }
     >

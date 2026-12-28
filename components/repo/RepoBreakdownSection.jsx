@@ -35,7 +35,7 @@ function SectionHeading({ id, title, eyebrow, Icon }) {
         <a
           href={`#${id}`}
           aria-label={`Direct link to ${title} section`}
-          className="ml-2 rounded px-0.5 font-mono text-sm font-normal text-[#6b7280] opacity-0 transition-opacity duration-200 hover:text-[#15803d] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 group-hover/section:opacity-100 dark:text-[#9ca3af] dark:hover:text-emerald-400"
+          className="ml-2 rounded px-0.5 font-mono text-sm font-normal text-[#4b5563] opacity-0 transition-opacity duration-200 hover:text-[#15803d] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] group-hover/section:opacity-100 dark:text-[#9ca3af] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400"
         >
           <span aria-hidden="true">#</span>
         </a>
@@ -97,7 +97,7 @@ function QuickStartTabs({ methods, repoName }) {
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelectedIndex(idx)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
-                className={`inline-flex h-8 shrink-0 items-center rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 ${
+                className={`inline-flex h-8 shrink-0 items-center rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 ${
                   isSelected
                     ? "bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
                     : "text-[#4b5563] hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
@@ -115,7 +115,7 @@ function QuickStartTabs({ methods, repoName }) {
         role={hasMultipleTabs ? "tabpanel" : undefined}
         aria-labelledby={hasMultipleTabs ? `${baseId}-tab-${safeIndex}` : undefined}
         tabIndex={hasMultipleTabs ? 0 : undefined}
-        className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40"
+        className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
       >
         {(activeMethod.sourceLabel || activeMethod.intro) && (
           <p className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px] leading-normal text-[#6b7280] dark:text-[#9ca3af]">
@@ -251,7 +251,7 @@ export default function RepoBreakdownSection({
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className="flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left font-sans text-xs font-medium transition-colors hover:bg-[#f9fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:hover:bg-[#1c1f23]"
+        className="flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left font-sans text-xs font-medium transition-colors hover:bg-[#f9fafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:hover:bg-[#1c1f23] dark:focus-visible:outline-emerald-400"
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -302,7 +302,7 @@ export default function RepoBreakdownSection({
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
-                      className="inline-flex rounded-md px-2 py-1 text-[13px] font-medium text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:text-[#d1d5db] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
+                      className="inline-flex min-h-6 items-center rounded-md px-2 py-1 text-[13px] font-medium text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#d1d5db] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
                     >
                       {item.label}
                     </a>
@@ -393,7 +393,7 @@ export default function RepoBreakdownSection({
 
                 {prerequisites.length > 0 && (
                   <div className="mb-5 rounded-lg bg-[#f4f5f6] px-4 py-3.5 dark:bg-[#0f1112]">
-                    <h3 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.12em] text-[#6b7280] dark:text-[#9ca3af]">
+                    <h3 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.12em] text-[#4b5563] dark:text-[#9ca3af]">
                       Prerequisites
                     </h3>
                     <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-[14px] leading-6 text-[#4b5563] [overflow-wrap:anywhere] dark:text-[#9ca3af]">
@@ -454,7 +454,7 @@ export default function RepoBreakdownSection({
                 <div className="divide-y divide-[#f0f2f4] dark:divide-[#202328]">
                   {faq.map((item) => (
                     <details key={item.question} className="group">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[#111827] transition-colors hover:text-[#15803d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 [&::-webkit-details-marker]:hidden dark:text-[#f3f4f6] dark:hover:text-emerald-400">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[#111827] transition-colors hover:text-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] [&::-webkit-details-marker]:hidden dark:text-[#f3f4f6] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400">
                         <span className="min-w-0 [overflow-wrap:anywhere]">
                           {item.question}
                         </span>

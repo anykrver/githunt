@@ -7,6 +7,7 @@ import Button, { buttonClass } from "@/components/Button";
 import { ArrowRightIcon, ChevronDownIcon, SearchIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
+import { getScrollBehavior } from "@/lib/prefersReducedMotion";
 import { getAlternativePath, splitRepoName } from "@/lib/repos";
 
 const FALLBACK_SWAPS = [
@@ -24,6 +25,7 @@ export default function AlternativesSearchBand() {
   const router = useRouter();
   const { alternativesCatalog, setSearchQuery } = useRepos();
   const [query, setQuery] = useState("");
+  const [marqueePaused, setMarqueePaused] = useState(false);
   const inputRef = useRef(null);
   const scrollRef = useRef(null);
 
@@ -69,7 +71,7 @@ export default function AlternativesSearchBand() {
   const handleScrollSwaps = (direction) => {
     scrollRef.current?.scrollBy({
       left: direction * 280,
-      behavior: "smooth",
+      behavior: getScrollBehavior(),
     });
   };
 
@@ -88,14 +90,18 @@ export default function AlternativesSearchBand() {
             Find open source alternatives to paid software
           </h2>
 
-          <form onSubmit={handleSubmit} role="search" className="mt-7 text-left max-sm:mt-5">
+          <form
+            onSubmit={handleSubmit}
+            role="search"
+            className="mt-7 text-left max-sm:mt-5"
+          >
             <label htmlFor="global-search-band-q" className="sr-only">
               Search open source alternatives
             </label>
-            <div className="relative flex h-14 items-center rounded-xl border border-[#e5e7eb] bg-[#ffffff] transition-colors focus-within:border-[#15803d]/60 sm:h-16 dark:border-[#26292e] dark:bg-[#17191b] dark:focus-within:border-emerald-600">
+            <div className="relative flex h-14 items-center rounded-xl border border-[#e5e7eb] bg-[#ffffff] transition-colors focus-within:border-[#15803d] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#15803d] sm:h-16 dark:border-[#26292e] dark:bg-[#17191b] dark:focus-within:border-emerald-500 dark:focus-within:outline-emerald-400">
               <SearchIcon
                 size={18}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6b7280] dark:text-[#9ca3af]"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#4b5563] dark:text-[#9ca3af]"
               />
               <input
                 ref={inputRef}
@@ -124,6 +130,7 @@ export default function AlternativesSearchBand() {
         </div>
 
         <div
+          role="region"
           aria-label="Open source swaps"
           className="relative mx-auto mt-7 max-w-[1128px] sm:px-12 max-sm:mt-5"
         >
@@ -131,7 +138,10 @@ export default function AlternativesSearchBand() {
             ref={scrollRef}
             className="marquee-edge-fade overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <div className="githunt-marquee-track flex w-max items-center">
+            <div
+              className="githunt-marquee-track flex w-max items-center"
+              style={marqueePaused ? { animationPlayState: "paused" } : undefined}
+            >
               {[0, 1].map((dupIdx) => (
                 <ul
                   key={dupIdx}
@@ -148,7 +158,7 @@ export default function AlternativesSearchBand() {
                         tabIndex={dupIdx === 1 ? -1 : undefined}
                         className={buttonClass({ variant: "secondary" })}
                       >
-                        <span className="text-[#6b7280] dark:text-[#9ca3af]">
+                        <span className="text-[#4b5563] dark:text-[#9ca3af]">
                           {item.product}
                         </span>
                         <span className="sr-only"> to </span>
@@ -160,6 +170,7 @@ export default function AlternativesSearchBand() {
                           owner={item.owner}
                           ownerId={item.ownerId}
                           size={20}
+                          decorative
                           className="rounded"
                         />
                         <span className="text-[#111827] dark:text-[#f3f4f6]">
@@ -191,6 +202,34 @@ export default function AlternativesSearchBand() {
               className="absolute right-0 top-1/2 z-10 -translate-y-1/2"
             >
               <ChevronDownIcon size={14} className="-rotate-90" />
+            </Button>
+          </div>
+
+          <div className="mt-3 flex justify-center">
+            <Button
+              variant="ghost"
+              aria-pressed={marqueePaused}
+              onClick={() => setMarqueePaused((prev) => !prev)}
+              className="h-8 gap-1.5 px-3 text-xs text-[#4b5563] dark:text-[#9ca3af]"
+            >
+              <svg
+                aria-hidden="true"
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="shrink-0"
+              >
+                {marqueePaused ? (
+                  <path d="M8 5v14l11-7z" />
+                ) : (
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                )}
+              </svg>
+              <span>
+                {marqueePaused ? "Play" : "Pause"} marquee
+                <span className="sr-only"> of scrolling alternatives</span>
+              </span>
             </Button>
           </div>
         </div>

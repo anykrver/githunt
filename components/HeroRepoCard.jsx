@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import Button, { buttonClass } from "@/components/Button";
-import { BookmarkIcon, GitHubIcon, StarIcon } from "@/components/Icons";
+import { buttonClass } from "@/components/Button";
+import { StarIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import RankDeltaBadge from "@/components/RankDeltaBadge";
+import RepoActions from "@/components/RepoActions";
 import { useRepos } from "@/components/RepoProvider";
 import { getHeroHeadline } from "@/lib/catalogEngine";
 import {
@@ -18,7 +18,6 @@ import {
 } from "@/lib/repos";
 
 export default function HeroRepoCard({ repo }) {
-  const router = useRouter();
   const {
     referenceNowMs,
     settings,
@@ -36,7 +35,6 @@ export default function HeroRepoCard({ repo }) {
   const saved = isSaved(repo.repo);
   const isNew = isNewRepo(repo, referenceNowMs);
   const starsToday = getStarsToday(repo);
-  const githubUrl = `https://github.com/${repo.repo}`;
   const detailPath = getRepoPath(repo.repo);
 
   const headline = getHeroHeadline({
@@ -56,18 +54,7 @@ export default function HeroRepoCard({ repo }) {
   ).slice(0, 5);
 
   return (
-    <section
-      role="button"
-      tabIndex={0}
-      onClick={() => router.push(detailPath)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          router.push(detailPath);
-        }
-      }}
-      className="mb-4 cursor-pointer rounded-xl border border-[#ccebd6] bg-[#f4fbf6] p-5 transition-colors hover:border-[#a7dfc0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:border-[#233329] dark:bg-[#141a17] dark:hover:border-[#2f4738]"
-    >
+    <article className="relative mb-4 rounded-xl border border-[#ccebd6] bg-[#f4fbf6] p-5 transition-colors hover:border-[#a7dfc0] focus-within:border-[#15803d] dark:border-[#233329] dark:bg-[#141a17] dark:hover:border-[#2f4738] dark:focus-within:border-emerald-500">
       {/* Dynamic Top Hero Header */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -99,51 +86,34 @@ export default function HeroRepoCard({ repo }) {
       {/* Repo Identity + Save & GitHub on the same row */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <OwnerAvatar owner={owner} ownerId={repo.ownerId} size={48} />
+          <OwnerAvatar
+            owner={owner}
+            ownerId={repo.ownerId}
+            size={48}
+            eager
+            decorative
+          />
           <div className="min-w-0">
             <h2 className="truncate text-lg font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
-              {name}
+              <Link
+                href={detailPath}
+                className="surface-hit inline-flex min-h-6 items-center rounded-sm transition-colors hover:text-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400"
+              >
+                {name}
+              </Link>
             </h2>
-            <div className="truncate text-xs text-[#6b7280] dark:text-[#9ca3af]">
+            <div className="truncate text-xs text-[#4b5563] dark:text-[#9ca3af]">
               {owner}
             </div>
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-nowrap items-center gap-1.5">
-          <Button
-            variant="secondary"
-            active={saved}
-            icon
-            title={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleSaved(repo.repo);
-            }}
-            onKeyDown={(e) => e.stopPropagation()}
-            aria-pressed={saved}
-            aria-label={saved ? `Unsave ${repo.repo}` : `Save ${repo.repo}`}
-            className="max-sm:h-10 max-sm:w-10"
-          >
-            <BookmarkIcon size={14} filled={saved} />
-          </Button>
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={`Open ${repo.repo} on GitHub`}
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-            aria-label={`Open ${repo.repo} on GitHub (opens in a new tab)`}
-            className={buttonClass({
-              variant: "secondary",
-              icon: true,
-              className:
-                "max-sm:h-10 max-sm:w-10 hover:border-[#111827]/25 hover:text-[#111827] dark:hover:border-[#4b5563] dark:hover:text-[#f3f4f6]",
-            })}
-          >
-            <GitHubIcon size={15} />
-          </a>
+        <div className="relative z-10 flex shrink-0 flex-nowrap items-center gap-1.5">
+          <RepoActions
+            repoSlug={repo.repo}
+            saved={saved}
+            onToggleSave={toggleSaved}
+          />
         </div>
       </div>
 
@@ -154,9 +124,9 @@ export default function HeroRepoCard({ repo }) {
 
       {/* Form · Platform + Topic Chips */}
       {(formPlatform || (settings.showTopics && allTopics.length > 0)) && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-1.5">
           {formPlatform && (
-            <span className="mr-1 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]">
+            <span className="mr-1 text-xs font-medium text-[#4b5563] dark:text-[#9ca3af]">
               {formPlatform}
             </span>
           )}
@@ -165,12 +135,8 @@ export default function HeroRepoCard({ repo }) {
               <button
                 key={topic}
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSearchQuery(topic);
-                }}
-                onKeyDown={(e) => e.stopPropagation()}
-                className="rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 text-[11px] font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                onClick={() => setSearchQuery(topic)}
+                className="inline-flex min-h-6 items-center rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 py-0.5 text-[11px] font-medium text-[#4b5563] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
               >
                 {topic}
               </button>
@@ -179,17 +145,18 @@ export default function HeroRepoCard({ repo }) {
       )}
 
       {/* Metrics */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#4b5563] tabular-nums dark:text-[#9ca3af]">
         <span className="inline-flex items-center gap-1 text-[#111827] dark:text-[#f3f4f6]">
           <StarIcon size={13} filled className="text-[#ca8a04]" />
           <span>{formatNumber(repo.stars)}</span>
+          <span className="sr-only"> stars</span>
         </span>
         {settings.showStarsGained &&
           (starsToday > 0 || repo.starsThisWeek > 0) && (
             <>
               {starsToday > 0 && (
                 <>
-                  <span>·</span>
+                  <span aria-hidden="true">·</span>
                   <span className="text-[#15803d] dark:text-emerald-400">
                     +{formatNumber(starsToday)} today
                   </span>
@@ -197,7 +164,7 @@ export default function HeroRepoCard({ repo }) {
               )}
               {repo.starsThisWeek > 0 && (
                 <>
-                  <span>·</span>
+                  <span aria-hidden="true">·</span>
                   <span className="text-[#15803d] dark:text-emerald-400">
                     +{formatNumber(repo.starsThisWeek)} this week
                   </span>
@@ -208,16 +175,12 @@ export default function HeroRepoCard({ repo }) {
       </div>
 
       {/* Bottom Action Row */}
-      <div className="mt-4 flex items-center justify-between border-t border-[#ccebd6] pt-3 dark:border-[#233329]">
-        <Link
-          href={detailPath}
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-          className={buttonClass({ variant: "primary" })}
-        >
+      <div className="relative z-10 mt-4 flex items-center justify-between border-t border-[#ccebd6] pt-3 dark:border-[#233329]">
+        <Link href={detailPath} className={buttonClass({ variant: "primary" })}>
           Read more
+          <span className="sr-only"> about {repo.repo}</span>
         </Link>
       </div>
-    </section>
+    </article>
   );
 }

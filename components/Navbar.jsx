@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Button, { buttonClass } from "@/components/Button";
@@ -14,9 +15,12 @@ import {
   SunIcon,
 } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
-import SearchModal from "@/components/SearchModal";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+
+const SearchModal = dynamic(() => import("@/components/SearchModal"));
 
 const subscribeNoop = () => () => {};
+
 function getShortcutServerSnapshot() {
   return "Ctrl K";
 }
@@ -31,17 +35,21 @@ function getShortcutClientSnapshot() {
 
 export default function Navbar() {
   const {
+    pathname,
     theme,
     setTheme,
-    setSearchQuery,
+    resetView,
     setLeftDrawerOpen,
     setSettingsOpen,
     setNewsletterOpen,
-    setBrowseMode,
-    clearFilters,
   } = useRepos();
   const [searchOpen, setSearchOpen] = useState(false);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
+
+  const systemPrefersDark = useMediaQuery(
+    "(prefers-color-scheme: dark)",
+    false
+  );
 
   const shortcutLabel = useSyncExternalStore(
     subscribeNoop,
@@ -93,9 +101,9 @@ export default function Navbar() {
   }, []);
 
   const handleLogoClick = () => {
-    setBrowseMode("all");
-    clearFilters();
-    setSearchQuery("");
+    if (pathname === "/") {
+      resetView();
+    }
   };
 
   const handleToggleTheme = () => {
@@ -104,14 +112,11 @@ export default function Navbar() {
     } else if (theme === "light") {
       setTheme("dark");
     } else {
-      const prefersDark =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setTheme(prefersDark ? "light" : "dark");
+      setTheme(systemPrefersDark ? "light" : "dark");
     }
   };
 
-  const isDarkUi = theme === "dark";
+  const isDarkUi = theme === "dark" || (theme === "system" && systemPrefersDark);
 
   return (
     <>
@@ -132,7 +137,7 @@ export default function Navbar() {
               href="/"
               onClick={handleLogoClick}
               aria-label="Githunt home"
-              className="inline-flex shrink-0 items-center rounded-lg py-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30"
+              className="inline-flex shrink-0 items-center rounded-lg py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
             >
               <GithuntLogo size={26} />
             </Link>

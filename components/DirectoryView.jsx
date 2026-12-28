@@ -7,6 +7,8 @@ import {
   BeingDiscussedCard,
   CollectionDiscoveryCard,
 } from "@/components/DiscoveryCards";
+import ErrorBanner from "@/components/ErrorBanner";
+import HomeCollectionsSection from "@/components/HomeCollectionsSection";
 import FiltersPanel from "@/components/FiltersPanel";
 import HeroRepoCard from "@/components/HeroRepoCard";
 import HomeHero from "@/components/HomeHero";
@@ -17,9 +19,19 @@ import {
 } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 import RepoRow from "@/components/RepoRow";
-import { formatAreaLabel, formatSlugTitle } from "@/lib/repos";
+import {
+  resolveFeaturedCollections,
+  summarizeCollectionCard,
+} from "@/lib/collections";
+import { useClickOutside } from "@/hooks/useOverlay";
+import {
+  formatAreaLabel,
+  formatSlugTitle,
+  getLatestRepoDate,
+} from "@/lib/repos";
 
-const PAGE_SIZE = 50;
+const INITIAL_PAGE_SIZE = 10;
+const PAGE_STEP = 12;
 
 const BROWSE_TITLES = {
   all: "Explore",
@@ -41,6 +53,7 @@ export default function DirectoryView({
   initialLatestDate = null,
   initialAlternativesCount = 0,
   initialTopAlternatives = [],
+  initialFeaturedCollections = [],
 }) {
   const {
     repos,
@@ -48,6 +61,7 @@ export default function DirectoryView({
     syncedAt,
     loading,
     error,
+    retryLoad,
     settings,
     routeMode,
     effectiveBrowse,
@@ -55,7 +69,9 @@ export default function DirectoryView({
     browseCounts,
     effectiveArea,
     searchQuery,
+    setSearchQuery,
     sortBy,
+    sortOverride,
     availableSortOptions,
     setSortBy,
     filters,
@@ -69,27 +85,47 @@ export default function DirectoryView({
 
   const [sortSheetOpen, setSortSheetOpen] = useState(false);
   const sortSheetRef = useRef(null);
+  const sortButtonRef = useRef(null);
+  const sortOptionRefs = useRef([]);
+
+  useClickOutside(sortSheetOpen, sortSheetRef, () => setSortSheetOpen(false));
 
   useEffect(() => {
     if (!sortSheetOpen) return undefined;
-    const handleClickOutside = (event) => {
-      if (
-        sortSheetRef.current &&
-        !sortSheetRef.current.contains(event.target)
-      ) {
+    const selectedIdx = Math.max(
+      0,
+      availableSortOptions.findIndex((o) => o.value === sortBy)
+    );
+    const raf = window.requestAnimationFrame(() => {
+      sortOptionRefs.current[selectedIdx]?.focus();
+    });
+    const handleKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
         setSortSheetOpen(false);
+        sortButtonRef.current?.focus();
       }
     };
-    const handleKey = (event) => {
-      if (event.key === "Escape") setSortSheetOpen(false);
-    };
-    window.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("keydown", handleKey);
     return () => {
-      window.removeEventListener("mousedown", handleClickOutside);
+      window.cancelAnimationFrame(raf);
       window.removeEventListener("keydown", handleKey);
     };
-  }, [sortSheetOpen]);
+  }, [sortSheetOpen, availableSortOptions, sortBy]);
+
+  const handleSortOptionKeyDown = (event, idx) => {
+    const last = availableSortOptions.length - 1;
+    let next = null;
+    if (event.key === "ArrowDown") next = idx === last ? 0 : idx + 1;
+    else if (event.key === "ArrowUp") next = idx === 0 ? last : idx - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = last;
+
+    if (next !== null) {
+      event.preventDefault();
+      sortOptionRefs.current[next]?.focus();
+    }
+  };
 
   const filterKey = JSON.stringify({
     routeMode,
@@ -103,19 +139,14 @@ export default function DirectoryView({
 
   const [pagination, setPagination] = useState({
     key: filterKey,
-    count: PAGE_SIZE,
+    count: INITIAL_PAGE_SIZE,
   });
   const visibleCount =
-    pagination.key === filterKey ? pagination.count : PAGE_SIZE;
+    pagination.key === filterKey ? pagination.count : INITIAL_PAGE_SIZE;
 
   const latestDate = useMemo(() => {
     if (syncedAt) return String(syncedAt).slice(0, 10);
-    let maxDate = "";
-    for (const r of repos) {
-      const d = (r.pushedAt || r.firstSeen || "").slice(0, 10);
-      if (d > maxDate) maxDate = d;
-    }
-    return maxDate || initialLatestDate || "recently";
+    return getLatestRepoDate(repos) || initialLatestDate || "recently";
   }, [repos, syncedAt, initialLatestDate]);
 
   const hasInitialRepos = Array.isArray(initialRepos) && initialRepos.length > 0;
@@ -127,10 +158,10 @@ export default function DirectoryView({
   const remainingRepos = visibleRepos.slice(1);
 
   const rowChunks = [];
-  for (let i = 0; i < remainingRepos.length; i += 6) {
+  for (let i = 0; i < remainingRepos.length; i += 3) {
     rowChunks.push({
       startRank: i + 2,
-      items: remainingRepos.slice(i, i + 6),
+      items: remainingRepos.slice(i, i + 3),
     });
   }
 
@@ -180,6 +211,10 @@ export default function DirectoryView({
       : `${filteredRepos.length.toLocaleString()} repos · updated ${latestDate}`;
 
   const activeChips = [
+    searchQuery.trim() && {
+      key: "__search__",
+      label: `Search: ${searchQuery.trim()}`,
+    },
     filters.subarea && {
       key: "subarea",
       label: `Subarea: ${formatSlugTitle(filters.subarea)}`,
@@ -214,8 +249,25 @@ export default function DirectoryView({
     },
   ].filter(Boolean);
 
+  const featuredCollections = useMemo(() => {
+    if (
+      Array.isArray(initialFeaturedCollections) &&
+      initialFeaturedCollections.length > 0
+    ) {
+      return initialFeaturedCollections;
+    }
+    if (!Array.isArray(repos) || repos.length === 0) return [];
+    return resolveFeaturedCollections(repos).map(summarizeCollectionCard);
+  }, [initialFeaturedCollections, repos]);
+
+  const showHomeCollections =
+    isHomepage &&
+    !searchQuery &&
+    activeFilterCount === 0 &&
+    featuredCollections.length > 0;
+
   return (
-    <main className="w-full flex-1">
+    <main id="main-content" tabIndex={-1} className="w-full flex-1 focus:outline-none">
       {isHomepage && (
         <HomeHero
           initialTotalCount={initialTotalCount || 0}
@@ -276,6 +328,7 @@ export default function DirectoryView({
                     key={tab.id}
                     variant="secondary"
                     active={active}
+                    aria-pressed={active}
                     onClick={() => setBrowseMode(tab.id)}
                   >
                     <span>{tab.label}</span>
@@ -285,7 +338,13 @@ export default function DirectoryView({
                         className="inline-block h-3 w-7 animate-pulse rounded bg-[#e5e7eb] dark:bg-[#26292e]"
                       />
                     ) : (
-                      <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                      <span
+                        className={`font-mono text-[11px] tabular-nums ${
+                          active
+                            ? "text-[#15803d] dark:text-emerald-400"
+                            : "text-[#4b5563] dark:text-[#9ca3af]"
+                        }`}
+                      >
                         {tab.count.toLocaleString()}
                       </span>
                     )}
@@ -297,10 +356,15 @@ export default function DirectoryView({
 
           {/* Inline Subarea Pills when an Area is active */}
           {effectiveArea && facetOptions.subareas.length > 0 && (
-            <div className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              role="group"
+              aria-label="Subarea filters"
+              className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
               <Button
                 variant="secondary"
                 active={!filters.subarea}
+                aria-pressed={!filters.subarea}
                 onClick={() => setFilter("subarea", "")}
               >
                 All {formatAreaLabel(effectiveArea)}
@@ -313,12 +377,19 @@ export default function DirectoryView({
                     key={sub.value}
                     variant="secondary"
                     active={subActive}
+                    aria-pressed={subActive}
                     onClick={() =>
                       setFilter("subarea", subActive ? "" : sub.value)
                     }
                   >
                     {formatSlugTitle(sub.value)}{" "}
-                    <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        subActive
+                          ? "text-[#15803d] dark:text-emerald-400"
+                          : "text-[#4b5563] dark:text-[#9ca3af]"
+                      }`}
+                    >
                       {sub.count}
                     </span>
                   </Button>
@@ -332,15 +403,17 @@ export default function DirectoryView({
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative" ref={sortSheetRef}>
                 <Button
+                  ref={sortButtonRef}
                   variant="secondary"
                   onClick={() => setSortSheetOpen((prev) => !prev)}
                   aria-expanded={sortSheetOpen}
+                  aria-haspopup="true"
                 >
-                  <span className="text-[#6b7280] dark:text-[#9ca3af]">
+                  <span className="text-[#4b5563] dark:text-[#9ca3af]">
                     Sort:
                   </span>
                   <span className="font-semibold">{activeSortLabel}</span>
-                  <ChevronDownIcon size={12} className="text-[#6b7280]" />
+                  <ChevronDownIcon size={12} className="text-[#4b5563] dark:text-[#9ca3af]" />
                 </Button>
 
                 {sortSheetOpen && (
@@ -349,21 +422,28 @@ export default function DirectoryView({
                     aria-label="Sort repositories"
                     className="absolute left-0 z-30 mt-1.5 w-56 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg dark:border-[#26292e] dark:bg-[#17191b]"
                   >
-                    {availableSortOptions.map((option) => {
+                    {availableSortOptions.map((option, idx) => {
                       const selected = sortBy === option.value;
                       return (
-                        <Button
+                        <button
                           key={option.value}
-                          variant="ghost"
-                          active={selected}
-                          align="between"
+                          ref={(el) => {
+                            sortOptionRefs.current[idx] = el;
+                          }}
+                          type="button"
                           role="radio"
                           aria-checked={selected}
+                          onKeyDown={(e) => handleSortOptionKeyDown(e, idx)}
                           onClick={() => {
                             setSortBy(option.value);
                             setSortSheetOpen(false);
+                            sortButtonRef.current?.focus();
                           }}
-                          className="w-full"
+                          className={`inline-flex h-9 w-full shrink-0 items-center justify-between gap-1.5 rounded-lg px-3.5 font-sans text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 ${
+                            selected
+                              ? "bg-[#eef7f1] text-[#15803d] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-[#1f3327]"
+                              : "bg-transparent text-[#374151] hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#d1d5db] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
+                          }`}
                         >
                           <span>{option.label}</span>
                           <span
@@ -378,7 +458,7 @@ export default function DirectoryView({
                               <span className="h-1.5 w-1.5 rounded-full bg-[#15803d] dark:bg-emerald-400" />
                             )}
                           </span>
-                        </Button>
+                        </button>
                       );
                     })}
                   </div>
@@ -390,6 +470,7 @@ export default function DirectoryView({
                 active={filtersOpen || activeFilterCount > 0}
                 onClick={() => setFiltersOpen((prev) => !prev)}
                 aria-expanded={filtersOpen}
+                aria-controls="repository-filters-panel"
               >
                 <SlidersIcon size={14} />
                 <span>Filters</span>
@@ -405,9 +486,14 @@ export default function DirectoryView({
                   key={chip.key}
                   variant="secondary"
                   active
-                  onClick={() => setFilter(chip.key, "")}
+                  aria-label={`Remove filter: ${chip.label}`}
+                  onClick={() =>
+                    chip.key === "__search__"
+                      ? setSearchQuery("")
+                      : setFilter(chip.key, "")
+                  }
                 >
-                  <span>{chip.label}</span>
+                  <span className="max-w-[200px] truncate">{chip.label}</span>
                   <CloseIcon size={12} />
                 </Button>
               ))}
@@ -415,7 +501,10 @@ export default function DirectoryView({
 
             {(activeFilterCount > 0 ||
               searchQuery ||
-              (routeMode === "all" && effectiveBrowse !== "all")) && (
+              (routeMode === "all" && effectiveBrowse !== "all") ||
+              (routeMode === "trending" &&
+                sortOverride &&
+                sortOverride !== "trending")) && (
               <Button variant="ghost" onClick={resetView}>
                 Reset view
               </Button>
@@ -426,10 +515,11 @@ export default function DirectoryView({
 
           {/* Error State (only shown when no cached/SSR fallback repos are available) */}
           {error && !loading && !usingFallbackRepos && !heroRepo && (
-            <div className="rounded-xl border border-rose-300 bg-rose-50 p-5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
-              <p className="font-semibold">Unable to load repository catalog</p>
-              <p className="mt-1">{error}</p>
-            </div>
+            <ErrorBanner
+              title="Unable to load repository catalog"
+              message={error}
+              onRetry={retryLoad}
+            />
           )}
 
           {/* Loading Skeleton (only shown when no SSR fallback repos exist) */}
@@ -461,6 +551,20 @@ export default function DirectoryView({
                   ? "Save any repository to bookmark it here"
                   : "Try adjusting your search or filter selections"}
               </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                {effectiveBrowse === "saved" && !searchQuery && activeFilterCount === 0 ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setBrowseMode("all", { resetFilters: true })}
+                  >
+                    Explore repositories
+                  </Button>
+                ) : (
+                  <Button variant="secondary" onClick={resetView}>
+                    Reset view
+                  </Button>
+                )}
+              </div>
             </div>
           )}
 
@@ -508,7 +612,7 @@ export default function DirectoryView({
                     onClick={() =>
                       setPagination({
                         key: filterKey,
-                        count: visibleCount + PAGE_SIZE,
+                        count: visibleCount + PAGE_STEP,
                       })
                     }
                   >
@@ -523,15 +627,32 @@ export default function DirectoryView({
         </div>
 
         {/* Right Rail Discovery Cards on Desktop (xl+) */}
-        {settings.showDiscoveryCards && !loading && !error && (
-          <aside className="hidden space-y-4 xl:block xl:w-[320px] xl:shrink-0">
-            <AlternativesDiscoveryCard />
-            <BeingDiscussedCard />
-            <CollectionDiscoveryCard />
+        {settings.showDiscoveryCards && !error && (
+          <aside
+            aria-label="Discovery highlights"
+            className="hidden space-y-4 xl:block xl:w-[320px] xl:shrink-0"
+          >
+            {loading ? (
+              <>
+                <div className="h-[248px] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+                <div className="h-[260px] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+                <div className="h-[196px] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+              </>
+            ) : (
+              <>
+                <AlternativesDiscoveryCard />
+                <BeingDiscussedCard />
+                <CollectionDiscoveryCard />
+              </>
+            )}
           </aside>
         )}
         </div>
       </div>
+
+      {showHomeCollections && (
+        <HomeCollectionsSection collections={featuredCollections} />
+      )}
     </main>
   );
 }

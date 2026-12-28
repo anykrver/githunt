@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Button from "@/components/Button";
 import { CheckIcon, CopyIcon } from "@/components/Icons";
+import { useClipboard } from "@/hooks/useClipboard";
 
 export default function CodeSnippetCard({
   code,
@@ -11,26 +11,13 @@ export default function CodeSnippetCard({
   label = "Code snippet",
   className = "",
 }) {
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
+  const { copiedKey, copy } = useClipboard(1800);
+  const copied = copiedKey === "snippet";
 
   if (!code) return null;
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      // ignore clipboard errors when blocked in headless environments
-    }
-    setCopied(true);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setCopied(false), 1800);
+  const handleCopy = () => {
+    void copy(code, "snippet");
   };
 
   return (
@@ -38,7 +25,7 @@ export default function CodeSnippetCard({
       className={`overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] ${className}`}
     >
       <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-1.5 dark:border-[#26292e]">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4b5563] dark:text-[#9ca3af]">
           {language}
         </span>
         <div className="flex items-center gap-2">
@@ -60,7 +47,7 @@ export default function CodeSnippetCard({
         <pre
           tabIndex={0}
           aria-label={`${label} (${language}), scrollable`}
-          className="min-w-0 overflow-x-auto rounded font-mono text-[13px] leading-6 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:text-[#f3f4f6]"
+          className="min-w-0 overflow-x-auto rounded font-mono text-[13px] leading-6 text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
         >
           <code>{code}</code>
         </pre>

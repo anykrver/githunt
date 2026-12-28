@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useCallback, useRef } from "react";
 import Button, { buttonClass } from "@/components/Button";
 import GithuntLogo from "@/components/GithuntLogo";
 import {
@@ -36,6 +36,7 @@ import {
 } from "@/components/Icons";
 import { useRepos } from "@/components/RepoProvider";
 import { formatSlugTitle } from "@/lib/repos";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 
 const AREA_ICONS = {
   ai: CpuIcon,
@@ -59,6 +60,40 @@ const ICON_SLOT_CLASS = "flex h-4 w-4 shrink-0 items-center justify-center";
 const MUTED_ICON_CLASS = "text-[#6b7280] dark:text-[#9ca3af]";
 const ACTIVE_ICON_CLASS = "text-[#15803d] dark:text-emerald-400";
 
+function FacetDotItem({ label, count, active, onClick }) {
+  return (
+    <li>
+      <Button
+        variant="ghost"
+        active={active}
+        align="between"
+        onClick={onClick}
+        className="w-full"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span className={ICON_SLOT_CLASS} aria-hidden="true">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                active
+                  ? "bg-[#15803d] dark:bg-emerald-400"
+                  : "bg-[#9ca3af] dark:bg-[#6b7280]"
+              }`}
+            />
+          </span>
+          <span className="truncate">{label}</span>
+        </span>
+        <span
+          className={`font-mono text-[11px] tabular-nums ${
+            active ? ACTIVE_ICON_CLASS : MUTED_ICON_CLASS
+          }`}
+        >
+          {count.toLocaleString()}
+        </span>
+      </Button>
+    </li>
+  );
+}
+
 export default function LeftDrawer() {
   const router = useRouter();
   const {
@@ -74,25 +109,23 @@ export default function LeftDrawer() {
     globalAreas,
     filters,
     setFilter,
-    clearFilters,
+    selectFacetExclusive,
     settings,
     setNewsletterOpen,
     setSettingsOpen,
   } = useRepos();
 
-  useEffect(() => {
-    if (!leftDrawerOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setLeftDrawerOpen(false);
-    };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [leftDrawerOpen, setLeftDrawerOpen]);
+  const dialogRef = useRef(null);
+  const closeDrawer = useCallback(
+    () => setLeftDrawerOpen(false),
+    [setLeftDrawerOpen]
+  );
+
+  useDialogFocus({
+    open: leftDrawerOpen,
+    containerRef: dialogRef,
+    onClose: closeDrawer,
+  });
 
   if (!leftDrawerOpen) return null;
 
@@ -138,7 +171,6 @@ export default function LeftDrawer() {
   ];
 
   const handleBrowseSelect = (modeId) => {
-    clearFilters();
     setLeftDrawerOpen(false);
     if (modeId === "trending") {
       router.push("/trending");
@@ -149,17 +181,17 @@ export default function LeftDrawer() {
       return;
     }
     if (modeId === "collections") {
-      router.push("/?col=all");
+      router.push("/collections");
       return;
     }
-    setBrowseMode(modeId);
     if (pathname !== "/") {
       router.push(modeId === "all" ? "/" : `/?f=${encodeURIComponent(modeId)}`);
+      return;
     }
+    setBrowseMode(modeId, { resetFilters: true });
   };
 
   const handleAreaSelect = (areaSlug) => {
-    clearFilters();
     setLeftDrawerOpen(false);
     router.push(`/area/${encodeURIComponent(areaSlug)}`);
   };
@@ -170,14 +202,8 @@ export default function LeftDrawer() {
   };
 
   const handleFacetSelect = (key, value) => {
-    clearFilters();
-    setBrowseMode("all");
-    setFilter(key, value);
     setLeftDrawerOpen(false);
-    if (pathname !== "/") {
-      const paramKey = key === "worksWith" ? "worksWith" : key;
-      router.push(`/?${paramKey}=${encodeURIComponent(value)}`);
-    }
+    selectFacetExclusive(key, value);
   };
 
   const sidebarSectionTitle =
@@ -193,11 +219,13 @@ export default function LeftDrawer() {
       role="dialog"
       aria-modal="true"
       aria-label="Navigation drawer"
-      onClick={() => setLeftDrawerOpen(false)}
+      onClick={closeDrawer}
     >
-      <aside
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-[280px] flex-col overflow-y-auto border-r border-[#e5e7eb] bg-[#ffffff] text-[#111827] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
+        className="flex h-full w-full max-w-[280px] flex-col overflow-y-auto border-r border-[#e5e7eb] bg-[#ffffff] text-[#111827] focus:outline-none dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
       >
         {/* Drawer Header with Githunt Logo */}
         <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-3 dark:border-[#26292e]">
@@ -213,7 +241,7 @@ export default function LeftDrawer() {
           </Button>
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+        <nav aria-label="Main navigation" className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
           {/* Browse Section */}
           <section aria-labelledby="drawer-browse-heading">
             <h2
@@ -236,6 +264,7 @@ export default function LeftDrawer() {
                       variant="ghost"
                       active={isActive}
                       align="between"
+                      aria-current={isActive ? "page" : undefined}
                       onClick={() => handleBrowseSelect(item.id)}
                       className="w-full"
                     >
@@ -282,81 +311,39 @@ export default function LeftDrawer() {
               {sidebarSectionTitle}
             </h2>
             <ul className="space-y-1">
+              {loading &&
+                ((settings.sidebarShows === "areas" && globalAreas.length === 0) ||
+                  (settings.sidebarShows === "forms" &&
+                    facetOptions.forms.length === 0) ||
+                  (settings.sidebarShows === "worksWith" &&
+                    facetOptions.worksWith.length === 0)) &&
+                Array.from({ length: 6 }).map((_, idx) => (
+                  <li key={idx} className="px-3.5 py-2" aria-hidden="true">
+                    <div className="h-4 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                  </li>
+                ))}
+
               {settings.sidebarShows === "forms" &&
-                facetOptions.forms.map((f) => {
-                  const active = filters.form === f.value;
-                  return (
-                    <li key={f.value}>
-                      <Button
-                        variant="ghost"
-                        active={active}
-                        align="between"
-                        onClick={() => handleFacetSelect("form", f.value)}
-                        className="w-full"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span className={ICON_SLOT_CLASS} aria-hidden="true">
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                active
-                                  ? "bg-[#15803d] dark:bg-emerald-400"
-                                  : "bg-[#9ca3af] dark:bg-[#6b7280]"
-                              }`}
-                            />
-                          </span>
-                          <span className="truncate">
-                            {formatSlugTitle(f.value)}
-                          </span>
-                        </span>
-                        <span
-                          className={`font-mono text-[11px] tabular-nums ${
-                            active ? ACTIVE_ICON_CLASS : MUTED_ICON_CLASS
-                          }`}
-                        >
-                          {f.count.toLocaleString()}
-                        </span>
-                      </Button>
-                    </li>
-                  );
-                })}
+                facetOptions.forms.map((f) => (
+                  <FacetDotItem
+                    key={f.value}
+                    label={formatSlugTitle(f.value)}
+                    count={f.count}
+                    active={filters.form === f.value}
+                    onClick={() => handleFacetSelect("form", f.value)}
+                  />
+                ))}
 
               {settings.sidebarShows === "worksWith" &&
-                facetOptions.worksWith.slice(0, 20).map((w) => {
-                  const active = filters.worksWith === w.value;
-                  return (
-                    <li key={w.value}>
-                      <Button
-                        variant="ghost"
-                        active={active}
-                        align="between"
-                        onClick={() => handleFacetSelect("worksWith", w.value)}
-                        className="w-full"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span className={ICON_SLOT_CLASS} aria-hidden="true">
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                active
-                                  ? "bg-[#15803d] dark:bg-emerald-400"
-                                  : "bg-[#9ca3af] dark:bg-[#6b7280]"
-                              }`}
-                            />
-                          </span>
-                          <span className="truncate">
-                            {formatSlugTitle(w.value)}
-                          </span>
-                        </span>
-                        <span
-                          className={`font-mono text-[11px] tabular-nums ${
-                            active ? ACTIVE_ICON_CLASS : MUTED_ICON_CLASS
-                          }`}
-                        >
-                          {w.count.toLocaleString()}
-                        </span>
-                      </Button>
-                    </li>
-                  );
-                })}
+                facetOptions.worksWith.slice(0, 20).map((w) => (
+                  <FacetDotItem
+                    key={w.value}
+                    label={formatSlugTitle(w.value)}
+                    count={w.count}
+                    active={filters.worksWith === w.value}
+                    onClick={() => handleFacetSelect("worksWith", w.value)}
+                  />
+                ))}
 
               {settings.sidebarShows === "areas" &&
                 globalAreas.map((area) => {
@@ -504,6 +491,7 @@ export default function LeftDrawer() {
                 <Link
                   href="/sitemap"
                   onClick={() => setLeftDrawerOpen(false)}
+                  aria-current={pathname === "/sitemap" ? "page" : undefined}
                   className={buttonClass({
                     variant: "ghost",
                     active: pathname === "/sitemap",
@@ -531,6 +519,7 @@ export default function LeftDrawer() {
                 <Link
                   href="/privacy"
                   onClick={() => setLeftDrawerOpen(false)}
+                  aria-current={pathname === "/privacy" ? "page" : undefined}
                   className={buttonClass({
                     variant: "ghost",
                     active: pathname === "/privacy",
@@ -555,8 +544,8 @@ export default function LeftDrawer() {
               </li>
             </ul>
           </section>
-        </div>
-      </aside>
+        </nav>
+      </div>
     </div>
   );
 }

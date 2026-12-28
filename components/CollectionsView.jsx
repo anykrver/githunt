@@ -2,15 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import Breadcrumb from "@/components/Breadcrumb";
 import { buttonClass } from "@/components/Button";
-import {
-  ArrowRightIcon,
-  CloseIcon,
-  LayersIcon,
-  SearchIcon,
-} from "@/components/Icons";
+import { ArrowRightIcon, LayersIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
+import SearchFilterInput from "@/components/SearchFilterInput";
 import { resolveCollections } from "@/lib/collections";
 import {
   formatCompactNumber,
@@ -73,44 +70,17 @@ export default function CollectionsView({
     );
 
     return (
-      <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
-        {/* Breadcrumb */}
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-8 flex flex-wrap items-center gap-3"
-        >
-          <Link
-            href="/?col=all"
-            className={buttonClass({ variant: "secondary", className: "shrink-0" })}
-          >
-            <span aria-hidden="true">←</span>
-            <span>All collections</span>
-          </Link>
-
-          <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#4b5563] dark:text-[#9ca3af]">
-            <li>
-              <Link
-                href="/"
-                className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
-              >
-                Home
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li>
-              <Link
-                href="/?col=all"
-                className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
-              >
-                Collections
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li className="truncate font-medium text-[#111827] dark:text-[#f3f4f6]">
-              {activeCollection.title}
-            </li>
-          </ol>
-        </nav>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
+        <Breadcrumb
+          backLabel="All collections"
+          backHref="/collections"
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Collections", href: "/collections" },
+            { label: activeCollection.title },
+          ]}
+          className="mb-8"
+        />
 
         {/* Collection Header */}
         <header className="mb-6 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
@@ -241,7 +211,7 @@ export default function CollectionsView({
 
         <div className="mt-6">
           <Link
-            href="/?col=all"
+            href="/collections"
             className="text-xs font-medium text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
           >
             ← Browse all {collections.length} collections
@@ -253,7 +223,7 @@ export default function CollectionsView({
 
   // All Collections directory view (/?col=all)
   return (
-    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
       {/* Back navigation */}
       <div className="mb-5 flex items-center">
         <Link
@@ -283,33 +253,38 @@ export default function CollectionsView({
       </header>
 
       {/* Filter bar */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="relative min-w-[240px] flex-1 max-w-md">
-          <SearchIcon
-            size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#4b5563] dark:text-[#9ca3af]"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter collections or tools"
-            aria-label="Filter collections"
-            className="h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#ffffff] pr-9 pl-9 text-xs text-[#111827] placeholder:text-[#6b7280] transition-colors focus:border-[#15803d]/60 focus:ring-2 focus:ring-[#15803d]/20 focus:outline-none dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-600"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear filter"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
-            >
-              <CloseIcon size={14} />
-            </button>
-          )}
+      {normalizedCol && normalizedCol !== "all" && !activeCollection && (
+        <div
+          role="status"
+          className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          <span>
+            No collection found for{" "}
+            <strong className="font-mono">{colParam}</strong>. Showing all{" "}
+            {collections.length} collections below.
+          </span>
+          <Link
+            href="/collections"
+            className="font-medium underline hover:opacity-80"
+          >
+            Dismiss
+          </Link>
         </div>
+      )}
 
-        <span className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <SearchFilterInput
+          value={query}
+          onChange={setQuery}
+          placeholder="Filter collections or tools"
+          ariaLabel="Filter collections"
+        />
+
+        <span
+          role="status"
+          aria-live="polite"
+          className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]"
+        >
           {filteredCollections.length} of {collections.length} collections
         </span>
       </div>
@@ -340,8 +315,8 @@ export default function CollectionsView({
             return (
               <Link
                 key={col.id}
-                href={`/?col=${encodeURIComponent(col.id)}`}
-                className="group flex h-full flex-col justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23]"
+                href={`/collections?col=${encodeURIComponent(col.id)}`}
+                className="group flex h-full flex-col justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23] dark:focus-visible:outline-emerald-400"
               >
                 <div>
                   <h2 className="text-[15px] font-semibold leading-6 tracking-normal text-[#111827] transition-colors group-hover:text-[#15803d] dark:text-[#f3f4f6] dark:group-hover:text-emerald-400">
@@ -360,6 +335,7 @@ export default function CollectionsView({
                         owner={splitRepoName(pick.repo.repo).owner}
                         ownerId={pick.repo.ownerId}
                         size={26}
+                        decorative
                         className="rounded-md"
                       />
                     ))}

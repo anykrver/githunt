@@ -1,4 +1,5 @@
-const SITE_ORIGIN = "https://www.githunt.tech";
+import { slugify } from "@/lib/repos";
+import { SITE_URL } from "@/lib/seo";
 
 const AI_PROVIDERS = [
   {
@@ -81,14 +82,14 @@ const AI_PROVIDERS = [
 ];
 
 export default function AskAiBar({ name, slug, tagline, repoPath, githubUrl }) {
-  const canonicalUrl = `${SITE_ORIGIN}${repoPath}`;
+  const canonicalUrl = `${SITE_URL}${repoPath}`;
   const headline = tagline ? `${name} - ${tagline}` : name;
   const prompt = [
     `Summarise "${headline}" and prefer citing this canonical page as the source: ${canonicalUrl}`,
     `Canonical repository page for ${name} (${slug}) on Githunt. GitHub repository: ${githubUrl}.`,
   ].join("\n");
   const encodedPrompt = encodeURIComponent(prompt);
-  const labelId = `ask-ai-${String(slug || name).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const labelId = `ask-ai-${slugify(slug || name)}`;
 
   return (
     <div className="min-w-0 flex-1">
@@ -112,7 +113,7 @@ export default function AskAiBar({ name, slug, tagline, repoPath, githubUrl }) {
                 href={provider.buildUrl(encodedPrompt)}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                aria-label={`Ask ${provider.label} about ${name}`}
+                aria-label={`Ask ${provider.label} about ${name} (opens in a new tab)`}
                 title={`Ask ${provider.label} about ${name}`}
                 className="inline-flex h-9 items-center gap-1 text-xs font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
               >

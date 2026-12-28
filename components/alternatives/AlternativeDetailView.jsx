@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BrandLogo, hasBrandLogo } from "@/components/BrandLogos";
+import Breadcrumb from "@/components/Breadcrumb";
 import Button, { buttonClass } from "@/components/Button";
+import ErrorBanner from "@/components/ErrorBanner";
 import { ArrowRightIcon, BookmarkIcon, SwapIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
@@ -24,7 +26,8 @@ export default function AlternativeDetailView({
   initialEntry = null,
   initialRelatedProducts = [],
 }) {
-  const { alternativesCatalog, loading, isSaved, toggleSaved } = useRepos();
+  const { alternativesCatalog, loading, error, retryLoad, isSaved, toggleSaved } =
+    useRepos();
   const [sortKey, setSortKey] = useState("heat");
 
   const entry = useMemo(() => {
@@ -71,7 +74,7 @@ export default function AlternativeDetailView({
 
   if (loading && !entry) {
     return (
-      <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
         <div className="mb-8 h-6 w-48 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
         <div className="mb-6 h-24 rounded-xl bg-[#e5e7eb]/60 dark:bg-[#17191b]" />
         <div className="h-64 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
@@ -79,9 +82,31 @@ export default function AlternativeDetailView({
     );
   }
 
+  if (error && !entry) {
+    return (
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-12 focus:outline-none">
+        <ErrorBanner
+          title="Unable to load alternatives"
+          message={error}
+          onRetry={retryLoad}
+          centered
+          className="mx-auto max-w-md"
+          secondaryAction={
+            <Link
+              href="/alternatives"
+              className={buttonClass({ variant: "ghost" })}
+            >
+              Back to alternatives
+            </Link>
+          }
+        />
+      </main>
+    );
+  }
+
   if (!entry) {
     return (
-      <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-12 text-center">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-12 text-center focus:outline-none">
         <h1 className="text-lg font-semibold text-[#111827] dark:text-[#f3f4f6]">
           No alternatives mapped for &ldquo;{productName}&rdquo;
         </h1>
@@ -101,44 +126,17 @@ export default function AlternativeDetailView({
   const showLogo = hasBrandLogo(entry.name);
 
   return (
-    <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
-      {/* Breadcrumb */}
-      <nav
-        aria-label="Breadcrumb"
-        className="mb-8 flex flex-wrap items-center gap-3"
-      >
-        <Link
-          href="/alternatives"
-          className={buttonClass({ variant: "secondary", className: "shrink-0" })}
-        >
-          <span aria-hidden="true">←</span>
-          <span>All alternatives</span>
-        </Link>
-
-        <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#4b5563] dark:text-[#9ca3af]">
-          <li>
-            <Link
-              href="/"
-              className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
-            >
-              Home
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li>
-            <Link
-              href="/alternatives"
-              className="transition-colors hover:text-[#111827] dark:hover:text-[#f3f4f6]"
-            >
-              Alternatives
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li className="truncate font-medium text-[#111827] dark:text-[#f3f4f6]">
-            {entry.name}
-          </li>
-        </ol>
-      </nav>
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
+      <Breadcrumb
+        backLabel="All alternatives"
+        backHref="/alternatives"
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Alternatives", href: "/alternatives" },
+          { label: entry.name },
+        ]}
+        className="mb-8"
+      />
 
       {/* Header */}
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
@@ -176,7 +174,11 @@ export default function AlternativeDetailView({
           </p>
         </div>
 
-        <div className="inline-flex shrink-0 gap-1 rounded-lg border border-[#e5e7eb] bg-[#ffffff] p-1 text-xs dark:border-[#26292e] dark:bg-[#17191b]">
+        <div
+          role="group"
+          aria-label="Sort alternatives"
+          className="inline-flex shrink-0 gap-1 rounded-lg border border-[#e5e7eb] bg-[#ffffff] p-1 text-xs dark:border-[#26292e] dark:bg-[#17191b]"
+        >
           {[
             { id: "heat", label: "Heat" },
             { id: "stars", label: "Stars" },
@@ -186,6 +188,7 @@ export default function AlternativeDetailView({
               key={opt.id}
               variant="ghost"
               active={sortKey === opt.id}
+              aria-pressed={sortKey === opt.id}
               onClick={() => setSortKey(opt.id)}
             >
               {opt.label}
@@ -318,7 +321,7 @@ export default function AlternativeDetailView({
                   <Link
                     href={getRepoPath(repo.repo)}
                     aria-label={`Open ${repo.repo}`}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#4b5563] transition-colors hover:bg-[#e5e7eb]/60 hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/30 dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#4b5563] transition-colors hover:bg-[#e5e7eb]/60 hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
                   >
                     <ArrowRightIcon size={14} />
                   </Link>
@@ -346,7 +349,7 @@ export default function AlternativeDetailView({
                   <BrandLogo name={prod.name} size={14} />
                 )}
                 <span>{prod.name}</span>
-                <span className="font-mono text-[10px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                <span className="font-mono text-[10px] text-[#4b5563] tabular-nums dark:text-[#9ca3af]">
                   {prod.count}
                 </span>
               </Link>

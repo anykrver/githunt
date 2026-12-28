@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import Button, { buttonClass } from "@/components/Button";
 import { CloseIcon, GitHubIcon } from "@/components/Icons";
+import Modal from "@/components/Modal";
 import { useRepos } from "@/components/RepoProvider";
-
-const SUBMISSIONS_KEY = "githunt:submitted_repos:v1";
+import {
+  readLocalStorageJson,
+  STORAGE_KEYS,
+  writeLocalStorageJson,
+} from "@/lib/storage";
 
 function parseGitHubRepo(input) {
   const trimmed = String(input || "").trim();
@@ -33,23 +37,13 @@ export default function SubmitRepoModal() {
   const [note, setNote] = useState("");
   const [formError, setFormError] = useState("");
   const [submittedSlug, setSubmittedSlug] = useState("");
+  const errorId = useId();
 
-  useEffect(() => {
-    if (!submitRepoOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setSubmitRepoOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [submitRepoOpen, setSubmitRepoOpen]);
-
-  if (!submitRepoOpen) return null;
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setFormError("");
     setSubmittedSlug("");
     setSubmitRepoOpen(false);
-  };
+  }, [setSubmitRepoOpen]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -68,15 +62,9 @@ export default function SubmitRepoModal() {
       submittedAt: new Date().toISOString(),
     };
 
-    try {
-      const existing = JSON.parse(
-        window.localStorage.getItem(SUBMISSIONS_KEY) || "[]"
-      );
-      const next = Array.isArray(existing) ? [entry, ...existing] : [entry];
-      window.localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore storage errors
-    }
+    const existing = readLocalStorageJson(STORAGE_KEYS.submittedRepos, []);
+    const next = Array.isArray(existing) ? [entry, ...existing] : [entry];
+    writeLocalStorageJson(STORAGE_KEYS.submittedRepos, next);
 
     setFormError("");
     setSubmittedSlug(parsed);
@@ -103,20 +91,21 @@ export default function SubmitRepoModal() {
     `Submit repo: ${submittedSlug}`
   )}&body=${issueBody}`;
 
+  const fieldClass =
+    "mt-1 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#4b5563] focus:border-[#15803d] focus:bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-500 dark:focus-visible:outline-emerald-400";
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="submit-repo-modal-title"
-      onClick={handleClose}
+    <Modal
+      open={submitRepoOpen}
+      onClose={handleClose}
+      labelledBy="submit-repo-modal-title"
+      panelClassName="max-w-md p-6"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-6 text-[#111827] shadow-xl dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
-      >
         <div className="flex items-start justify-between">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
+          >
             <GitHubIcon size={17} />
           </span>
           <Button
@@ -142,7 +131,10 @@ export default function SubmitRepoModal() {
 
         {submittedSlug ? (
           <div className="mt-4 space-y-3">
-            <div className="rounded-xl border border-[#15803d]/30 bg-[#eef7f1] p-3.5 text-xs leading-relaxed text-[#15803d] dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+            <div
+              role="status"
+              className="rounded-xl border border-[#15803d]/30 bg-[#eef7f1] p-3.5 text-xs leading-relaxed text-[#15803d] dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+            >
               Saved draft for <strong className="font-mono">{submittedSlug}</strong>
               . Open a quick GitHub issue to send it directly to the curation
               queue.
@@ -158,7 +150,10 @@ export default function SubmitRepoModal() {
                 })}
               >
                 <GitHubIcon size={14} />
-                <span>Open GitHub Issue</span>
+                <span>
+                  Open GitHub Issue
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </span>
               </a>
               <Button variant="secondary" onClick={handleReset}>
                 Submit another
@@ -178,13 +173,15 @@ export default function SubmitRepoModal() {
                 id="submit-repo-input"
                 type="text"
                 required
+                aria-invalid={Boolean(formError)}
+                aria-describedby={formError ? errorId : undefined}
                 value={repoInput}
                 onChange={(e) => {
                   setRepoInput(e.target.value);
                   if (formError) setFormError("");
                 }}
                 placeholder="owner/repo or https://github.com/owner/repo"
-                className="mt-1 h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#6b7280] focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-700"
+                className={`${fieldClass} h-9`}
               />
             </div>
 
@@ -204,7 +201,7 @@ export default function SubmitRepoModal() {
                 value={alternativeTo}
                 onChange={(e) => setAlternativeTo(e.target.value)}
                 placeholder="e.g. Notion, Linear, Slack"
-                className="mt-1 h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#6b7280] focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-700"
+                className={`${fieldClass} h-9`}
               />
             </div>
 
@@ -224,12 +221,16 @@ export default function SubmitRepoModal() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="What makes this project stand out?"
-                className="mt-1 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 py-2 text-xs text-[#111827] placeholder:text-[#6b7280] focus:border-[#15803d]/50 focus:bg-[#ffffff] focus:outline-none dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-700"
+                className={`${fieldClass} py-2`}
               />
             </div>
 
             {formError && (
-              <p className="text-xs text-rose-600 dark:text-rose-400">
+              <p
+                id={errorId}
+                role="alert"
+                className="text-xs text-rose-700 dark:text-rose-400"
+              >
                 {formError}
               </p>
             )}
@@ -239,7 +240,6 @@ export default function SubmitRepoModal() {
             </Button>
           </form>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 }

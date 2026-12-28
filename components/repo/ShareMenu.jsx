@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Button, { buttonClass } from "@/components/Button";
 import {
   CheckIcon,
@@ -10,8 +10,10 @@ import {
   RedditIcon,
   ShareIcon,
 } from "@/components/Icons";
+import { useClipboard } from "@/hooks/useClipboard";
+import { useClickOutside } from "@/hooks/useOverlay";
+import { SITE_URL } from "@/lib/seo";
 
-const SITE_ORIGIN = "https://www.githunt.tech";
 const subscribeNoop = () => () => {};
 
 function getNativeShareServerSnapshot() {
@@ -20,32 +22,6 @@ function getNativeShareServerSnapshot() {
 
 function getNativeShareClientSnapshot() {
   return typeof navigator !== "undefined" && typeof navigator.share === "function";
-}
-
-async function copyToClipboard(text) {
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // fall through to legacy textarea copy
-    }
-  }
-  if (typeof document === "undefined") return false;
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
 }
 
 export default function ShareMenu({
@@ -57,44 +33,67 @@ export default function ShareMenu({
   className = "",
 }) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { copiedKey, copy } = useClipboard(2000);
+  const copied = copiedKey === "link";
   const containerRef = useRef(null);
-  const copyTimerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
   const canNativeShare = useSyncExternalStore(
     subscribeNoop,
     getNativeShareClientSnapshot,
     getNativeShareServerSnapshot
   );
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    };
-  }, []);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useClickOutside(open, containerRef, closeMenu, "pointerdown");
 
   useEffect(() => {
     if (!open) return undefined;
 
-    const handlePointerDown = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
-        setOpen(false);
-      }
-    };
+    const getMenuItems = () =>
+      menuRef.current
+        ? Array.from(menuRef.current.querySelectorAll('[role="menuitem"]'))
+        : [];
+
+    const raf = window.requestAnimationFrame(() => {
+      const items = getMenuItems();
+      items[0]?.focus();
+    });
+
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         setOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+      if (!menuRef.current?.contains(document.activeElement)) return;
+      const items = getMenuItems();
+      if (items.length === 0) return;
+      const idx = items.indexOf(document.activeElement);
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        items[(idx + 1) % items.length]?.focus();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        items[(idx - 1 + items.length) % items.length]?.focus();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        items[0]?.focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        items[items.length - 1]?.focus();
       }
     };
 
-    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
+      window.cancelAnimationFrame(raf);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
 
-  const canonicalUrl = `${SITE_ORIGIN}${repoPath}`;
+  const canonicalUrl = `${SITE_URL}${repoPath}`;
   const shareTitle = `${name} (${slug}) — Githunt`;
   const shareText = tagline ? `${name}: ${tagline}` : `Check out ${slug} on Githunt`;
 
@@ -105,13 +104,7 @@ export default function ShareMenu({
   const handleCopy = async () => {
     const targetUrl =
       typeof window !== "undefined" ? window.location.href : canonicalUrl;
-    const ok = await copyToClipboard(targetUrl);
-    if (!ok) return;
-    setCopied(true);
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => {
-      setCopied(false);
-    }, 2000);
+    await copy(targetUrl, "link");
   };
 
   const handleNativeShare = async () => {
@@ -187,7 +180,11 @@ export default function ShareMenu({
 
   return (
     <div ref={containerRef} className="relative">
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? "Link copied to clipboard" : ""}
+      </span>
       <Button
+        ref={triggerRef}
         variant="secondary"
         size={buttonSize}
         onClick={() => setOpen((prev) => !prev)}
@@ -202,6 +199,7 @@ export default function ShareMenu({
 
       {open && (
         <div
+          ref={menuRef}
           role="menu"
           aria-label={`Share ${name}`}
           className="absolute left-0 z-30 mt-2 w-56 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg max-sm:right-0 max-sm:left-auto dark:border-[#26292e] dark:bg-[#17191b]"
@@ -244,7 +242,12 @@ export default function ShareMenu({
               <span className="flex size-4 items-center justify-center text-[#6b7280] dark:text-[#9ca3af]">
                 {item.icon}
               </span>
-              <span>{item.label}</span>
+              <span>
+                {item.label}
+                {item.external !== false && (
+                  <span className="sr-only"> (opens in a new tab)</span>
+                )}
+              </span>
             </a>
           ))}
 

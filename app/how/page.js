@@ -13,7 +13,7 @@ export const metadata = buildPageMetadata({
 
 export default function HowItWorksPage() {
   return (
-    <main className="mx-auto w-full max-w-[880px] flex-1 px-4 py-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[880px] flex-1 px-4 py-8 focus:outline-none">
       <div className="mb-5 flex items-center">
         <Link
           href="/"
@@ -49,6 +49,7 @@ export default function HowItWorksPage() {
               className="font-medium text-[#15803d] underline dark:text-emerald-400"
             >
               starwire
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>{" "}
             catalog into <code className="font-mono">/data/repos.json</code>{" "}
             every 6 hours via automated GitHub Actions. Each entry keeps
@@ -66,7 +67,11 @@ export default function HowItWorksPage() {
             fast-growing projects of every size, <strong>Trending</strong> ranks
             repositories by heat:
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6]">
+          <pre
+            tabIndex={0}
+            aria-label="Heat formula, scrollable"
+            className="mt-3 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+          >
             heat = starsThisWeek / sqrt(stars + 100)
           </pre>
         </section>
@@ -111,7 +116,7 @@ export default function HowItWorksPage() {
             4. Vital signs & setup effort
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
-            Full repository pages (<code className="font-mono">?page=owner/repo</code>)
+            Full repository pages (<code className="font-mono">/repo/owner/repo</code>)
             display <strong>Vital signs</strong> (Subarea Momentum rank, 12-week
             activity sparkline, release timeline, and issue ratio) plus a
             subarea peer comparison table. Setup effort is labeled{" "}

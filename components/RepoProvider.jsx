@@ -23,19 +23,23 @@ import {
 } from "@/lib/catalogEngine";
 import { loadLocalMentions } from "@/lib/mentions";
 import {
+  DEFAULT_REFERENCE_DATE_ISO,
   getAlternativePath,
   getRepoPath,
   loadLocalRepos,
+  safeDecodeURIComponent,
 } from "@/lib/repos";
+import {
+  createLocalStorageStore,
+  createStringStorageStore,
+  STORAGE_KEYS,
+} from "@/lib/storage";
 import { buildCatalogSearchParams, parseCatalogUrlState } from "@/lib/urlState";
 
 export { EMPTY_FILTERS };
 
-const SAVED_KEY = "githunt:saved:v1";
-const THEME_KEY = "githunt:theme:v1";
-const SETTINGS_KEY = "githunt:settings:v1";
-
 const EMPTY_OBJ = {};
+const VALID_THEMES = new Set(["light", "dark", "system"]);
 
 export const DEFAULT_SETTINGS = {
   sidebarShows: "areas",
@@ -48,93 +52,24 @@ export const DEFAULT_SETTINGS = {
   showDiscoveryCards: true,
 };
 
-function createLocalStorageStore(key, fallbackValue, isValid) {
-  const listeners = new Set();
-  let cachedRaw = undefined;
-  let cachedSnapshot = fallbackValue;
-
-  const subscribe = (listener) => {
-    listeners.add(listener);
-    const onStorage = (event) => {
-      if (event.key === key) listener();
-    };
-    window.addEventListener("storage", onStorage);
-    return () => {
-      listeners.delete(listener);
-      window.removeEventListener("storage", onStorage);
-    };
-  };
-
-  const getSnapshot = () => {
-    try {
-      const raw = window.localStorage.getItem(key);
-      if (raw === cachedRaw) return cachedSnapshot;
-      cachedRaw = raw;
-      if (!raw) {
-        cachedSnapshot = fallbackValue;
-        return cachedSnapshot;
-      }
-      const parsed = JSON.parse(raw);
-      cachedSnapshot = isValid(parsed) ? parsed : fallbackValue;
-      return cachedSnapshot;
-    } catch {
-      return fallbackValue;
-    }
-  };
-
-  const getServerSnapshot = () => fallbackValue;
-
-  const setSnapshot = (nextValue) => {
-    try {
-      const serialized = JSON.stringify(nextValue);
-      window.localStorage.setItem(key, serialized);
-      cachedRaw = serialized;
-      cachedSnapshot = nextValue;
-    } catch {
-      cachedSnapshot = nextValue;
-    }
-    for (const listener of listeners) {
-      listener();
-    }
-  };
-
-  return { subscribe, getSnapshot, getServerSnapshot, setSnapshot };
-}
-
 const isPlainObject = (val) =>
   Boolean(val) && typeof val === "object" && !Array.isArray(val);
 
-const savedStore = createLocalStorageStore(SAVED_KEY, EMPTY_OBJ, isPlainObject);
+const savedStore = createLocalStorageStore(
+  STORAGE_KEYS.saved,
+  EMPTY_OBJ,
+  isPlainObject
+);
 const settingsStore = createLocalStorageStore(
-  SETTINGS_KEY,
+  STORAGE_KEYS.settings,
   DEFAULT_SETTINGS,
   isPlainObject
 );
-
-const themeListeners = new Set();
-function subscribeTheme(listener) {
-  themeListeners.add(listener);
-  const onStorage = (e) => {
-    if (e.key === THEME_KEY) listener();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    themeListeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-function getThemeSnapshot() {
-  try {
-    const val = window.localStorage.getItem(THEME_KEY);
-    if (val === "light" || val === "dark" || val === "system") return val;
-  } catch {
-    // ignore
-  }
-  return "light";
-}
-function getThemeServerSnapshot() {
-  return "light";
-}
+const themeStore = createStringStorageStore(
+  STORAGE_KEYS.theme,
+  "light",
+  (val) => VALID_THEMES.has(val)
+);
 
 function syncWindowUrl(nextState, { push = false } = {}) {
   if (typeof window === "undefined") return;
@@ -164,17 +99,30 @@ function PathnameSync({ onPathnameChange }) {
 
 export function RepoProvider({ children }) {
   const [pathname, setPathname] = useState("/");
+  const [pathnameReady, setPathnameReady] = useState(false);
   const router = useRouter();
+
+  const handlePathnameChange = useCallback((nextPath) => {
+    setPathname(nextPath);
+    setPathnameReady(true);
+  }, []);
 
   const [repos, setRepos] = useState([]);
   const [mentions, setMentions] = useState({ updated: null, repos: {} });
   const [totalRepos, setTotalRepos] = useState(0);
   const [syncedAt, setSyncedAt] = useState(null);
   const [referenceNowMs, setReferenceNowMs] = useState(() =>
-    Date.parse("2026-12-22T00:00:00Z")
+    Date.parse(DEFAULT_REFERENCE_DATE_ISO)
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadCount, setReloadCount] = useState(0);
+
+  const retryLoad = useCallback(() => {
+    setError(null);
+    setLoading(true);
+    setReloadCount((c) => c + 1);
+  }, []);
 
   const [browseMode, setBrowseModeState] = useState("all");
   const [searchQuery, setSearchQueryState] = useState("");
@@ -188,9 +136,9 @@ export function RepoProvider({ children }) {
   const [submitRepoOpen, setSubmitRepoOpen] = useState(false);
 
   const theme = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getThemeServerSnapshot
+    themeStore.subscribe,
+    themeStore.getSnapshot,
+    themeStore.getServerSnapshot
   );
 
   const savedMap = useSyncExternalStore(
@@ -249,12 +197,7 @@ export function RepoProvider({ children }) {
   }, [pathname, applyUrlState]);
 
   const setTheme = useCallback((nextTheme) => {
-    try {
-      window.localStorage.setItem(THEME_KEY, nextTheme);
-    } catch {
-      // ignore
-    }
-    for (const listener of themeListeners) listener();
+    themeStore.setSnapshot(VALID_THEMES.has(nextTheme) ? nextTheme : "light");
   }, []);
 
   useEffect(() => {
@@ -275,49 +218,96 @@ export function RepoProvider({ children }) {
     return undefined;
   }, [theme]);
 
+  const isDirectoryPath = useMemo(() => {
+    return (
+      pathname === "/" ||
+      pathname === "/trending" ||
+      pathname.startsWith("/area/")
+    );
+  }, [pathname]);
+
   useEffect(() => {
+    if (!pathnameReady || repos.length > 0) return undefined;
     const controller = new AbortController();
+    let cancelled = false;
+    let idleHandle = null;
+    let timerHandle = null;
 
-    Promise.allSettled([
-      loadLocalRepos(controller.signal),
-      loadLocalMentions(controller.signal),
-    ]).then(([reposResult, mentionsResult]) => {
-      if (controller.signal.aborted) return;
+    const startLoad = () => {
+      if (cancelled) return;
+      loadLocalRepos(controller.signal)
+        .then(({ repos: loadedRepos, total, syncedAt: loadedSyncedAt }) => {
+          if (controller.signal.aborted || cancelled) return;
+          if (loadedRepos.length > 0) {
+            setRepos(loadedRepos);
+            setTotalRepos(total);
+            setSyncedAt(loadedSyncedAt);
+            setReferenceNowMs(Date.now());
+            setError(null);
+          }
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (err?.name === "AbortError" || cancelled) return;
+          setError(
+            err?.message || "Failed to load repositories from /data/repos.json."
+          );
+          setLoading(false);
+        });
+    };
 
-      if (reposResult.status === "fulfilled") {
-        const {
-          repos: loadedRepos,
-          total,
-          syncedAt: loadedSyncedAt,
-        } = reposResult.value;
-        if (loadedRepos.length > 0) {
-          setRepos(loadedRepos);
-          setTotalRepos(total);
-          setSyncedAt(loadedSyncedAt);
-          setReferenceNowMs(Date.now());
-          setError(null);
+    if (isDirectoryPath || pathname.startsWith("/alternatives")) {
+      startLoad();
+    } else if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleHandle = window.requestIdleCallback(startLoad, { timeout: 1500 });
+    } else {
+      timerHandle = window.setTimeout(startLoad, 150);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleHandle !== null && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timerHandle !== null) {
+        window.clearTimeout(timerHandle);
+      }
+      controller.abort();
+    };
+  }, [pathnameReady, isDirectoryPath, pathname, repos.length, reloadCount]);
+
+  useEffect(() => {
+    if (!pathnameReady || !isDirectoryPath) return undefined;
+    if (mentions.updated || Object.keys(mentions.repos || {}).length > 0) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    loadLocalMentions(controller.signal)
+      .then((loaded) => {
+        if (!controller.signal.aborted) {
+          setMentions(loaded);
         }
-      } else if (reposResult.reason?.name !== "AbortError") {
-        setError(
-          reposResult.reason?.message ||
-            "Failed to load repositories from /data/repos.json."
-        );
-      }
-
-      if (mentionsResult.status === "fulfilled") {
-        setMentions(mentionsResult.value);
-      }
-
-      setLoading(false);
-    });
-
+      })
+      .catch(() => {
+        // Mentions are optional enhancement data for BeingDiscussedCard.
+      });
     return () => controller.abort();
-  }, []);
+  }, [pathnameReady, isDirectoryPath, mentions]);
 
   const routeMode = useMemo(() => {
     if (pathname === "/trending") return "trending";
     if (pathname.startsWith("/alternatives")) return "alternatives";
     if (pathname.startsWith("/area/")) return "area";
+    if (pathname === "/collections") return "collections";
+    if (
+      pathname === "/areas" ||
+      pathname === "/how" ||
+      pathname === "/privacy" ||
+      pathname === "/sitemap" ||
+      pathname.startsWith("/repo/")
+    ) {
+      return "other";
+    }
     return "all";
   }, [pathname]);
 
@@ -326,11 +316,17 @@ export function RepoProvider({ children }) {
       ? "trending"
       : routeMode === "alternatives"
         ? "alternatives"
-        : browseMode;
+        : routeMode === "collections"
+          ? "collections"
+          : routeMode === "other"
+            ? ""
+            : browseMode;
 
   const effectiveArea = useMemo(() => {
     if (routeMode === "area") {
-      return decodeURIComponent(pathname.slice("/area/".length)).toLowerCase();
+      return safeDecodeURIComponent(
+        pathname.slice("/area/".length)
+      ).toLowerCase();
     }
     return filters.area ? filters.area.toLowerCase() : null;
   }, [routeMode, pathname, filters.area]);
@@ -368,7 +364,7 @@ export function RepoProvider({ children }) {
   );
 
   const setBrowseMode = useCallback(
-    (nextBrowse) => {
+    (nextBrowse, { resetFilters = false } = {}) => {
       if (nextBrowse === "alternatives") {
         router.push("/alternatives");
         return;
@@ -377,7 +373,15 @@ export function RepoProvider({ children }) {
         router.push("/trending");
         return;
       }
+      if (nextBrowse === "collections") {
+        router.push("/collections");
+        return;
+      }
       setBrowseModeState(nextBrowse);
+      const nextFilters = resetFilters ? EMPTY_FILTERS : filters;
+      if (resetFilters) {
+        setFiltersState(EMPTY_FILTERS);
+      }
       if (pathname !== "/") {
         router.push(
           nextBrowse === "all" ? "/" : `/?f=${encodeURIComponent(nextBrowse)}`
@@ -389,12 +393,42 @@ export function RepoProvider({ children }) {
           browseMode: nextBrowse,
           sortOverride,
           searchQuery,
-          filters,
+          filters: nextFilters,
         },
         { push: true }
       );
     },
     [router, pathname, sortOverride, searchQuery, filters]
+  );
+
+  const selectFacetExclusive = useCallback(
+    (key, value) => {
+      if (key === "alternativeTo") {
+        router.push(value ? getAlternativePath(value) : "/alternatives");
+        return;
+      }
+      if (pathname !== "/") {
+        const query = buildCatalogSearchParams({
+          pathname: "/",
+          filters: { ...EMPTY_FILTERS, [key]: value },
+        });
+        router.push(query ? `/?${query}` : "/");
+        return;
+      }
+      const nextFilters = { ...EMPTY_FILTERS, [key]: value };
+      setBrowseModeState("all");
+      setFiltersState(nextFilters);
+      syncWindowUrl(
+        {
+          browseMode: "all",
+          sortOverride,
+          searchQuery,
+          filters: nextFilters,
+        },
+        { push: true }
+      );
+    },
+    [router, pathname, sortOverride, searchQuery]
   );
 
   const setSearchQuery = useCallback(
@@ -578,6 +612,7 @@ export function RepoProvider({ children }) {
       referenceNowMs,
       loading,
       error,
+      retryLoad,
       theme,
       setTheme,
       settings,
@@ -598,6 +633,7 @@ export function RepoProvider({ children }) {
       setSortBy,
       filters,
       setFilter,
+      selectFacetExclusive,
       clearFilters,
       resetView,
       activeFilterCount,
@@ -629,6 +665,7 @@ export function RepoProvider({ children }) {
       referenceNowMs,
       loading,
       error,
+      retryLoad,
       theme,
       setTheme,
       settings,
@@ -649,6 +686,7 @@ export function RepoProvider({ children }) {
       setSortBy,
       filters,
       setFilter,
+      selectFacetExclusive,
       clearFilters,
       resetView,
       activeFilterCount,
@@ -670,7 +708,7 @@ export function RepoProvider({ children }) {
   return (
     <RepoContext.Provider value={value}>
       <Suspense fallback={null}>
-        <PathnameSync onPathnameChange={setPathname} />
+        <PathnameSync onPathnameChange={handlePathnameChange} />
       </Suspense>
       {children}
     </RepoContext.Provider>

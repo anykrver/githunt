@@ -1,5 +1,10 @@
 import DirectoryView from "@/components/DirectoryView";
-import { buildPageMetadata } from "@/lib/seo";
+import {
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/lib/seo";
 import { getInitialCatalogProps } from "@/lib/serverRepos";
 
 export const metadata = buildPageMetadata({
@@ -9,6 +14,22 @@ export const metadata = buildPageMetadata({
   ogTitle: "Trending Open-Source Repos — Githunt",
   imageAlt: "Trending open-source repositories on Githunt",
 });
+
+const TRENDING_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      name: "Trending Open-Source Repositories",
+      description: "Open-source repositories ranked by weekly star momentum.",
+      url: `${SITE_URL}/trending`,
+    },
+    buildBreadcrumbJsonLd([
+      { name: "Home", url: "/" },
+      { name: "Trending", url: "/trending" },
+    ]),
+  ],
+};
 
 export default async function TrendingPage() {
   const {
@@ -23,12 +44,20 @@ export default async function TrendingPage() {
   });
 
   return (
-    <DirectoryView
-      mode="trending"
-      initialRepos={initialRepos}
-      initialBrowseCounts={initialBrowseCounts}
-      initialTotalCount={initialTotalCount}
-      initialLatestDate={initialLatestDate}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(TRENDING_JSON_LD),
+        }}
+      />
+      <DirectoryView
+        mode="trending"
+        initialRepos={initialRepos}
+        initialBrowseCounts={initialBrowseCounts}
+        initialTotalCount={initialTotalCount}
+        initialLatestDate={initialLatestDate}
+      />
+    </>
   );
 }

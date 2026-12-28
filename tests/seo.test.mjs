@@ -3,10 +3,12 @@ import test from "node:test";
 import {
   DEFAULT_OG_IMAGE_PATH,
   SITE_URL,
+  buildBreadcrumbJsonLd,
   buildPageMetadata,
   buildRepoOgViewModel,
   getRepoNameFontSize,
   getRepoOgImagePath,
+  serializeJsonLd,
   truncateText,
 } from "../lib/seo.js";
 
@@ -118,4 +120,32 @@ test("buildPageMetadata supports custom repo OG imageUrl and preserves default",
     repoMeta.twitter.images[0],
     "/repo/anomalyco/blood/opengraph-image"
   );
+});
+
+test("buildPageMetadata supports robots noindex and truncates long descriptions", () => {
+  const longDesc = "A ".repeat(120).trim();
+  const meta = buildPageMetadata({
+    title: "Missing",
+    description: longDesc,
+    path: "/repo/foo/bar",
+    robots: { index: false, follow: true },
+  });
+  assert.deepEqual(meta.robots, { index: false, follow: true });
+  assert.ok(meta.description.length <= 160);
+});
+
+test("serializeJsonLd escapes angle brackets and buildBreadcrumbJsonLd builds absolute URLs", () => {
+  const raw = serializeJsonLd({ name: "</script><script>alert(1)</script>" });
+  assert.ok(!raw.includes("<"));
+  assert.ok(raw.includes("\\u003c/script>"));
+
+  const crumbs = buildBreadcrumbJsonLd([
+    { name: "Home", url: "/" },
+    { name: "Areas", url: "/areas" },
+  ]);
+  assert.equal(crumbs["@type"], "BreadcrumbList");
+  assert.equal(crumbs.itemListElement[0].position, 1);
+  assert.equal(crumbs.itemListElement[0].item, `${SITE_URL}/`);
+  assert.equal(crumbs.itemListElement[1].position, 2);
+  assert.equal(crumbs.itemListElement[1].item, `${SITE_URL}/areas`);
 });

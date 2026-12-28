@@ -190,45 +190,56 @@ export default function MarkdownRenderer({
       h1: ({ id, children }) => {
         const headingId = id || slugifyHeading(children) || undefined;
         return (
-          <h1
-            id={headingId}
-            className="mt-7 mb-3 scroll-mt-24 border-b border-[#e5e7eb] pb-2 text-2xl font-semibold tracking-tight text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]"
-          >
-            {children}
-          </h1>
-        );
-      },
-      h2: ({ id, children }) => {
-        const headingId = id || slugifyHeading(children) || undefined;
-        return (
           <h2
             id={headingId}
-            className="mt-7 mb-3 scroll-mt-24 border-b border-[#e5e7eb] pb-1.5 text-[18px] font-semibold tracking-tight text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]"
+            className="mt-7 mb-3 scroll-mt-24 border-b border-[#e5e7eb] pb-2 text-2xl font-semibold tracking-tight text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]"
           >
             {children}
           </h2>
         );
       },
-      h3: ({ id, children }) => {
+      h2: ({ id, children }) => {
         const headingId = id || slugifyHeading(children) || undefined;
         return (
           <h3
             id={headingId}
-            className="mt-5 mb-2 scroll-mt-24 text-[15px] font-semibold text-[#111827] first:mt-0 dark:text-[#f3f4f6]"
+            className="mt-7 mb-3 scroll-mt-24 border-b border-[#e5e7eb] pb-1.5 text-[18px] font-semibold tracking-tight text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]"
           >
             {children}
           </h3>
         );
       },
-      h4: ({ id, children }) => {
+      h3: ({ id, children }) => {
         const headingId = id || slugifyHeading(children) || undefined;
         return (
           <h4
             id={headingId}
-            className="mt-4 mb-1.5 scroll-mt-24 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]"
+            className="mt-5 mb-2 scroll-mt-24 text-[15px] font-semibold text-[#111827] first:mt-0 dark:text-[#f3f4f6]"
           >
             {children}
           </h4>
+        );
+      },
+      h4: ({ id, children }) => {
+        const headingId = id || slugifyHeading(children) || undefined;
+        return (
+          <h5
+            id={headingId}
+            className="mt-4 mb-1.5 scroll-mt-24 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]"
+          >
+            {children}
+          </h5>
+        );
+      },
+      h5: ({ id, children }) => {
+        const headingId = id || slugifyHeading(children) || undefined;
+        return (
+          <h6
+            id={headingId}
+            className="mt-4 mb-1.5 scroll-mt-24 text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]"
+          >
+            {children}
+          </h6>
         );
       },
       p: ({ align, children }) => {
@@ -259,9 +270,12 @@ export default function MarkdownRenderer({
             href={resolved}
             target={isAnchor ? undefined : "_blank"}
             rel={isAnchor ? undefined : "noopener noreferrer"}
-            className="break-words text-[#15803d] underline underline-offset-2 hover:opacity-80 dark:text-emerald-400"
+            className="break-words text-[#15803d] underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
           >
             {children}
+            {!isAnchor && resolved && (
+              <span className="sr-only"> (opens in a new tab)</span>
+            )}
           </a>
         );
       },
@@ -295,6 +309,7 @@ export default function MarkdownRenderer({
             height={typeof parsedHeight === "number" ? parsedHeight : undefined}
             style={Object.keys(style).length > 0 ? style : undefined}
             loading="lazy"
+            decoding="async"
             className={
               isBadge && parsedWidth === undefined
                 ? "my-1 mr-1.5 inline-block h-auto max-w-full align-middle"
@@ -341,7 +356,8 @@ export default function MarkdownRenderer({
       pre: ({ children }) => (
         <pre
           tabIndex={0}
-          className="my-3.5 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-4 font-mono text-[12.5px] leading-relaxed text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6]"
+          aria-label="Code block, scrollable"
+          className="my-3.5 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-4 font-mono text-[12.5px] leading-relaxed text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
         >
           {children}
         </pre>

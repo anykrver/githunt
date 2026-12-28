@@ -9,6 +9,10 @@ export default function robots() {
         disallow: ["/api/", "/private/"],
       },
       {
+        userAgent: "Googlebot-Image",
+        allow: "/",
+      },
+      {
         userAgent: "GPTBot",
         allow: "/",
         disallow: ["/api/", "/private/"],

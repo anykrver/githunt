@@ -53,7 +53,7 @@ Core CSS variables are defined in [`app/globals.css`](app/globals.css), while mo
 | Active soft border | `#15803d/40` | `emerald-700` | Active button/chip border, input focus border (`#15803d/50`–`60`) |
 | Hero #1 card surface | `#f4fbf6` | `#141a17` | Highlighted `#1` repository card (`HeroRepoCard`) |
 | Hero #1 card border | `#ccebd6` (hover `#a7dfc0`) | `#233329` (hover `#2f4738`) | Hero card outline and internal footer divider |
-| Logo mark accent | `#16a34a` | `#22c55e` | `GithuntMark` orbit swoosh, 4-point star, and `"hunt"` wordmark |
+| Logo mark accent | `#16A34A` | `#22C55E` | `GithuntMark` 45° NE discovery arrow, commit node, and `"hunt"` wordmark |
 | Text selection | `rgba(21, 128, 61, 0.2)` | Same | Global `::selection` highlight |
 | Focus ring | `#15803d/30` (buttons), `#15803d/40` (cards/code), `#15803d/20` (inputs) | Same | `focus-visible` outlines |
 
@@ -168,8 +168,8 @@ Githunt is intentionally **flat**. Structure is established through `1px` hairli
   - `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `strokeWidth="1.5"`, `strokeLinecap="round"`, `strokeLinejoin="round"`, `aria-hidden="true"`, `shrink-0`.
   - Typical sizes: `10px` (rank arrows), `12px`–`14px` (inline metadata/chips/modal close), `15px`–`16px` (controls/nav/drawer), `18px` (large search band icon / modal icon well).
 - **Brand mark ([`components/GithuntLogo.jsx`](components/GithuntLogo.jsx) & [`app/icon.svg`](app/icon.svg)):**
-  - Circular `G` ring with cat-ear silhouette (`#111827` / `#f3f4f6`), diagonal green orbit swoosh, and top-right 4-point star (`#16a34a` / `#22c55e`).
-  - Wordmark reads **Git** (primary ink) **hunt** (brand green), `16px font-semibold tracking-tight`. Optional drawer tagline: `Discover · Explore · Build` (`10px`).
+  - **Beacon-G mark** on a `64 × 64` geometric grid: bold 270° `G` ring (`#0B0F0E` / `#FFFFFF`), centered commit node, and 45° NE discovery arrow (`#16A34A` / `#22C55E`).
+  - Wordmark reads **Git** (primary ink `#0B0F0E` / `#FFFFFF`) **hunt** (`#16A34A` / `#22C55E`), `16px font-semibold tracking-tight`. Optional drawer tagline: `Discover · Explore · Build` (`10px`, `#4B5563` / `#9CA3AF` with green dot separators).
 - **Owner avatars ([`components/OwnerAvatar.jsx`](components/OwnerAvatar.jsx)):**
   - Rounded square (`rounded-lg`, border `#e5e7eb`/`#26292e`) with automatic fallback chain: GitHub numeric `ownerId` → `github.com/<owner>.png?size=96` → 2-letter uppercase monospace initials.
   - Discrete size steps: `20px` (marquee/stacked), `28px` (Being discussed), `32px` (collection stack), `36px` (comparison table), `40px` (`RepoRow`), `48px` (`HeroRepoCard`), `56px`, `72px+` (detail header).
