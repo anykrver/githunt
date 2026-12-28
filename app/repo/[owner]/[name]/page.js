@@ -96,13 +96,13 @@ async function RepoDetailRouteContent({ params }) {
   const decodedOwner = safeDecodeURIComponent(owner);
   const decodedName = safeDecodeURIComponent(name);
   const slug = `${decodedOwner}/${decodedName}`;
-  const [initialRepo, initialSignals] = await Promise.all([
-    findRepoByOwnerName(decodedOwner, decodedName),
-    getRepoSignalsCached(decodedOwner, decodedName).catch((err) => {
-      console.error(`Failed to load signals for ${slug}:`, err);
-      return null;
-    }),
-  ]);
+  const initialRepo = await findRepoByOwnerName(decodedOwner, decodedName);
+  const initialSignals = initialRepo
+    ? await getRepoSignalsCached(decodedOwner, decodedName).catch((err) => {
+        console.error(`Failed to load signals for ${slug}:`, err);
+        return null;
+      })
+    : null;
 
   const jsonLd = initialRepo ? buildRepoJsonLd(initialRepo, slug) : null;
 
@@ -121,6 +121,7 @@ async function RepoDetailRouteContent({ params }) {
         repoSlug={slug}
         initialRepo={initialRepo}
         initialSignals={initialSignals}
+        notFoundInCatalog={!initialRepo}
       />
     </>
   );
@@ -130,7 +131,7 @@ export default function RepoDetailPage({ params }) {
   return (
     <Suspense
       fallback={
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
+        <div aria-busy="true" className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
           <div className="mb-8 h-9 w-64 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-14">
             <div className="space-y-6">
@@ -139,7 +140,7 @@ export default function RepoDetailPage({ params }) {
             </div>
             <div className="h-72 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
           </div>
-        </main>
+        </div>
       }
     >
       <RepoDetailRouteContent params={params} />

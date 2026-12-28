@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
           </h1>
           <p className="mt-1 text-sm leading-6 text-[#4b5563] dark:text-[#9ca3af]">
             Plain-language summary of what Githunt stores and fetches. Last
-            updated December 27, 2026.
+            updated December 29, 2026.
           </p>
         </div>
       </header>
@@ -39,12 +39,12 @@ export default function PrivacyPolicyPage() {
       <div className="space-y-4">
         <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
           <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
-            1. No accounts or tracking cookies
+            1. No accounts or advertising networks
           </h2>
           <p className="mt-2 text-sm leading-6 text-[#4b5563] dark:text-[#9ca3af]">
             You can browse Githunt without creating an account. Githunt does not
-            run third-party advertising networks or place cross-site tracking
-            cookies.
+            run third-party advertising networks, though it loads Google Tag
+            Manager to manage basic site measurement and analytics tags.
           </p>
         </section>
 
@@ -129,6 +129,12 @@ export default function PrivacyPolicyPage() {
             <code className="font-mono text-xs">raw.githubusercontent.com</code>)
             and owner avatars from{" "}
             <code className="font-mono text-xs">avatars.githubusercontent.com</code>.
+            Githunt also loads Google Tag Manager (
+            <code className="font-mono text-xs">googletagmanager.com</code>) on
+            page views, and if you subscribe to the newsletter, your email
+            address is sent to beehiiv (
+            <code className="font-mono text-xs">api.beehiiv.com</code>) via{" "}
+            <code className="font-mono text-xs">/api/newsletter</code>.
           </p>
         </section>
 
@@ -149,9 +155,9 @@ export default function PrivacyPolicyPage() {
             5. Changes to this policy
           </h2>
           <p className="mt-2 text-sm leading-6 text-[#4b5563] dark:text-[#9ca3af]">
-            If Githunt introduces server-side accounts, email delivery, or
-            analytics in the future, this page will be updated before those
-            changes take effect.
+            If Githunt introduces server-side accounts or changes how analytics
+            or newsletter emails are handled, this page will be updated before
+            those changes take effect.
           </p>
         </section>
       </div>

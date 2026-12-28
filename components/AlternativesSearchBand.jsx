@@ -23,7 +23,7 @@ const FALLBACK_SWAPS = [
 
 export default function AlternativesSearchBand() {
   const router = useRouter();
-  const { alternativesCatalog, setSearchQuery } = useRepos();
+  const { pathname, alternativesCatalog, setSearchQuery } = useRepos();
   const [query, setQuery] = useState("");
   const [marqueePaused, setMarqueePaused] = useState(false);
   const inputRef = useRef(null);
@@ -65,7 +65,17 @@ export default function AlternativesSearchBand() {
       return;
     }
     setSearchQuery(trimmed);
-    router.push(`/?q=${encodeURIComponent(trimmed)}`);
+    if (pathname === "/") {
+      const feed = document.getElementById("catalog-feed");
+      if (feed) {
+        feed.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
+        document.getElementById("catalog-feed-heading")?.focus({
+          preventScroll: true,
+        });
+      }
+      return;
+    }
+    router.push(`/?q=${encodeURIComponent(trimmed)}#catalog-feed`);
   };
 
   const handleScrollSwaps = (direction) => {

@@ -496,7 +496,7 @@ export function CollectionDiscoveryCard() {
 
         <div className="mt-3 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 text-xs dark:border-[#26292e]">
           <Link
-            href="/collections"
+            href="/?f=collections"
             className={buttonClass({ variant: "ghost", active: true })}
           >
             See the stack →
@@ -512,14 +512,14 @@ export function CollectionDiscoveryCard() {
 
       {settings.showGithubListCard && (
         <section
-        aria-label="High-signal open-source stack"
+        aria-label="Source catalog on GitHub"
         className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
       >
           <div className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
             Source catalog on GitHub
           </div>
           <p className="mt-1 text-xs text-[#6b7280] dark:text-[#9ca3af]">
-            Powered by the open starwire dataset, refreshed every two days
+            Powered by the open starwire dataset, refreshed every 6 hours
           </p>
           <a
             href="https://github.com/boffti/starwire"

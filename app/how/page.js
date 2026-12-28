@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: "How Githunt works",
   description:
-    "How Githunt ranks open-source repositories, computes heat scores, and verifies vital signs.",
+    "How Githunt ranks open-source repositories, computes momentum and heat scores, and evaluates health checks.",
   path: "/how",
   ogTitle: "How Githunt works — Githunt",
   imageAlt: "How Githunt ranks open-source repositories",
@@ -30,7 +30,7 @@ export default function HowItWorksPage() {
             How Githunt works
           </h1>
           <p className="mt-1 text-sm text-[#6b7280] dark:text-[#9ca3af]">
-            Ranking methodology, signal checks, vital signs, and setup effort.
+            Ranking methodology, health checks, repository details, and setup effort.
           </p>
         </div>
       </div>
@@ -60,17 +60,29 @@ export default function HowItWorksPage() {
 
         <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
           <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
-            2. The Heat formula
+            2. Momentum &amp; Heat formulas
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
-            Raw weekly stars favor huge legacy repositories. To surface
-            fast-growing projects of every size, <strong>Trending</strong> ranks
-            repositories by heat:
+            Raw star counts favor huge legacy repositories. To surface
+            fast-growing projects of every size, the default{" "}
+            <strong>Momentum</strong> sort ranks repositories by daily and
+            weekly velocity:
+          </p>
+          <pre
+            tabIndex={0}
+            aria-label="Momentum formula, scrollable"
+            className="mt-3 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+          >
+            momentum = (stars_today * 3 + stars_week) / sqrt(stars + 100)
+          </pre>
+          <p className="mt-3 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+            Alternatives pages also rank tools by weekly{" "}
+            <strong>Heat</strong>:
           </p>
           <pre
             tabIndex={0}
             aria-label="Heat formula, scrollable"
-            className="mt-3 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+            className="mt-2 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
           >
             heat = starsThisWeek / sqrt(stars + 100)
           </pre>
@@ -78,14 +90,12 @@ export default function HowItWorksPage() {
 
         <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
           <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
-            3. Five &ldquo;Worth a look&rdquo; signal checks
+            3. Five health signal checks
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
-            The default <strong>Worth a look</strong> sort starts from daily
-            star pace (<code className="font-mono">(starsThisWeek / 7) / √(stars + 100)</code>)
-            and applies five health checks. Each failed applicable check scales
-            the score down proportionally to a <code className="font-mono">0.25</code>{" "}
-            floor:
+            Githunt also runs five automated health checks (used to select the{" "}
+            <strong>High-signal open-source stack</strong> highlight card and
+            compute signal scores):
           </p>
           <ul className="mt-3 space-y-2 text-sm text-[#111827] dark:text-[#f3f4f6]">
             <li>
@@ -113,17 +123,17 @@ export default function HowItWorksPage() {
 
         <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
           <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
-            4. Vital signs & setup effort
+            4. Repository pages &amp; setup filters
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
-            Full repository pages (<code className="font-mono">/repo/owner/repo</code>)
-            display <strong>Vital signs</strong> (Subarea Momentum rank, 12-week
-            activity sparkline, release timeline, and issue ratio) plus a
-            subarea peer comparison table. Setup effort is labeled{" "}
-            <strong>Quick</strong> (CLI, library, extension),{" "}
-            <strong>Moderate</strong> (desktop, web, mobile app), or{" "}
-            <strong>Hands-on</strong> (self-hosted infrastructure or local
-            models).
+            Repository pages (<code className="font-mono">/repo/owner/repo</code>)
+            show GitHub stars, daily/weekly star gains, global rank movement,
+            language, license, push activity status, an editorial TL;DR, an
+            expandable breakdown (overview, quick start, tech stack, and FAQ),
+            the live README, replaced SaaS products, and similar open-source
+            tools. Setup filters group repositories by how they are run (for
+            example, desktop/mobile apps, browser tools, CLIs, self-hosted
+            services, and developer libraries).
           </p>
         </section>
       </div>

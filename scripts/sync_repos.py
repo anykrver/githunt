@@ -705,6 +705,9 @@ def update_star_history_and_momentum(
             stars_today = round(daily_avg)
             stars_week = round(daily_avg * min(age_days, 7))
 
+        if stars_week < stars_today:
+            stars_week = stars_today
+
         velocity = (stars_today * 3.0) + stars_week
         trending_score = round(velocity / math.sqrt(max(stars, 0) + 100), 4)
 

@@ -147,13 +147,13 @@ export default function NewsletterForm({
             }}
             className="font-medium text-[#111827] transition-colors hover:text-[#15803d] dark:text-[#e5e7eb] dark:hover:text-emerald-400"
           >
-            Read past issues →
+            Browse rising fast →
           </Link>
           <a
             href={NEWSLETTER_RSS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-xs text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+            className="type-meta inline-flex items-center gap-1 text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
           >
             <span>RSS feed</span>
             <span className="sr-only"> (opens in a new tab)</span>

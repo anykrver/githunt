@@ -53,11 +53,25 @@ export default function HomeHero({
   initialTopAlternatives = [],
 }) {
   const router = useRouter();
-  const { repos, alternativesCatalog, setSearchQuery, totalRepos } = useRepos();
+  const {
+    repos,
+    alternativesCatalog,
+    searchQuery,
+    setSearchQuery,
+    totalRepos,
+  } = useRepos();
 
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(searchQuery || "");
+  const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+
+  if (searchQuery !== prevSearchQuery) {
+    setPrevSearchQuery(searchQuery);
+    setQuery(searchQuery || "");
+    setMenuOpen(false);
+    setActiveIndex(-1);
+  }
 
   const containerRef = useRef(null);
   const inputRef = useRef(null);
@@ -153,8 +167,11 @@ export default function HomeHero({
 
   const handleKeyDown = (event) => {
     if (event.key === "Escape") {
-      setMenuOpen(false);
-      setActiveIndex(-1);
+      if (showDropdown || menuOpen) {
+        event.preventDefault();
+        setMenuOpen(false);
+        setActiveIndex(-1);
+      }
       return;
     }
     if (!showDropdown) return;

@@ -17,11 +17,11 @@ function SectionHeading({ id, title, eyebrow, Icon }) {
   return (
     <>
       {eyebrow && (
-        <div className="mb-2 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+        <div className="type-eyebrow mb-2 inline-flex items-center gap-2">
           {Icon && (
             <Icon
-              size={13}
-              className="h-3.5 w-3.5 text-[#6b7280] dark:text-[#9ca3af]"
+              size={14}
+              className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
             />
           )}
           <span>{eyebrow}</span>
@@ -29,7 +29,7 @@ function SectionHeading({ id, title, eyebrow, Icon }) {
       )}
       <h2
         id={id}
-        className="mb-4 scroll-mt-28 text-[20px] font-semibold leading-tight tracking-[-0.02em] text-[#111827] sm:text-[22px] dark:text-[#f3f4f6]"
+        className="type-section-title mb-4 scroll-mt-28"
       >
         {title}
         <a
@@ -120,7 +120,7 @@ function QuickStartTabs({ methods, repoName }) {
         {(activeMethod.sourceLabel || activeMethod.intro) && (
           <p className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px] leading-normal text-[#6b7280] dark:text-[#9ca3af]">
             {activeMethod.sourceLabel && (
-              <span className="font-mono text-[12px] text-[#15803d] dark:text-emerald-400">
+              <span className="type-meta text-[#15803d] dark:text-emerald-400">
                 {activeMethod.sourceLabel}
               </span>
             )}
@@ -144,11 +144,11 @@ function QuickStartTabs({ methods, repoName }) {
               key={`${activeMethod.id || "m"}-step-${stepIdx}`}
               className={steps.length > 1 ? "pl-1" : ""}
             >
-              <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[#111827] dark:text-[#f3f4f6]">
+              <h3 className="type-card-title">
                 {step.title}
               </h3>
               {step.description && (
-                <p className="mt-1 text-[14px] leading-6 text-[#4b5563] dark:text-[#9ca3af]">
+                <p className="type-card-body mt-1">
                   {step.description}
                 </p>
               )}
@@ -255,22 +255,22 @@ export default function RepoBreakdownSection({
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-            <span className="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[#111827] dark:text-[#f3f4f6]">
+            <span className="type-card-title">
               {expanded ? "Hide the full breakdown" : "Read the full breakdown"}
             </span>
             {isLoadingSignals ? (
-              <span className="font-mono text-[12px] font-normal leading-none text-[#6b7280] dark:text-[#9ca3af]">
+              <span className="type-meta font-normal">
                 Analyzing repo files
               </span>
             ) : (
               sourceBadges.length > 0 && (
-                <span className="font-mono text-[12px] font-normal leading-none text-[#6b7280] dark:text-[#9ca3af]">
+                <span className="type-meta font-normal">
                   {sourceBadges.slice(0, 3).join(" · ")}
                 </span>
               )
             )}
           </div>
-          <p className="mt-1 text-[13px] font-normal leading-normal text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="type-card-body mt-1 font-normal">
             Overview, use cases, quick start, tech stack, and FAQ
           </p>
         </div>
@@ -294,7 +294,7 @@ export default function RepoBreakdownSection({
               aria-label="On this page"
               className="sticky top-14 z-10 flex flex-wrap items-center gap-1 border-b border-[#e5e7eb] bg-[#ffffff]/95 px-5 py-2 backdrop-blur-sm dark:border-[#26292e] dark:bg-[#17191b]/95"
             >
-              <span className="mr-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+              <span className="type-eyebrow mr-2">
                 On this page
               </span>
               <ul className="flex flex-wrap items-center gap-1">
@@ -335,7 +335,7 @@ export default function RepoBreakdownSection({
                         </span>
                         <span>{label}</span>
                       </dt>
-                      <dd className="min-w-0 text-[14px] leading-6 break-words text-pretty text-[#4b5563] [overflow-wrap:anywhere] dark:text-[#9ca3af]">
+                      <dd className="type-card-body min-w-0 break-words text-pretty [overflow-wrap:anywhere]">
                         {list ? (
                           <ul className="list-disc space-y-1.5 pl-4">
                             {list.map((point) => (
@@ -367,11 +367,11 @@ export default function RepoBreakdownSection({
                       key={uc.title || uc.label}
                       className="py-3.5 first:pt-0 last:pb-0"
                     >
-                      <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[#111827] dark:text-[#f3f4f6]">
+                      <h3 className="type-card-title">
                         {uc.title || uc.label}
                       </h3>
                       {uc.description && (
-                        <p className="mt-1 text-[14px] leading-6 text-[#4b5563] [overflow-wrap:anywhere] dark:text-[#9ca3af]">
+                        <p className="type-card-body mt-1 [overflow-wrap:anywhere]">
                           {uc.description}
                         </p>
                       )}
@@ -393,10 +393,10 @@ export default function RepoBreakdownSection({
 
                 {prerequisites.length > 0 && (
                   <div className="mb-5 rounded-lg bg-[#f4f5f6] px-4 py-3.5 dark:bg-[#0f1112]">
-                    <h3 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.12em] text-[#4b5563] dark:text-[#9ca3af]">
+                    <h3 className="type-eyebrow">
                       Prerequisites
                     </h3>
-                    <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-[14px] leading-6 text-[#4b5563] [overflow-wrap:anywhere] dark:text-[#9ca3af]">
+                    <ul className="type-card-body mt-2.5 list-disc space-y-1.5 pl-4 [overflow-wrap:anywhere]">
                       {prerequisites.map((req) => (
                         <li key={req}>{req}</li>
                       ))}
@@ -430,7 +430,7 @@ export default function RepoBreakdownSection({
                         {group.items.map((badge) => (
                           <span
                             key={`${group.label}-${badge}`}
-                            className="max-w-full rounded-md bg-[#f4f5f6] px-2.5 py-1.5 font-mono text-[12px] leading-none text-[#1f2937] break-words [overflow-wrap:anywhere] dark:bg-[#0f1112] dark:text-[#e5e7eb]"
+                            className="type-meta max-w-full rounded-md bg-[#f4f5f6] px-2.5 py-1.5 text-[#1f2937] break-words [overflow-wrap:anywhere] dark:bg-[#0f1112] dark:text-[#e5e7eb]"
                           >
                             {badge}
                           </span>
@@ -454,7 +454,7 @@ export default function RepoBreakdownSection({
                 <div className="divide-y divide-[#f0f2f4] dark:divide-[#202328]">
                   {faq.map((item) => (
                     <details key={item.question} className="group">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[#111827] transition-colors hover:text-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] [&::-webkit-details-marker]:hidden dark:text-[#f3f4f6] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400">
+                      <summary className="type-card-title flex cursor-pointer list-none items-center justify-between gap-4 rounded py-3.5 transition-colors hover:text-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] [&::-webkit-details-marker]:hidden dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400">
                         <span className="min-w-0 [overflow-wrap:anywhere]">
                           {item.question}
                         </span>
@@ -463,7 +463,7 @@ export default function RepoBreakdownSection({
                           className="shrink-0 text-[#6b7280] transition-transform duration-150 group-open:rotate-180 dark:text-[#9ca3af]"
                         />
                       </summary>
-                      <div className="pb-4 text-[14px] leading-6 text-[#4b5563] [overflow-wrap:anywhere] dark:text-[#9ca3af]">
+                      <div className="type-card-body pb-4 [overflow-wrap:anywhere]">
                         <p>{item.answer}</p>
                       </div>
                     </details>

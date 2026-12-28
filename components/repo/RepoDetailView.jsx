@@ -51,7 +51,6 @@ import {
   getLanguageColor,
   getRepoPath,
   getStarsToday,
-  normalizeRepo,
   splitRepoName,
 } from "@/lib/repos";
 
@@ -102,6 +101,7 @@ export default function RepoDetailView({
   repoSlug,
   initialRepo = null,
   initialSignals = null,
+  notFoundInCatalog = false,
 }) {
   const router = useRouter();
   const {
@@ -121,11 +121,8 @@ export default function RepoDetailView({
     const match = repos.find((item) => item.repo.toLowerCase() === lower);
     if (match) return match;
     if (initialRepo) return initialRepo;
-    if (!loading && repoSlug.includes("/")) {
-      return normalizeRepo({ repo: repoSlug });
-    }
     return null;
-  }, [repos, repoSlug, initialRepo, loading]);
+  }, [repos, repoSlug, initialRepo]);
 
   const { copiedKey, copy } = useClipboard(1800);
   const [readmeRetryCount, setReadmeRetryCount] = useState(0);
@@ -369,7 +366,7 @@ export default function RepoDetailView({
     });
   }, [repo, globalAreas, repos]);
 
-  if (loading && !repo) {
+  if (loading && !repo && !notFoundInCatalog) {
     return (
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-8 focus:outline-none">
         <div className="mb-6 h-4 w-64 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
@@ -909,7 +906,7 @@ export default function RepoDetailView({
           >
             {/* Repository Links */}
             <div className="px-5 pt-5 pb-3">
-              <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+              <h2 className="type-eyebrow">
                 Repository links
               </h2>
               <div className="mt-2.5 -mx-3.5 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
@@ -997,7 +994,7 @@ export default function RepoDetailView({
                         : "Copy badge"}
                     </span>
                   </span>
-                  <span className="font-mono text-[11px] uppercase leading-none tracking-[0.08em] text-[#6b7280] dark:text-[#9ca3af]">
+                  <span className="type-meta-sm uppercase tracking-[0.08em]">
                     {copiedKey === "badge" ? "Done" : "MD"}
                   </span>
                 </button>
@@ -1009,10 +1006,10 @@ export default function RepoDetailView({
 
             {structured.header.alternativeTo.length > 0 && (
               <div className="border-t border-black/[0.06] px-5 py-4 dark:border-white/[0.07]">
-                <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+                <div className="type-eyebrow inline-flex items-center gap-2">
                   <SwapIcon
-                    size={13}
-                    className="text-[#15803d] dark:text-emerald-400"
+                    size={14}
+                    className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
                   />
                   <span>Replaces</span>
                 </div>
@@ -1033,7 +1030,7 @@ export default function RepoDetailView({
             {/* Topics */}
             {allTopics.length > 0 && (
               <div className="border-t border-black/[0.06] px-5 py-4 dark:border-white/[0.07]">
-                <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+                <h2 className="type-eyebrow">
                   Topics
                 </h2>
                 <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1041,7 +1038,7 @@ export default function RepoDetailView({
                     <Link
                       key={topic}
                       href={`/?q=${encodeURIComponent(topic)}`}
-                      className="max-w-full truncate rounded-md border border-black/[0.07] bg-white/75 px-2.5 py-1.5 font-mono text-[12px] leading-none text-[#4b5563] transition-colors hover:border-black/[0.15] hover:bg-white hover:text-[#111827] dark:border-white/[0.08] dark:bg-[#0f1112]/60 dark:text-[#9ca3af] dark:hover:border-white/[0.18] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
+                      className="type-meta max-w-full truncate rounded-md border border-black/[0.07] bg-white/75 px-2.5 py-1.5 text-[#4b5563] transition-colors hover:border-black/[0.15] hover:bg-white hover:text-[#111827] dark:border-white/[0.08] dark:bg-[#0f1112]/60 dark:text-[#9ca3af] dark:hover:border-white/[0.18] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
                     >
                       {topic}
                     </Link>
@@ -1052,7 +1049,7 @@ export default function RepoDetailView({
 
             {/* Discussions */}
             <div className="border-t border-black/[0.06] px-5 pt-4 pb-3 dark:border-white/[0.07]">
-              <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+              <h2 className="type-eyebrow">
                 Discussions
               </h2>
               <div className="mt-2.5 -mx-3.5 divide-y divide-black/[0.05] dark:divide-white/[0.06]">

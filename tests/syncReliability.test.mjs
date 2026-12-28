@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { isValidTldr } from "../lib/readmeTldr.js";
+import { fetchRepoSignals, resetGithubApiCooldown } from "../lib/repoSignals.js";
 import {
   atomicWriteJson,
   dedupeMergeAndRank,
@@ -228,5 +229,80 @@ test("withSyncLock blocks concurrent syncs and atomicWriteJson writes valid JSON
     assert.deepEqual(files, ["repos.json"]);
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("fetchRepoSignals sends User-Agent and optional token, respects 403 rate-limit cooldown, and falls back to raw", async () => {
+  resetGithubApiCooldown();
+  const baseNow = 1_700_000_000_000;
+  const resetSec = Math.floor((baseNow + 120_000) / 1000);
+  const calls = [];
+
+  const mockFetch = async (url, init = {}) => {
+    calls.push({ url, headers: init.headers || {} });
+    if (url.startsWith("https://api.github.com/")) {
+      return new Response("API rate limit exceeded", {
+        status: 403,
+        headers: {
+          "x-ratelimit-remaining": "0",
+          "x-ratelimit-reset": String(resetSec),
+        },
+      });
+    }
+    if (url.endsWith("/HEAD/README.md")) {
+      return new Response("# Rate Limit Test\n\nFallback readme works.", { status: 200 });
+    }
+    return new Response("Not Found", { status: 404 });
+  };
+
+  try {
+    const first = await fetchRepoSignals("acme", "rate-limit-one", undefined, {
+      fetchImpl: mockFetch,
+      githubToken: "test-token",
+      userAgent: "githunt-test/1.0",
+      nowMs: baseNow,
+    });
+
+    assert.match(first.readme, /Fallback readme works/);
+    const firstApiCalls = calls.filter((c) => c.url.startsWith("https://api.github.com/"));
+    const firstRawCalls = calls.filter((c) => c.url.startsWith("https://raw.githubusercontent.com/"));
+    assert.equal(firstApiCalls.length, 4);
+    assert.ok(firstRawCalls.length > 0);
+    for (const c of firstApiCalls) {
+      assert.equal(c.headers["User-Agent"], "githunt-test/1.0");
+      assert.equal(c.headers.Authorization, "Bearer test-token");
+      assert.equal(c.headers.Accept, "application/vnd.github+json");
+    }
+    for (const c of firstRawCalls) {
+      assert.equal(c.headers.Authorization, undefined);
+      assert.equal(c.headers["User-Agent"], "githunt-test/1.0");
+    }
+
+    // Subsequent call during cooldown window must skip api.github.com completely.
+    const callsBeforeSecond = calls.length;
+    const second = await fetchRepoSignals("acme", "rate-limit-two", undefined, {
+      fetchImpl: mockFetch,
+      githubToken: "test-token",
+      userAgent: "githunt-test/1.0",
+      nowMs: baseNow + 30_000,
+    });
+    assert.match(second.readme, /Fallback readme works/);
+    const secondApiCalls = calls
+      .slice(callsBeforeSecond)
+      .filter((c) => c.url.startsWith("https://api.github.com/"));
+    assert.equal(secondApiCalls.length, 0);
+
+    // After X-RateLimit-Reset passes, api.github.com is probed again.
+    const callsBeforeThird = calls.length;
+    await fetchRepoSignals("acme", "rate-limit-three", undefined, {
+      fetchImpl: mockFetch,
+      nowMs: baseNow + 125_000,
+    });
+    const thirdApiCalls = calls
+      .slice(callsBeforeThird)
+      .filter((c) => c.url.startsWith("https://api.github.com/"));
+    assert.equal(thirdApiCalls.length, 4);
+  } finally {
+    resetGithubApiCooldown();
   }
 });

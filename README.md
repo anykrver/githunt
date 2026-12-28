@@ -28,7 +28,7 @@ Live site: [githunt.tech](https://www.githunt.tech)
 
 ## Data Pipeline & Ranking
 
-Repository metadata starts from the [boffti/starwire](https://github.com/boffti/starwire) catalog (`data/repos.json`). Every day at `02:00 UTC`, [`.github/workflows/daily-sync.yml`](.github/workflows/daily-sync.yml) runs `scripts/sync_repos.py`, which:
+Repository metadata starts from the [boffti/starwire](https://github.com/boffti/starwire) catalog (`data/repos.json`). Every 6 hours, [`.github/workflows/sync-repos.yml`](.github/workflows/sync-repos.yml) runs `scripts/sync_repos.py`, which:
 
 1. Downloads the upstream Starwire catalog and merges it with existing records in `public/data/repos.json` (preserving curated fields such as `breakdown`, `alternativeTo`, and `lastVerified`).
 2. Batch-queries GitHub's GraphQL API (50 repos per request) for current `stars`, `forks`, `createdAt`, and `pushedAt` when `GITHUB_TOKEN` or `GH_TOKEN` is set.

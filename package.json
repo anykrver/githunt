@@ -6,7 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit -p jsconfig.json",
+    "test:unit:js": "node --test tests/*.test.mjs",
+    "test:unit:py": "python -m unittest tests/test_sync_repos.py -v",
+    "test:integration": "node --test tests/integration/*.test.mjs",
+    "test:e2e": "playwright test tests/e2e/core-flows.spec.mjs",
+    "test:a11y": "playwright test tests/e2e/a11y.spec.mjs",
+    "security:audit": "npm audit --audit-level=high"
   },
   "dependencies": {
     "next": "16.5.2",
@@ -17,9 +24,12 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
-    "tailwindcss": "4.3.3"
+    "tailwindcss": "4.3.3",
+    "typescript": "^6.0.3"
   }
 }

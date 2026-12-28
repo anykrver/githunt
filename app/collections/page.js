@@ -59,13 +59,13 @@ export default function CollectionsPage({ searchParams }) {
       />
       <Suspense
         fallback={
-          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
+          <div aria-busy="true" className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
             <div className="mb-6 h-20 rounded-xl bg-[#e5e7eb]/60 dark:bg-[#17191b]" />
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="h-36 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
               <div className="h-36 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
             </div>
-          </main>
+          </div>
         }
       >
         <CollectionsRouteContent searchParams={searchParams} />
