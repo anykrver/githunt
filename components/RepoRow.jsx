@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { StarIcon, TrendUpIcon } from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
-import RankDeltaBadge from "@/components/RankDeltaBadge";
 import RepoActions from "@/components/RepoActions";
 import { useRepos } from "@/components/RepoProvider";
 import {
@@ -17,7 +16,7 @@ import {
   splitRepoName,
 } from "@/lib/repos";
 
-export default function RepoRow({ repo, rank }) {
+export default function RepoRow({ repo }) {
   const { referenceNowMs, settings, isSaved, toggleSaved, setSearchQuery } =
     useRepos();
 
@@ -39,14 +38,8 @@ export default function RepoRow({ repo, rank }) {
   return (
     <article className="group relative px-4 py-3.5 transition-colors hover:bg-[#f9fafb] focus-within:bg-[#f9fafb] dark:hover:bg-[#1f2226]/50 dark:focus-within:bg-[#1f2226]/50">
       <div className="flex items-start gap-3">
-        {/* Rank + Movement + 40x40 Avatar */}
-        <div className="flex shrink-0 items-center gap-2.5 pt-0.5">
-          <div className="flex min-w-6 shrink-0 flex-col items-center gap-1">
-            <span className="font-mono text-xs font-medium text-[#4b5563] tabular-nums dark:text-[#9ca3af]">
-              {rank}
-            </span>
-            <RankDeltaBadge delta={repo.rankDelta} />
-          </div>
+        {/* 40x40 Avatar */}
+        <div className="flex shrink-0 items-center pt-0.5">
           <OwnerAvatar
             owner={owner}
             ownerId={repo.ownerId}
@@ -60,7 +53,7 @@ export default function RepoRow({ repo, rank }) {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="truncate text-[15px] font-semibold tracking-tight text-[#111827] group-hover:text-[#15803d] dark:text-[#f3f4f6] dark:group-hover:text-emerald-400">
+                <h3 className="type-card-title truncate group-hover:text-[#15803d] dark:group-hover:text-emerald-400">
                   <Link
                     href={detailPath}
                     className="surface-hit inline-flex min-h-6 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
@@ -69,12 +62,12 @@ export default function RepoRow({ repo, rank }) {
                   </Link>
                 </h3>
                 {isNew && (
-                  <span className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300">
+                  <span className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300">
                     new
                   </span>
                 )}
               </div>
-              <div className="truncate text-xs text-[#4b5563] dark:text-[#9ca3af]">
+              <div className="type-meta-sm mt-0.5 truncate">
                 {owner}
               </div>
             </div>
@@ -96,12 +89,12 @@ export default function RepoRow({ repo, rank }) {
           </div>
 
           {/* 1-2 line summary */}
-          <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#4b5563] dark:text-[#d1d5db]">
+          <p className="type-card-body mt-1.5 line-clamp-2">
             {repo.line || repo.description || "No summary available"}
           </p>
 
           {/* Bottom Metadata Line */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4b5563] tabular-nums dark:text-[#9ca3af]">
+          <div className="type-meta mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="inline-flex items-center gap-1 font-medium text-[#111827] dark:text-[#f3f4f6]">
               <StarIcon size={12} filled className="text-[#ca8a04]" />
               <span>{formatNumber(repo.stars)}</span>
@@ -150,7 +143,7 @@ export default function RepoRow({ repo, rank }) {
                   key={topic}
                   type="button"
                   onClick={() => setSearchQuery(topic)}
-                  className="inline-flex min-h-6 items-center rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 py-0.5 text-[11px] font-medium text-[#4b5563] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+                  className="type-meta-sm inline-flex min-h-6 items-center rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 py-0.5 font-medium text-[#4b5563] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
                 >
                   {topic}
                 </button>

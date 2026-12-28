@@ -62,7 +62,7 @@ export default function HeroRepoCard({ repo }) {
             1
           </span>
           <RankDeltaBadge delta={repo.rankDelta} />
-          <span className="truncate text-xs font-medium text-[#15803d] dark:text-emerald-400">
+          <span className="type-eyebrow truncate text-[#15803d] dark:text-emerald-400">
             {headline}
           </span>
         </div>
@@ -94,7 +94,7 @@ export default function HeroRepoCard({ repo }) {
             decorative
           />
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+            <h2 className="type-card-title truncate text-lg">
               <Link
                 href={detailPath}
                 className="surface-hit inline-flex min-h-6 items-center rounded-sm transition-colors hover:text-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400"
@@ -102,7 +102,7 @@ export default function HeroRepoCard({ repo }) {
                 {name}
               </Link>
             </h2>
-            <div className="truncate text-xs text-[#4b5563] dark:text-[#9ca3af]">
+            <div className="type-meta mt-0.5 truncate">
               {owner}
             </div>
           </div>
@@ -118,7 +118,7 @@ export default function HeroRepoCard({ repo }) {
       </div>
 
       {/* 2-line Summary */}
-      <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#374151] dark:text-[#d1d5db]">
+      <p className="type-card-body mt-3 line-clamp-2">
         {repo.line || repo.description}
       </p>
 
@@ -126,7 +126,7 @@ export default function HeroRepoCard({ repo }) {
       {(formPlatform || (settings.showTopics && allTopics.length > 0)) && (
         <div className="relative z-10 mt-3 flex flex-wrap items-center gap-1.5">
           {formPlatform && (
-            <span className="mr-1 text-xs font-medium text-[#4b5563] dark:text-[#9ca3af]">
+            <span className="type-meta mr-1">
               {formPlatform}
             </span>
           )}
@@ -136,7 +136,7 @@ export default function HeroRepoCard({ repo }) {
                 key={topic}
                 type="button"
                 onClick={() => setSearchQuery(topic)}
-                className="inline-flex min-h-6 items-center rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 py-0.5 text-[11px] font-medium text-[#4b5563] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+                className="type-meta-sm inline-flex min-h-6 items-center rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 py-0.5 font-medium text-[#4b5563] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
               >
                 {topic}
               </button>
@@ -145,7 +145,7 @@ export default function HeroRepoCard({ repo }) {
       )}
 
       {/* Metrics */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#4b5563] tabular-nums dark:text-[#9ca3af]">
+      <div className="type-meta mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
         <span className="inline-flex items-center gap-1 text-[#111827] dark:text-[#f3f4f6]">
           <StarIcon size={13} filled className="text-[#ca8a04]" />
           <span>{formatNumber(repo.stars)}</span>

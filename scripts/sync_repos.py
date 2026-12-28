@@ -717,7 +717,9 @@ def update_star_history_and_momentum(
         record["created_at"] = created_at
         record["createdAt"] = created_at
         record["trending_score"] = trending_score
+        record["trendingScore"] = trending_score
         record["prev_rank"] = prev_rank
+        record["prevRank"] = prev_rank
 
     repos.sort(
         key=lambda item: (
@@ -732,8 +734,10 @@ def update_star_history_and_momentum(
     for idx, record in enumerate(repos):
         new_rank = idx + 1
         prev_rank = record.get("prev_rank")
+        rank_delta = (prev_rank - new_rank) if prev_rank is not None else 0
         record["rank"] = new_rank
-        record["rank_delta"] = (prev_rank - new_rank) if prev_rank is not None else 0
+        record["rank_delta"] = rank_delta
+        record["rankDelta"] = rank_delta
 
     return repos, updated_history
 

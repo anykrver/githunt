@@ -379,3 +379,83 @@ html.dark .readme.long::after {
   width: 100%;
   justify-content: center;
 }
+
+@layer components {
+  /* Universal typography system (matching Collections by role) */
+  .type-eyebrow {
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #4b5563;
+  }
+
+  html.dark .type-eyebrow {
+    color: #9ca3af;
+  }
+
+  .type-section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #111827;
+  }
+
+  @media (min-width: 640px) {
+    .type-section-title {
+      font-size: 25px;
+    }
+  }
+
+  html.dark .type-section-title {
+    color: #f3f4f6;
+  }
+
+  .type-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: #111827;
+  }
+
+  html.dark .type-card-title {
+    color: #f3f4f6;
+  }
+
+  .type-card-body {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4b5563;
+  }
+
+  html.dark .type-card-body {
+    color: #9ca3af;
+  }
+
+  .type-meta {
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+    font-size: 12px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #6b7280;
+  }
+
+  html.dark .type-meta {
+    color: #9ca3af;
+  }
+
+  .type-meta-sm {
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #6b7280;
+  }
+
+  html.dark .type-meta-sm {
+    color: #9ca3af;
+  }
+}

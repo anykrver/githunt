@@ -5,7 +5,6 @@ import Button from "@/components/Button";
 import {
   AlternativesDiscoveryCard,
   BeingDiscussedCard,
-  CollectionDiscoveryCard,
 } from "@/components/DiscoveryCards";
 import ErrorBanner from "@/components/ErrorBanner";
 import HomeCollectionsSection from "@/components/HomeCollectionsSection";
@@ -151,7 +150,10 @@ export default function DirectoryView({
 
   const hasInitialRepos = Array.isArray(initialRepos) && initialRepos.length > 0;
   const usingFallbackRepos =
-    hasInitialRepos && repos.length === 0 && (loading || Boolean(error));
+    hasInitialRepos &&
+    repos.length === 0 &&
+    effectiveBrowse === mode &&
+    (loading || Boolean(error));
   const displayedRepos = usingFallbackRepos ? initialRepos : filteredRepos;
   const visibleRepos = displayedRepos.slice(0, visibleCount);
   const heroRepo = visibleRepos[0] || null;
@@ -166,7 +168,11 @@ export default function DirectoryView({
   }
 
   const isHomepage =
-    mode === "all" && !areaSlug && routeMode === "all" && !effectiveArea;
+    mode === "all" &&
+    !areaSlug &&
+    routeMode === "all" &&
+    !effectiveArea &&
+    effectiveBrowse === "all";
 
   const pageTitle = effectiveArea
     ? formatAreaLabel(effectiveArea)
@@ -187,6 +193,11 @@ export default function DirectoryView({
       id: "trending",
       label: "Rising Fast",
       count: displayedBrowseCounts.trending,
+    },
+    {
+      id: "hidden_gems",
+      label: "Hidden gems",
+      count: displayedBrowseCounts.hidden_gems,
     },
     {
       id: "new_week",
@@ -292,11 +303,11 @@ export default function DirectoryView({
                   <h2
                     id="catalog-feed-heading"
                     tabIndex={-1}
-                    className="text-base font-semibold tracking-tight text-[#111827] outline-none dark:text-[#f3f4f6]"
+                    className="type-card-title outline-none"
                   >
                     {pageTitle}
                   </h2>
-                  <p className="text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                  <p className="type-meta">
                     {catalogMetaText}
                   </p>
                 </div>
@@ -305,10 +316,10 @@ export default function DirectoryView({
             /* Subpage Header (/trending, /area/[slug]) */
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+                <h1 className="type-section-title">
                   {pageTitle}
                 </h1>
-                <p className="mt-1 text-xs text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                <p className="type-meta mt-1">
                   {catalogMetaText}
                 </p>
               </div>
@@ -577,11 +588,10 @@ export default function DirectoryView({
                 {rowChunks.map((chunk, chunkIdx) => (
                   <div key={chunk.startRank} className="space-y-4">
                     <div className="divide-y divide-[#e5e7eb] overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:divide-[#26292e] dark:border-[#26292e] dark:bg-[#17191b]">
-                      {chunk.items.map((repo, idx) => (
+                      {chunk.items.map((repo) => (
                         <RepoRow
                           key={repo.repo}
                           repo={repo}
-                          rank={chunk.startRank + idx}
                         />
                       ))}
                     </div>
@@ -594,11 +604,6 @@ export default function DirectoryView({
                     {settings.showDiscoveryCards && chunkIdx === 1 && (
                       <div className="xl:hidden">
                         <BeingDiscussedCard />
-                      </div>
-                    )}
-                    {settings.showDiscoveryCards && chunkIdx === 2 && (
-                      <div className="xl:hidden">
-                        <CollectionDiscoveryCard />
                       </div>
                     )}
                   </div>
@@ -636,13 +641,11 @@ export default function DirectoryView({
               <>
                 <div className="h-[248px] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
                 <div className="h-[260px] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
-                <div className="h-[196px] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
               </>
             ) : (
               <>
                 <AlternativesDiscoveryCard />
                 <BeingDiscussedCard />
-                <CollectionDiscoveryCard />
               </>
             )}
           </aside>

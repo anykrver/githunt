@@ -342,6 +342,7 @@ export function RepoProvider({ children }) {
     }
     if (searchQuery.trim()) return "best_match";
     if (effectiveBrowse === "trending") return "trending";
+    if (effectiveBrowse === "new_week") return "newest_picks";
     return settings.defaultSort || "trending";
   }, [sortOverride, searchQuery, effectiveBrowse, settings.defaultSort]);
 

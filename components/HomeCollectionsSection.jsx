@@ -27,7 +27,7 @@ export default function HomeCollectionsSection({ collections = [] }) {
       aria-labelledby="home-collections-heading"
       className="group/section mx-auto w-full max-w-[1160px] scroll-mt-24 border-t border-[#e5e7eb] px-4 pt-10 pb-12 dark:border-[#26292e]"
     >
-      <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#4b5563] dark:text-[#9ca3af]">
+      <div className="type-eyebrow mb-3 inline-flex items-center gap-2">
         <LayersIcon
           size={14}
           className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
@@ -38,7 +38,7 @@ export default function HomeCollectionsSection({ collections = [] }) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <h2
           id="home-collections-heading"
-          className="max-w-3xl text-2xl font-semibold leading-tight text-[#111827] sm:text-[25px] dark:text-[#f3f4f6]"
+          className="type-section-title max-w-3xl"
         >
           Collections by role
           <a
@@ -95,7 +95,7 @@ export default function HomeCollectionsSection({ collections = [] }) {
 
               <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex min-w-0 items-start gap-2">
-                  <h3 className="min-w-0 flex-1 truncate pt-0.5 text-[16px] font-semibold leading-tight tracking-[-0.015em] text-[#111827] dark:text-[#f3f4f6]">
+                  <h3 className="type-card-title min-w-0 flex-1 truncate pt-0.5">
                     <Link
                       href={`/collections?col=${encodeURIComponent(col.id)}`}
                       className="surface-hit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
@@ -116,13 +116,13 @@ export default function HomeCollectionsSection({ collections = [] }) {
                   </p>
                 )}
 
-                <p className="mt-2 line-clamp-2 text-[14px] leading-normal text-[#4b5563] dark:text-[#9ca3af]">
+                <p className="type-card-body mt-2 line-clamp-2">
                   {col.intro}
                 </p>
 
                 <ul
                   aria-label="Collection facts"
-                  className="card-facts mt-auto min-w-0 pt-3.5 font-mono text-[12px] leading-none text-[#6b7280] dark:text-[#9ca3af]"
+                  className="card-facts type-meta mt-auto min-w-0 pt-3.5"
                 >
                   <li
                     className="flex min-w-0 items-center gap-2"

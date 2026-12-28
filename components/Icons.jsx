@@ -409,6 +409,34 @@ export function ChevronDownIcon({ size = 12, className = "" }) {
   );
 }
 
+export function ChevronRightIcon({ size = 16, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="m9 18 6-6-6-6" />
+    </IconSvg>
+  );
+}
+
+export function PlusIcon({ size = 16, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </IconSvg>
+  );
+}
+
+export function LayoutGridIcon({ size = 16, className = "" }) {
+  return (
+    <IconSvg size={size} className={className}>
+      <rect width="7" height="7" x="3" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="14" rx="1" />
+      <rect width="7" height="7" x="3" y="14" rx="1" />
+    </IconSvg>
+  );
+}
+
 export function CloseIcon({ size = 14, className = "" }) {
   return (
     <IconSvg size={size} className={className}>

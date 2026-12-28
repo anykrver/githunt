@@ -115,6 +115,19 @@ Fonts are loaded via `next/font/google` in [`app/layout.js`](app/layout.js) and 
 
 **Numeric rule:** Always apply `tabular-nums` to star counts, deltas, tab counts, dates, table columns, and catalog totals.
 
+### Universal Typography Classes (`app/globals.css`)
+
+Defined inside `@layer components` so Tailwind utilities (such as hover/active text color or size overrides) continue to take precedence. Modeled on **Collections by role** ([`components/HomeCollectionsSection.jsx`](components/HomeCollectionsSection.jsx)):
+
+| Class | Styling | Usage |
+| --- | --- | --- |
+| `.type-eyebrow` | `Geist Mono`, `11px`, `500`, `leading-none`, `tracking-[0.14em]`, `uppercase` | Section & card kickers (`curated stacks`, `Alternatives`, `Being discussed`, hero headline) |
+| `.type-section-title` | `Geist`, `24px` / `sm:25px`, `600`, `leading-tight` | Section and subpage headings (`Collections by role`, `/trending`, `/area/[slug]`) |
+| `.type-card-title` | `Geist`, `16px`, `600`, `leading-tight`, `tracking-[-0.015em]` | Card titles, repo names (`RepoRow`, `HeroRepoCard`), sidebar card headings |
+| `.type-card-body` | `Geist`, `14px`, `leading-normal`, `#4b5563` / dark `#9ca3af` | Card descriptions and repo summaries |
+| `.type-meta` | `Geist Mono`, `12px`, `leading-none`, `tabular-nums`, `#6b7280` / dark `#9ca3af` | Metadata rows, stars, owners, fact lists, catalog counts |
+| `.type-meta-sm` | `Geist Mono`, `11px`, `leading-none`, `tabular-nums`, `#6b7280` / dark `#9ca3af` | Secondary owners, topic chips, compact badges and discussion source lines |
+
 ---
 
 ## 4. Layout, Containers & Breakpoints
