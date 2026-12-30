@@ -6,7 +6,12 @@ import { BrandLogo, hasBrandLogo } from "@/components/BrandLogos";
 import Breadcrumb from "@/components/Breadcrumb";
 import Button, { buttonClass } from "@/components/Button";
 import ErrorBanner from "@/components/ErrorBanner";
-import { ArrowRightIcon, BookmarkIcon, SwapIcon } from "@/components/Icons";
+import { GithuntMark } from "@/components/GithuntLogo";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BookmarkIcon,
+} from "@/components/Icons";
 import OwnerAvatar from "@/components/OwnerAvatar";
 import { useRepos } from "@/components/RepoProvider";
 import { getSetupWorkflows } from "@/lib/catalogEngine";
@@ -72,6 +77,31 @@ export default function AlternativeDetailView({
     return liveRelated.length > 0 ? liveRelated : initialRelatedProducts;
   }, [alternativesCatalog, entry, initialRelatedProducts]);
 
+  const topAlternative = entry?.repos?.[0] || null;
+  const otherTopAlternatives = useMemo(
+    () => (entry?.repos ? entry.repos.slice(1, 5) : []),
+    [entry]
+  );
+
+  const areaLinks = useMemo(() => {
+    if (!entry) return [];
+    const counts = new Map();
+    for (const repo of entry.repos || []) {
+      if (!repo?.area || repo.area === "other") continue;
+      counts.set(repo.area, (counts.get(repo.area) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([slug]) => ({
+        slug,
+        label:
+          slug === entry.primaryArea && entry.primaryAreaLabel
+            ? entry.primaryAreaLabel
+            : formatSlugTitle(slug),
+      }));
+  }, [entry]);
+
   if (loading && !entry) {
     return (
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
@@ -124,6 +154,11 @@ export default function AlternativeDetailView({
   }
 
   const showLogo = hasBrandLogo(entry.name);
+  const topAltName = topAlternative ? splitRepoName(topAlternative.repo).name : null;
+  const hasPrimaryArea = entry.primaryArea && entry.primaryArea !== "other";
+  const cardHref = hasPrimaryArea
+    ? `/area/${encodeURIComponent(entry.primaryArea)}`
+    : "#alternatives-list";
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20 focus:outline-none">
@@ -138,41 +173,171 @@ export default function AlternativeDetailView({
         className="mb-8"
       />
 
-      {/* Header */}
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#E0E0E0] pb-5 dark:border-[#2d2d2a]">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
-            <SwapIcon
-              size={14}
-              className="text-[#15803D] dark:text-[#34d399]"
-            />
-            <span>Open-source replacements</span>
+      {/* Editorial 2+1 Header */}
+      <header className="mb-10 flex w-full flex-col items-start gap-y-6 gap-x-6 md:grid md:grid-cols-3 lg:gap-x-8">
+        <div className="flex w-full flex-col items-start gap-y-4 md:col-span-2">
+          <div className="flex w-full flex-col items-start gap-y-2 text-start">
+            <h1 className="text-3xl font-semibold tracking-tight text-balance text-[#141414] md:text-4xl dark:text-[#f5f5f4]">
+              Open Source {entry.name} Alternatives
+            </h1>
+            <h2 className="max-w-4xl text-pretty text-[#4C4C4C] md:text-lg dark:text-[#a3a39e]">
+              A curated collection of the {entry.count} best open source{" "}
+              {entry.count === 1 ? "alternative" : "alternatives"} to{" "}
+              {entry.name}.
+            </h2>
           </div>
-          <h1 className="mt-2 flex items-center gap-2.5 text-2xl font-semibold leading-8 tracking-tight text-[#141414] sm:text-3xl sm:leading-9 dark:text-[#f5f5f4]">
-            {showLogo && <BrandLogo name={entry.name} size={26} />}
-            <span>Alternatives to {entry.name}</span>
-          </h1>
-          <p className="mt-2 max-w-[65ch] text-[15px] leading-6 text-[#4C4C4C] dark:text-[#a3a39e]">
-            Open-source GitHub repositories that replace {entry.name}, ranked by
-            momentum and stars.
-          </p>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]">
-            <span>
-              {entry.count} {entry.count === 1 ? "tool" : "tools"}
-            </span>
-            {entry.primaryArea !== "other" && (
-              <>
-                <span aria-hidden="true">·</span>
+
+          <div className="w-full max-w-[75ch] space-y-3 text-pretty text-[15px] leading-relaxed text-[#4C4C4C] dark:text-[#a3a39e]">
+            {topAlternative && (
+              <p>
+                The best open source alternative to {entry.name} is{" "}
                 <Link
-                  href={`/area/${encodeURIComponent(entry.primaryArea)}`}
-                  className="font-sans underline decoration-[#CCCCCC] underline-offset-2 transition-colors hover:text-[#141414] hover:decoration-[#141414] dark:decoration-[#3f3f3b] dark:hover:text-[#f5f5f4] dark:hover:decoration-[#f5f5f4]"
+                  href={getRepoPath(topAlternative.repo)}
+                  className="font-medium text-[#141414] underline decoration-[#141414]/30 underline-offset-2 transition-colors hover:text-[#15803D] hover:decoration-[#15803D]/60 dark:text-[#f5f5f4] dark:decoration-[#f5f5f4]/30 dark:hover:text-[#34d399] dark:hover:decoration-[#34d399]/60"
                 >
-                  {entry.primaryAreaLabel}
+                  {topAltName}
                 </Link>
-              </>
+                . If that doesn&apos;t suit you, we&apos;ve compiled a{" "}
+                <Link
+                  href="/how"
+                  className="font-medium text-[#141414] underline decoration-[#141414]/30 underline-offset-2 transition-colors hover:text-[#15803D] hover:decoration-[#15803D]/60 dark:text-[#f5f5f4] dark:decoration-[#f5f5f4]/30 dark:hover:text-[#34d399] dark:hover:decoration-[#34d399]/60"
+                >
+                  ranked list
+                </Link>{" "}
+                of other open source {entry.name} alternatives to help you find
+                a suitable replacement.
+                {otherTopAlternatives.length > 0 && (
+                  <>
+                    {" "}
+                    Other interesting open source alternatives to {entry.name}{" "}
+                    are:{" "}
+                    {otherTopAlternatives.map((repo, idx) => {
+                      const repoName = splitRepoName(repo.repo).name;
+                      const isLast = idx === otherTopAlternatives.length - 1;
+                      const isSecondLast =
+                        idx === otherTopAlternatives.length - 2;
+                      return (
+                        <span key={repo.repo}>
+                          {isLast && otherTopAlternatives.length > 1
+                            ? "and "
+                            : ""}
+                          <Link
+                            href={getRepoPath(repo.repo)}
+                            className="font-medium text-[#141414] underline decoration-[#141414]/30 underline-offset-2 transition-colors hover:text-[#15803D] hover:decoration-[#15803D]/60 dark:text-[#f5f5f4] dark:decoration-[#f5f5f4]/30 dark:hover:text-[#34d399] dark:hover:decoration-[#34d399]/60"
+                          >
+                            {repoName}
+                          </Link>
+                          {isLast ? "." : isSecondLast && otherTopAlternatives.length === 2 ? " " : ", "}
+                        </span>
+                      );
+                    })}
+                  </>
+                )}
+              </p>
             )}
-          </p>
+
+            {areaLinks.length > 0 && (
+              <p>
+                {entry.name} alternatives are mainly{" "}
+                {areaLinks.map((area, idx) => {
+                  const isFirst = idx === 0;
+                  const isLast = idx === areaLinks.length - 1;
+                  return (
+                    <span key={area.slug}>
+                      {isFirst
+                        ? ""
+                        : idx === 1
+                          ? " but may also be "
+                          : " or "}
+                      <Link
+                        href={`/area/${encodeURIComponent(area.slug)}`}
+                        className="font-medium text-[#141414] underline decoration-[#141414]/30 underline-offset-2 transition-colors hover:text-[#15803D] hover:decoration-[#15803D]/60 dark:text-[#f5f5f4] dark:decoration-[#f5f5f4]/30 dark:hover:text-[#34d399] dark:hover:decoration-[#34d399]/60"
+                      >
+                        {area.label}
+                      </Link>
+                      {isLast ? "." : ""}
+                    </span>
+                  );
+                })}{" "}
+                Browse these if you want a narrower list of alternatives or are
+                looking for a specific functionality of {entry.name}.
+              </p>
+            )}
+
+            <div className="flex flex-row items-center gap-x-3 pt-1">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-[#E0E0E0] bg-[#FFFFFF] dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+                <GithuntMark size={22} />
+              </span>
+              <div className="min-w-0 flex-1 text-sm/normal text-start text-[#4C4C4C] dark:text-[#a3a39e]">
+                <p className="truncate">
+                  Curated by{" "}
+                  <Link
+                    href="/how"
+                    className="font-medium text-[#141414] hover:text-[#15803D] dark:text-[#f5f5f4] dark:hover:text-[#34d399]"
+                  >
+                    Githunt
+                  </Link>
+                </p>
+                <p className="truncate opacity-70">
+                  Ranked by weekly momentum and stars ·{" "}
+                  <span className="font-mono tabular-nums">
+                    {entry.count} {entry.count === 1 ? "tool" : "tools"}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* Sticky commercial tool card */}
+        <div className="hidden flex-col gap-y-5 md:col-span-1 md:flex md:sticky md:top-[calc(var(--site-bar-h)+1.5rem)]">
+          <Link
+            href={cardHref}
+            className="group relative flex w-full flex-col items-start gap-4 overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 transition duration-100 ease-out hover:border-[#CCCCCC] hover:bg-[#F3F4FA]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220] dark:focus-visible:outline-[#34d399]"
+          >
+            <div className="relative z-10 flex w-full flex-row items-center gap-x-2.5">
+              {showLogo && (
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md">
+                  <BrandLogo name={entry.name} size={28} />
+                </span>
+              )}
+              <h3 className="flex-1 truncate text-xl font-semibold tracking-tight text-[#141414] dark:text-[#f5f5f4]">
+                {entry.name}
+              </h3>
+            </div>
+
+            <p className="relative z-10 line-clamp-4 w-full max-w-md text-sm/normal text-pretty text-[#4C4C4C] dark:text-[#a3a39e]">
+              {hasPrimaryArea
+                ? `Explore ${entry.count} open-source GitHub ${entry.count === 1 ? "alternative" : "alternatives"} replacing ${entry.name} in ${entry.primaryAreaLabel}.`
+                : `Explore ${entry.count} open-source GitHub ${entry.count === 1 ? "alternative" : "alternatives"} replacing ${entry.name}, ranked by momentum and stars.`}
+            </p>
+
+            <span className="relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#141414] px-3.5 py-2.5 text-sm font-medium text-[#FFFFFF] transition duration-100 ease-out group-hover:opacity-90 dark:bg-[#f5f5f4] dark:text-[#121211]">
+              <span className="flex-1 truncate text-center">
+                {hasPrimaryArea
+                  ? `Browse ${entry.primaryAreaLabel}`
+                  : "Browse alternatives"}
+              </span>
+              <ArrowUpRightIcon size={15} className="opacity-75" />
+            </span>
+
+            {showLogo && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-12 -right-12 z-0 rotate-12 opacity-[0.07]"
+              >
+                <BrandLogo name={entry.name} size={180} />
+              </div>
+            )}
+          </Link>
+        </div>
+      </header>
+
+      {/* Toolbar */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E0E0E0] pb-3 dark:border-[#2d2d2a]">
+        <p className="font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]">
+          {entry.count} {entry.count === 1 ? "repository" : "repositories"}
+        </p>
 
         <div
           role="group"
@@ -195,10 +360,11 @@ export default function AlternativeDetailView({
             </Button>
           ))}
         </div>
-      </header>
+      </div>
 
       {/* Single grouped hairline card matching Collections stack view */}
       <section
+        id="alternatives-list"
         aria-label={`Alternatives to ${entry.name}`}
         className="overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] divide-y divide-[#E0E0E0] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:divide-[#2d2d2a]"
       >

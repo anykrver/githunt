@@ -1,41 +1,36 @@
 import Link from "next/link";
 import Breadcrumb from "@/components/Breadcrumb";
+import { ArrowRightIcon } from "@/components/Icons";
+import OwnerAvatar from "@/components/OwnerAvatar";
+import { splitRepoName } from "@/lib/repos";
 import { SITE_URL, buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 import { getAreasWithSubareasCached } from "@/lib/serverRepos";
-
-const AREA_TINT_COLORS = {
-  ai: "#15803D",
-  dev: "#3178C6",
-  media: "#e1815b",
-  system: "#6366f1",
-  productivity: "#0ea5e9",
-  security: "#dc2626",
-  infra: "#10b981",
-  web: "#f59e0b",
-  hardware: "#d97706",
-  data: "#06b6d4",
-  games: "#8b5cf6",
-  learning: "#ec4899",
-  science: "#14b8a6",
-  finance: "#15803D",
-  communication: "#3b82f6",
-};
 
 export default async function AreasPage() {
   const areas = await getAreasWithSubareasCached();
 
-  const totalRepos = areas.reduce((sum, area) => sum + (area.count || 0), 0);
-  const totalSubareas = areas.reduce(
-    (sum, area) => sum + (area.subareas?.length || 0),
-    0
-  );
+  // Compute top 6 trending subareas across all areas by weekly star growth rate
+  const trendingSubareas = areas
+    .flatMap((area) =>
+      (area.subareas || [])
+        .filter((sub) => sub.count >= 3 && sub.weeklyStars > 0)
+        .map((sub) => ({
+          ...sub,
+          areaValue: area.value,
+          areaLabel: area.label,
+        }))
+    )
+    .sort((a, b) => b.growthPct - a.growthPct || b.weeklyStars - a.weeklyStars)
+    .slice(0, 6);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "CollectionPage",
-        name: "Browse Open-Source Repositories by Area",
+        name: "Open Source Software Areas",
+        description:
+          "Browse top areas and subareas to find your best open source software options.",
         url: `${SITE_URL}/areas`,
       },
       buildBreadcrumbJsonLd([
@@ -49,7 +44,7 @@ export default async function AreasPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-8 pb-20 sm:px-6 sm:pt-12 focus:outline-none"
+      className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col gap-y-10 px-4 py-8 sm:px-6 sm:py-12 focus:outline-none"
     >
       <script
         type="application/ld+json"
@@ -58,121 +53,175 @@ export default async function AreasPage() {
         }}
       />
 
-      <Breadcrumb
-        backHref="/"
-        backLabel="Back"
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Areas" },
-        ]}
-        className="mb-8"
-      />
+      <div className="flex flex-col gap-y-4">
+        <Breadcrumb
+          backHref="/"
+          backLabel="Back"
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Areas" },
+          ]}
+        />
 
-      {/* Editorial Header */}
-      <header className="mb-10 flex flex-col items-start gap-4 border-b border-[#E0E0E0] pb-8 dark:border-[#2d2d2a]">
-        <div className="inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-[#E0E0E0] bg-[#FFFFFF] px-3.5 text-[13px] leading-none whitespace-nowrap dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
-          <span
-            aria-hidden="true"
-            className="size-1.5 flex-none rounded-full bg-[#15803D] dark:bg-[#34d399]"
-          />
-          <span className="font-medium text-[#141414] tabular-nums dark:text-[#f5f5f4]">
-            {areas.length} areas
-          </span>
-          <span aria-hidden="true" className="text-[#a3a39e] dark:text-[#7C7C7C]">
-            ·
-          </span>
-          <span className="text-[#7C7C7C] tabular-nums dark:text-[#a3a39e]">
-            {totalSubareas} subareas
-          </span>
-          <span aria-hidden="true" className="hidden text-[#a3a39e] sm:inline dark:text-[#7C7C7C]">
-            ·
-          </span>
-          <span className="hidden text-[#7C7C7C] tabular-nums sm:inline dark:text-[#a3a39e]">
-            {totalRepos.toLocaleString()} repos
-          </span>
-        </div>
-
-        <div className="max-w-[680px]">
-          <h1 className="text-[34px] font-[550] leading-none tracking-[-0.025em] text-[#141414] sm:text-[42px] dark:text-[#f5f5f4]">
-            Browse by area
+        <header className="flex w-full flex-col items-start gap-y-2 text-start">
+          <h1 className="text-3xl font-semibold tracking-tight text-balance text-[#141414] md:text-4xl dark:text-[#f5f5f4]">
+            Open Source Software Areas
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-[#4C4C4C] dark:text-[#d4d4d0]">
-            Explore curated open-source repositories organized by software domain and focused subareas.
-          </p>
-        </div>
-      </header>
+          <h2 className="max-w-2xl text-pretty text-[#4C4C4C] md:text-lg dark:text-[#a3a39e]">
+            Browse top areas and subareas to find your best open source software
+            options.
+          </h2>
+        </header>
+      </div>
 
-      {/* Area Cards Grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {/* Multi-column editorial directory matching reference layout */}
+      <section
+        aria-label="All areas and subareas"
+        className="columns-1 gap-x-8 sm:columns-2 lg:columns-3"
+      >
         {areas.map((area) => {
           const areaHref = `/area/${encodeURIComponent(area.value)}`;
-          const tintColor =
-            AREA_TINT_COLORS[area.value.toLowerCase()] || "#15803D";
           return (
-            <section
+            <div
               key={area.value}
-              aria-labelledby={`area-heading-${area.value}`}
-              data-tint="color"
-              style={{ "--tint": tintColor }}
-              className="surface-card surface-tint tint-cluster group flex flex-col p-5"
+              className="mb-8 inline-flex w-full break-inside-avoid flex-col items-start gap-y-2.5"
             >
-              {/* Card Header */}
-              <div className="flex items-start justify-between gap-3">
-                <h2
-                  id={`area-heading-${area.value}`}
-                  className="min-w-0 text-base font-semibold leading-snug tracking-[-0.015em] text-[#141414] dark:text-[#f5f5f4]"
+              <Link
+                href={areaHref}
+                className="group/tile flex min-w-0 items-center gap-3 -my-1.5 py-1.5 text-[#141414] transition-colors hover:text-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#f5f5f4] dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]"
+              >
+                <h3 className="truncate text-lg font-medium tracking-normal">
+                  {area.label}
+                </h3>
+              </Link>
+
+              {area.subareas.map((sub) => (
+                <Link
+                  key={`${area.value}-${sub.slug}`}
+                  href={`${areaHref}?sa=${encodeURIComponent(sub.slug)}`}
+                  className="group/tile flex max-w-full min-w-0 items-center gap-2.5 -my-1.5 py-1.5 pl-2 text-sm text-[#4C4C4C] transition-colors hover:text-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#a3a39e] dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]"
                 >
-                  <Link
-                    href={areaHref}
-                    className="inline-flex min-h-6 items-center gap-2 rounded-sm transition-colors hover:text-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 shrink-0 rounded-full bg-[#15803D] dark:bg-[#34d399]"
-                    />
-                    <span className="truncate">{area.label}</span>
-                  </Link>
-                </h2>
-
-                <span className="inline-flex shrink-0 items-center rounded-full bg-[#F3F4FA] px-2.5 py-0.5 text-[11px] font-medium text-[#7C7C7C] tabular-nums dark:bg-[#222220] dark:text-[#a3a39e]">
-                  {area.count.toLocaleString()} repos
-                </span>
-              </div>
-
-              {/* Subarea Chips */}
-              {area.subareas.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {area.subareas.map((sub) => (
-                    <Link
-                      key={sub.slug}
-                      href={`${areaHref}?sa=${encodeURIComponent(sub.slug)}`}
-                      className="inline-flex min-h-6 items-center gap-1.5 rounded-full bg-[#F3F4FA] px-2.5 py-1 text-xs font-medium text-[#4C4C4C] transition-colors hover:bg-[#e7e9f3] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:bg-[#222220] dark:text-[#d4d4d0] dark:hover:bg-[#2d2d2a] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
-                    >
-                      <span>{sub.label}</span>
-                      <span className="text-[11px] text-[#7C7C7C] tabular-nums dark:text-[#a3a39e]">
-                        {sub.count}
+                  <ArrowRightIcon
+                    size={14}
+                    className="shrink-0 opacity-25 transition-opacity group-hover/tile:opacity-70"
+                  />
+                  <span className="truncate">{sub.label}</span>
+                  {sub.trending && (
+                    <span className="-ml-1 inline-flex shrink-0 items-center text-[#15803D] dark:text-[#34d399]">
+                      <span className="sr-only">
+                        Stars growing rapidly this week
                       </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              {/* Card Footer Action */}
-              <div className="mt-auto pt-5">
-                <div className="border-t border-[#E0E0E0] pt-3 dark:border-[#2d2d2a]">
-                  <Link
-                    href={areaHref}
-                    className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-[#7C7C7C] transition-colors hover:text-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#a3a39e] dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]"
-                  >
-                    <span>Explore {area.label}</span>
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </div>
-            </section>
+                      <svg
+                        viewBox="0 0 10 6"
+                        aria-hidden="true"
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                        className="w-[7px] shrink-0 fill-current stroke-current"
+                      >
+                        <path d="M5 1 9 5H1z" />
+                      </svg>
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </div>
           );
         })}
-      </div>
+      </section>
+
+      {/* Trending Subareas */}
+      {trendingSubareas.length > 0 && (
+        <>
+          <hr className="border-[#E0E0E0] dark:border-[#2d2d2a]" />
+
+          <section
+            aria-labelledby="trending-subareas-heading"
+            className="flex flex-col items-stretch gap-5"
+          >
+            <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <h2
+                id="trending-subareas-heading"
+                className="text-xl font-semibold tracking-tight text-[#141414] dark:text-[#f5f5f4]"
+              >
+                Trending subareas
+              </h2>
+              <span
+                aria-hidden="true"
+                className="mr-auto ml-1 h-px max-w-20 flex-1 bg-[#E0E0E0] dark:bg-[#2d2d2a]"
+              />
+              <Link
+                href="/trending"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E0E0E0] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium leading-tight text-[#4C4C4C] transition duration-100 ease-out hover:border-[#CCCCCC] hover:bg-[#F3F4FA]/60 hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:text-[#d4d4d0] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
+              >
+                <span>View trending repos</span>
+                <ArrowRightIcon size={13} className="opacity-75" />
+              </Link>
+            </div>
+
+            <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {trendingSubareas.map((sub) => {
+                const href = `/area/${encodeURIComponent(sub.areaValue)}?sa=${encodeURIComponent(sub.slug)}`;
+                const summary =
+                  sub.topRepos?.[0]?.line ||
+                  `Curated open-source ${sub.label.toLowerCase()} repositories in ${sub.areaLabel}.`;
+                const growthText =
+                  sub.growthPct >= 0.1
+                    ? `+${sub.growthPct.toFixed(1)}%`
+                    : `+${sub.weeklyStars.toLocaleString()}`;
+
+                return (
+                  <Link
+                    key={`trending-${sub.areaValue}-${sub.slug}`}
+                    href={href}
+                    className="group flex w-full flex-col items-start gap-4 rounded-lg border border-[#E0E0E0] bg-[#FFFFFF] p-5 transition duration-100 ease-out hover:border-[#CCCCCC] hover:bg-[#F3F4FA]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220] dark:focus-visible:outline-[#34d399]"
+                  >
+                    <div className="flex w-full items-center gap-2.5">
+                      <h3 className="truncate text-base font-medium tracking-normal text-[#141414] transition-colors group-hover:text-[#15803D] dark:text-[#f5f5f4] dark:group-hover:text-[#34d399]">
+                        {sub.label}
+                      </h3>
+                    </div>
+
+                    <p className="line-clamp-3 w-full text-sm/normal text-pretty text-[#4C4C4C] dark:text-[#a3a39e]">
+                      {summary}
+                    </p>
+
+                    <div className="mt-auto flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
+                      <div className="flex -space-x-1.5">
+                        {sub.topRepos.map((item) => {
+                          const { owner } = splitRepoName(item.repo);
+                          return (
+                            <span
+                              key={item.repo}
+                              className="isolate flex rounded-md border border-[#E0E0E0] bg-[#FFFFFF] p-0.5 dark:border-[#2d2d2a] dark:bg-[#121211]"
+                            >
+                              <OwnerAvatar
+                                owner={owner}
+                                ownerId={item.ownerId}
+                                size={16}
+                                decorative
+                                className="size-4! rounded-sm!"
+                              />
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <span>
+                        {sub.count} {sub.count === 1 ? "tool" : "tools"}
+                      </span>
+                      <span className="ml-auto tabular-nums">
+                        <span className="font-medium text-[#15803D] dark:text-[#34d399]">
+                          {growthText}
+                        </span>{" "}
+                        {sub.growthPct >= 0.1 ? "growth" : "this week"}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        </>
+      )}
     </main>
   );
 }

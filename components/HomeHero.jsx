@@ -226,9 +226,9 @@ export default function HomeHero({
     <section
       aria-labelledby="home-title"
       data-home-fold=""
-      className="page-head hero-soft-gradient relative flex flex-col border-b border-[#E0E0E0] dark:border-[#2d2d2a]"
+      className="page-head hero-soft-gradient relative flex min-h-[calc(100svh-var(--site-bar-h))] flex-col border-b border-[#E0E0E0] dark:border-[#2d2d2a]"
     >
-      <div className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center px-4 pb-12 pt-14 text-center sm:px-6 sm:pb-16 sm:pt-20">
+      <div className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center px-4 pb-6 pt-8 text-center sm:px-6 sm:pb-10 sm:pt-14">
         {/* Live Catalog Pill (flat hairline pill) */}
         {repoCount > 0 && (
           <Link
@@ -453,7 +453,7 @@ export default function HomeHero({
       </div>
 
       {/* Scroll-Down Cue */}
-      <div className="hidden h-12 shrink-0 items-center justify-center sm:flex">
+      <div className="flex h-12 shrink-0 items-center justify-center">
         <button
           type="button"
           onClick={scrollToFeed}
