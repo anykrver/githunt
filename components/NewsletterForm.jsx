@@ -80,7 +80,7 @@ export default function NewsletterForm({
       {subscribedEmail ? (
         <div
           role="status"
-          className="mt-4 rounded-lg border border-[#15803d]/30 bg-[#eef7f1] px-3 py-2 text-xs leading-5 text-[#15803d] dark:border-emerald-800 dark:bg-[#18281f] dark:text-emerald-300"
+          className="mt-4 rounded-lg border border-[#ccebd6] bg-[#eef7f1] px-3 py-2 text-xs leading-5 text-[#15803D] dark:border-[#233329] dark:bg-[#18281f] dark:text-[#6ee7b7]"
         >
           Subscribed {subscribedEmail} — next issue arrives weekly.
         </div>
@@ -111,14 +111,14 @@ export default function NewsletterForm({
                 if (error) setError("");
               }}
               placeholder="you@domain.com"
-              className={`h-9 min-w-0 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#4b5563] transition-colors focus:border-[#15803d] focus:bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] disabled:opacity-60 dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-500 dark:focus:bg-[#17191b] dark:focus-visible:outline-emerald-400 ${
+              className={`h-9 min-w-0 rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] px-3 text-xs text-[#141414] placeholder:text-[#4C4C4C] transition-colors focus:border-[#15803D] focus:bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] disabled:opacity-60 dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#f5f5f4] dark:placeholder:text-[#a3a39e] dark:focus:border-[#34d399] dark:focus:bg-[#1a1a19] dark:focus-visible:outline-[#34d399] ${
                 isStacked ? "w-full" : "flex-1"
               }`}
             />
             <button
               type="submit"
               disabled={submitting}
-              className={`inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#111827] px-3.5 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-[#1f2937] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] disabled:opacity-60 dark:bg-[#f3f4f6] dark:text-[#111827] dark:hover:bg-[#e5e7eb] dark:focus-visible:outline-emerald-400 ${
+              className={`inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#141414] px-3.5 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-[#1f2937] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] disabled:opacity-60 dark:bg-[#f5f5f4] dark:text-[#141414] dark:hover:bg-[#E0E0E0] dark:focus-visible:outline-[#34d399] ${
                 isStacked ? "w-full" : ""
               }`}
             >
@@ -138,14 +138,14 @@ export default function NewsletterForm({
       )}
 
       {showFooter && (
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#e5e7eb] pt-3 text-xs leading-4 dark:border-[#26292e]">
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E0E0E0] pt-3 text-xs leading-4 dark:border-[#2d2d2a]">
           <Link
             href="/trending"
             onClick={() => {
               setBrowseMode("trending");
               onNavigate?.();
             }}
-            className="font-medium text-[#111827] transition-colors hover:text-[#15803d] dark:text-[#e5e7eb] dark:hover:text-emerald-400"
+            className="font-medium text-[#141414] transition-colors hover:text-[#15803D] dark:text-[#E0E0E0] dark:hover:text-[#34d399]"
           >
             Browse rising fast →
           </Link>
@@ -153,7 +153,7 @@ export default function NewsletterForm({
             href={NEWSLETTER_RSS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="type-meta inline-flex items-center gap-1 text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+            className="type-meta inline-flex items-center gap-1 text-[#4C4C4C] transition-colors hover:text-[#141414] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4]"
           >
             <span>RSS feed</span>
             <span className="sr-only"> (opens in a new tab)</span>

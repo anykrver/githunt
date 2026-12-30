@@ -21,7 +21,7 @@ function SectionHeading({ id, title, eyebrow, Icon }) {
           {Icon && (
             <Icon
               size={14}
-              className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
+              className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]"
             />
           )}
           <span>{eyebrow}</span>
@@ -35,7 +35,7 @@ function SectionHeading({ id, title, eyebrow, Icon }) {
         <a
           href={`#${id}`}
           aria-label={`Direct link to ${title} section`}
-          className="ml-2 rounded px-0.5 font-mono text-sm font-normal text-[#4b5563] opacity-0 transition-opacity duration-200 hover:text-[#15803d] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] group-hover/section:opacity-100 dark:text-[#9ca3af] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400"
+          className="ml-2 rounded px-0.5 font-mono text-sm font-normal text-[#4C4C4C] opacity-0 transition-opacity duration-200 hover:text-[#15803D] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] group-hover/section:opacity-100 dark:text-[#a3a39e] dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]"
         >
           <span aria-hidden="true">#</span>
         </a>
@@ -77,7 +77,7 @@ function QuickStartTabs({ methods, repoName }) {
         <div
           role="tablist"
           aria-label={`Quick start methods for ${repoName}`}
-          className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e7eb] pb-2 dark:border-[#26292e]"
+          className="mb-4 flex flex-wrap gap-1 border-b border-[#E0E0E0] pb-2 dark:border-[#2d2d2a]"
         >
           {methods.map((method, idx) => {
             const isSelected = idx === safeIndex;
@@ -97,10 +97,10 @@ function QuickStartTabs({ methods, repoName }) {
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelectedIndex(idx)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
-                className={`inline-flex h-8 shrink-0 items-center rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 ${
+                className={`inline-flex h-8 shrink-0 items-center rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] ${
                   isSelected
-                    ? "bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
-                    : "text-[#4b5563] hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
+                    ? "bg-[#eef7f1] text-[#15803D] dark:bg-[#18281f] dark:text-[#34d399]"
+                    : "text-[#4C4C4C] hover:bg-[#F3F4FA] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4]"
                 }`}
               >
                 {method.label}
@@ -115,17 +115,17 @@ function QuickStartTabs({ methods, repoName }) {
         role={hasMultipleTabs ? "tabpanel" : undefined}
         aria-labelledby={hasMultipleTabs ? `${baseId}-tab-${safeIndex}` : undefined}
         tabIndex={hasMultipleTabs ? 0 : undefined}
-        className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
+        className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399]"
       >
         {(activeMethod.sourceLabel || activeMethod.intro) && (
-          <p className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px] leading-normal text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px] leading-normal text-[#7C7C7C] dark:text-[#a3a39e]">
             {activeMethod.sourceLabel && (
-              <span className="type-meta text-[#15803d] dark:text-emerald-400">
+              <span className="type-meta text-[#15803D] dark:text-[#34d399]">
                 {activeMethod.sourceLabel}
               </span>
             )}
             {activeMethod.intro && (
-              <span className="text-[#4b5563] dark:text-[#d1d5db]">
+              <span className="text-[#4C4C4C] dark:text-[#CCCCCC]">
                 {activeMethod.sourceLabel ? `· ${activeMethod.intro}` : activeMethod.intro}
               </span>
             )}
@@ -133,9 +133,9 @@ function QuickStartTabs({ methods, repoName }) {
         )}
 
         <ol
-          className={`space-y-5 text-[14px] text-[#111827] dark:text-[#f3f4f6] ${
+          className={`space-y-5 text-[14px] text-[#141414] dark:text-[#f5f5f4] ${
             steps.length > 1
-              ? "list-decimal pl-5 marker:font-mono marker:text-[12px] marker:text-[#6b7280] dark:marker:text-[#9ca3af]"
+              ? "list-decimal pl-5 marker:font-mono marker:text-[12px] marker:text-[#7C7C7C] dark:marker:text-[#a3a39e]"
               : "list-none pl-0"
           }`}
         >
@@ -170,7 +170,7 @@ function QuickStartTabs({ methods, repoName }) {
 }
 
 const OVERVIEW_ICON_SLOT =
-  "flex h-4 w-4 shrink-0 items-center justify-center text-[#4b5563] dark:text-[#9ca3af]";
+  "flex h-4 w-4 shrink-0 items-center justify-center text-[#4C4C4C] dark:text-[#a3a39e]";
 
 export default function RepoBreakdownSection({
   overview,
@@ -244,14 +244,14 @@ export default function RepoBreakdownSection({
   return (
     <section
       aria-label="Full breakdown"
-      className="min-w-0 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]"
+      className="min-w-0 rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
     >
       {/* Expand / Collapse Trigger Bar */}
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className="flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left font-sans text-xs font-medium transition-colors hover:bg-[#f9fafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:hover:bg-[#1c1f23] dark:focus-visible:outline-emerald-400"
+        className="flex w-full items-center justify-between gap-4 rounded-lg px-5 py-4 text-left font-sans text-xs font-medium transition-colors hover:bg-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:hover:bg-[#222220] dark:focus-visible:outline-[#34d399]"
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -277,7 +277,7 @@ export default function RepoBreakdownSection({
 
         <span
           aria-hidden="true"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#4b5563] dark:text-[#9ca3af]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#4C4C4C] dark:text-[#a3a39e]"
         >
           <ChevronDownIcon
             size={16}
@@ -287,12 +287,12 @@ export default function RepoBreakdownSection({
       </button>
 
       {expanded && (
-        <div className="min-w-0 border-t border-[#e5e7eb] dark:border-[#26292e]">
+        <div className="min-w-0 border-t border-[#E0E0E0] dark:border-[#2d2d2a]">
           {/* Sticky Horizontal On-This-Page TOC (preserves full reading width) */}
           {tocItems.length > 0 && (
             <nav
               aria-label="On this page"
-              className="sticky top-14 z-10 flex flex-wrap items-center gap-1 border-b border-[#e5e7eb] bg-[#ffffff]/95 px-5 py-2 backdrop-blur-sm dark:border-[#26292e] dark:bg-[#17191b]/95"
+              className="sticky top-14 z-10 flex flex-wrap items-center gap-1 border-b border-[#E0E0E0] bg-[#ffffff]/95 px-5 py-2 backdrop-blur-sm dark:border-[#2d2d2a] dark:bg-[#1a1a19]/95"
             >
               <span className="type-eyebrow mr-2">
                 On this page
@@ -302,7 +302,7 @@ export default function RepoBreakdownSection({
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
-                      className="inline-flex min-h-6 items-center rounded-md px-2 py-1 text-[13px] font-medium text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#d1d5db] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+                      className="inline-flex min-h-6 items-center rounded-md px-2 py-1 text-[13px] font-medium text-[#4C4C4C] transition-colors hover:bg-[#F3F4FA] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#CCCCCC] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
                     >
                       {item.label}
                     </a>
@@ -313,7 +313,7 @@ export default function RepoBreakdownSection({
           )}
 
           {/* Main Sections (full-width, quiet hairlines instead of nested boxes) */}
-          <div className="min-w-0 divide-y divide-[#e5e7eb] px-5 dark:divide-[#26292e]">
+          <div className="min-w-0 divide-y divide-[#E0E0E0] px-5 dark:divide-[#2d2d2a]">
             {/* 1. Overview (<dl>) */}
             {overviewRows.length > 0 && (
               <section aria-labelledby="overview" className="group/section py-6">
@@ -329,7 +329,7 @@ export default function RepoBreakdownSection({
                       key={label}
                       className="grid grid-cols-1 gap-1.5 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-[156px_minmax(0,1fr)] sm:gap-6"
                     >
-                      <dt className="flex items-center gap-2 self-start text-[13px] font-medium leading-6 text-[#374151] dark:text-[#d1d5db]">
+                      <dt className="flex items-center gap-2 self-start text-[13px] font-medium leading-6 text-[#3f3f3b] dark:text-[#CCCCCC]">
                         <span className={OVERVIEW_ICON_SLOT} aria-hidden="true">
                           <Icon size={15} />
                         </span>
@@ -392,7 +392,7 @@ export default function RepoBreakdownSection({
                 />
 
                 {prerequisites.length > 0 && (
-                  <div className="mb-5 rounded-lg bg-[#f4f5f6] px-4 py-3.5 dark:bg-[#0f1112]">
+                  <div className="mb-5 rounded-lg bg-[#F3F4FA] px-4 py-3.5 dark:bg-[#121211]">
                     <h3 className="type-eyebrow">
                       Prerequisites
                     </h3>
@@ -423,14 +423,14 @@ export default function RepoBreakdownSection({
                       key={group.label}
                       className="grid grid-cols-1 gap-2 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-[156px_minmax(0,1fr)] sm:items-start sm:gap-6"
                     >
-                      <dt className="pt-0.5 text-[13px] font-medium leading-6 text-[#374151] dark:text-[#d1d5db]">
+                      <dt className="pt-0.5 text-[13px] font-medium leading-6 text-[#3f3f3b] dark:text-[#CCCCCC]">
                         {group.label}
                       </dt>
                       <dd className="flex min-w-0 flex-wrap gap-1.5">
                         {group.items.map((badge) => (
                           <span
                             key={`${group.label}-${badge}`}
-                            className="type-meta max-w-full rounded-md bg-[#f4f5f6] px-2.5 py-1.5 text-[#1f2937] break-words [overflow-wrap:anywhere] dark:bg-[#0f1112] dark:text-[#e5e7eb]"
+                            className="type-meta max-w-full rounded-md bg-[#F3F4FA] px-2.5 py-1.5 text-[#1f2937] break-words [overflow-wrap:anywhere] dark:bg-[#121211] dark:text-[#E0E0E0]"
                           >
                             {badge}
                           </span>
@@ -454,13 +454,13 @@ export default function RepoBreakdownSection({
                 <div className="divide-y divide-[#f0f2f4] dark:divide-[#202328]">
                   {faq.map((item) => (
                     <details key={item.question} className="group">
-                      <summary className="type-card-title flex cursor-pointer list-none items-center justify-between gap-4 rounded py-3.5 transition-colors hover:text-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] [&::-webkit-details-marker]:hidden dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400">
+                      <summary className="type-card-title flex cursor-pointer list-none items-center justify-between gap-4 rounded py-3.5 transition-colors hover:text-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] [&::-webkit-details-marker]:hidden dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]">
                         <span className="min-w-0 [overflow-wrap:anywhere]">
                           {item.question}
                         </span>
                         <ChevronDownIcon
                           size={16}
-                          className="shrink-0 text-[#6b7280] transition-transform duration-150 group-open:rotate-180 dark:text-[#9ca3af]"
+                          className="shrink-0 text-[#7C7C7C] transition-transform duration-150 group-open:rotate-180 dark:text-[#a3a39e]"
                         />
                       </summary>
                       <div className="type-card-body pb-4 [overflow-wrap:anywhere]">

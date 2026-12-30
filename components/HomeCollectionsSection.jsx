@@ -25,12 +25,12 @@ export default function HomeCollectionsSection({ collections = [] }) {
     <section
       id="collections"
       aria-labelledby="home-collections-heading"
-      className="group/section mx-auto w-full max-w-[1160px] scroll-mt-24 border-t border-[#e5e7eb] px-4 pt-10 pb-12 dark:border-[#26292e]"
+      className="group/section mx-auto w-full max-w-[1160px] scroll-mt-24 border-t border-[#E0E0E0] px-4 pt-10 pb-12 dark:border-[#2d2d2a]"
     >
       <div className="type-eyebrow mb-3 inline-flex items-center gap-2">
         <LayersIcon
           size={14}
-          className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
+          className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]"
         />
         <span>curated stacks</span>
       </div>
@@ -43,7 +43,7 @@ export default function HomeCollectionsSection({ collections = [] }) {
           Collections by role
           <a
             href="#collections"
-            className="ml-2 rounded px-0.5 font-mono text-base font-normal text-[#4b5563] opacity-0 transition-opacity duration-200 hover:text-[#15803d] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] group-hover/section:opacity-100 dark:text-[#9ca3af] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400"
+            className="ml-2 rounded px-0.5 font-mono text-base font-normal text-[#4C4C4C] opacity-0 transition-opacity duration-200 hover:text-[#15803D] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] group-hover/section:opacity-100 dark:text-[#a3a39e] dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]"
             aria-label="Link to Collections by role"
           >
             <span aria-hidden="true">#</span>
@@ -88,7 +88,7 @@ export default function HomeCollectionsSection({ collections = [] }) {
                   style={{ width: 40, height: 40, borderRadius: 9 }}
                 />
               ) : (
-                <div className="flex h-10 w-10 flex-none items-center justify-center rounded-[9px] border border-[#e5e7eb] bg-[#f9fafb] text-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-emerald-400">
+                <div className="flex h-10 w-10 flex-none items-center justify-center rounded-[9px] border border-[#E0E0E0] bg-[#FFFFFF] text-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#34d399]">
                   <LayersIcon size={18} />
                 </div>
               )}
@@ -98,7 +98,7 @@ export default function HomeCollectionsSection({ collections = [] }) {
                   <h3 className="type-card-title min-w-0 flex-1 truncate pt-0.5">
                     <Link
                       href={`/collections?col=${encodeURIComponent(col.id)}`}
-                      className="surface-hit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
+                      className="surface-hit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399]"
                     >
                       {col.title}
                     </Link>
@@ -107,10 +107,10 @@ export default function HomeCollectionsSection({ collections = [] }) {
 
                 {col.replacedPreview && (
                   <p className="mt-1.5 flex min-w-0 items-center gap-[7px] whitespace-nowrap text-[13px]">
-                    <span className="flex-none text-[#4b5563] dark:text-[#9ca3af]">
+                    <span className="flex-none text-[#4C4C4C] dark:text-[#a3a39e]">
                       Replaces
                     </span>
-                    <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[#374151] dark:text-[#d1d5db]">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[#3f3f3b] dark:text-[#CCCCCC]">
                       <span className="truncate">{col.replacedPreview}</span>
                     </span>
                   </p>
@@ -137,7 +137,7 @@ export default function HomeCollectionsSection({ collections = [] }) {
                             ownerId={item.ownerId}
                             size={18}
                             decorative
-                            className="rounded-full ring-1 ring-white dark:ring-[#17191b]"
+                            className="rounded-full ring-1 ring-white dark:ring-[#1a1a19]"
                           />
                         ))}
                       </span>
@@ -153,7 +153,7 @@ export default function HomeCollectionsSection({ collections = [] }) {
                     >
                       <SwapIcon
                         size={13}
-                        className="size-3.5 flex-none text-[#6b7280] dark:text-[#9ca3af]"
+                        className="size-3.5 flex-none text-[#7C7C7C] dark:text-[#a3a39e]"
                       />
                       <span className="whitespace-nowrap tabular-nums">
                         {col.replacedTotal} SaaS replaced

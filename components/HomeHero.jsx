@@ -211,7 +211,7 @@ export default function HomeHero({
           title={label}
           aria-label={label}
           style={hasTint ? { "--tint": item.tint } : undefined}
-          className="surface-card surface-tint tint-capsule inline-flex h-[38px] max-w-full flex-none items-center gap-2 rounded-[10px] pl-2.5 pr-3 text-[13.5px] font-medium whitespace-nowrap text-[#374151] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] max-sm:h-9 max-sm:text-[13px] dark:text-[#d1d5db] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+          className="surface-card surface-tint tint-capsule inline-flex h-9 max-w-full flex-none items-center gap-2 rounded-full pl-2.5 pr-3 text-[13px] font-medium whitespace-nowrap text-[#4C4C4C] transition-colors hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] max-sm:text-[12.5px] dark:text-[#d4d4d0] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
         >
           <span className="flex h-[18px] w-[18px] flex-none items-center justify-center">
             <BrandLogo name={item.name} size={17} />
@@ -226,72 +226,76 @@ export default function HomeHero({
     <section
       aria-labelledby="home-title"
       data-home-fold=""
-      className="page-head hero-soft-gradient relative flex min-h-[calc(100svh-var(--site-bar-h))] flex-col border-b border-[#e5e7eb] dark:border-[#26292e]"
+      className="page-head hero-soft-gradient relative flex flex-col border-b border-[#E0E0E0] dark:border-[#2d2d2a]"
     >
-      <div className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center px-4 pb-2 pt-6 text-center sm:px-6 sm:pb-6 sm:pt-12">
-        {/* Live Catalog Pill (quiet hairline, no glow halo) */}
+      <div className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center px-4 pb-12 pt-14 text-center sm:px-6 sm:pb-16 sm:pt-20">
+        {/* Live Catalog Pill (flat hairline pill) */}
         {repoCount > 0 && (
           <Link
             href="/alternatives"
-            className="surface-card group inline-flex h-8 max-w-full items-center gap-2 rounded-full px-3.5 text-[13px] leading-none whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] max-sm:gap-1.5 max-sm:px-3 max-sm:text-[12px] dark:focus-visible:outline-emerald-400"
+            className="surface-card group inline-flex h-8 max-w-full items-center gap-2 rounded-full px-3.5 text-[13px] leading-none whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] max-sm:gap-1.5 max-sm:px-3 max-sm:text-[12px] dark:focus-visible:outline-[#34d399]"
           >
             <span
               aria-hidden="true"
-              className="size-1.5 flex-none rounded-full bg-[#15803d] dark:bg-emerald-400"
+              className="size-1.5 flex-none rounded-full bg-[#15803D] dark:bg-[#34d399]"
             />
-            <span className="whitespace-nowrap font-medium text-[#111827] tabular-nums dark:text-[#f3f4f6]">
+            <span className="whitespace-nowrap font-medium text-[#141414] tabular-nums dark:text-[#f5f5f4]">
               {repoCount.toLocaleString()} repos
             </span>
             {altCount > 0 && (
               <>
                 <span
                   aria-hidden="true"
-                  className="text-[#9ca3af] dark:text-[#6b7280]"
+                  className="text-[#a3a39e] dark:text-[#7C7C7C]"
                 >
                   ·
                 </span>
-                <span className="min-w-0 truncate text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                <span className="min-w-0 truncate text-[#7C7C7C] tabular-nums dark:text-[#a3a39e]">
                   {altCount.toLocaleString()} tools mapped
                 </span>
               </>
             )}
             <ChevronDownIcon
               size={13}
-              className="flex-none -rotate-90 text-[#6b7280] transition-transform duration-150 group-hover:translate-x-0.5 max-sm:hidden dark:text-[#9ca3af]"
+              className="flex-none -rotate-90 text-[#7C7C7C] transition-transform duration-150 group-hover:translate-x-0.5 max-sm:hidden dark:text-[#a3a39e]"
             />
           </Link>
         )}
 
-        {/* Display Headline */}
+        {/* Display Headline (48px, weight 550, leading 1, tracking -0.025em) */}
         <h1
           id="home-title"
-          className="mt-5 max-w-[880px] text-balance text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] text-[#111827] min-[420px]:text-[42px] md:text-[54px] lg:text-[64px] max-sm:max-w-[360px] dark:text-[#f3f4f6]"
+          className="mt-6 max-w-[780px] text-balance text-[36px] font-[550] leading-none tracking-[-0.025em] text-[#141414] sm:text-[48px] dark:text-[#f5f5f4]"
         >
-          <span className="text-[#15803d] dark:text-emerald-400">
+          <span className="text-[#15803D] dark:text-[#34d399]">
             Open Source Alternatives
           </span>{" "}
           to Paid Software
         </h1>
 
+        <p className="mt-4 max-w-[600px] text-base leading-relaxed text-[#4C4C4C] dark:text-[#a3a39e]">
+          Discover trending GitHub repositories and calm, self-hosted replacements for everyday software.
+        </p>
+
         {/* Search Combobox + Alternative Guide Capsules */}
-        <div className="mt-7 w-full max-sm:mt-6">
+        <div className="mt-8 w-full max-sm:mt-6">
           <div aria-live="polite" className="sr-only">
             {liveAnnouncement}
           </div>
 
           <div
             ref={containerRef}
-            className="relative z-20 mx-auto w-full max-w-[720px]"
+            className="relative z-20 mx-auto w-full max-w-[680px]"
           >
             <form onSubmit={handleSubmit} role="search" className="relative">
               <label htmlFor="home-search-q" className="sr-only">
                 Search open source alternatives
               </label>
-              <div className="group/search relative flex h-[60px] items-center rounded-xl border border-[#d1d5db] bg-[#ffffff] transition-colors duration-150 hover:border-[#9ca3af] focus-within:border-[#15803d] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#15803d] max-sm:h-14 dark:border-[#374151] dark:bg-[#17191b] dark:hover:border-[#4b5563] dark:focus-within:border-emerald-500 dark:focus-within:outline-emerald-400">
-                <span className="pointer-events-none absolute left-4 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center max-sm:left-3.5">
+              <div className="group/search relative flex h-11 items-center rounded-md border border-[#E0E0E0] bg-[#ffffff] transition-colors duration-150 hover:border-[#CCCCCC] focus-within:border-[#15803D] focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-[#15803D]/25 dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:hover:border-[#3f3f3b] dark:focus-within:border-[#34d399] dark:focus-within:outline-[#34d399]/25">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 flex size-4 -translate-y-1/2 items-center justify-center">
                   <SearchIcon
-                    size={18}
-                    className="text-[#6b7280] transition-colors group-focus-within/search:text-[#15803d] dark:text-[#9ca3af] dark:group-focus-within/search:text-emerald-400"
+                    size={16}
+                    className="text-[#7C7C7C] transition-colors group-focus-within/search:text-[#15803D] dark:text-[#a3a39e] dark:group-focus-within/search:text-[#34d399]"
                   />
                 </span>
                 <input
@@ -324,11 +328,11 @@ export default function HomeHero({
                     setActiveIndex(-1);
                   }}
                   onKeyDown={handleKeyDown}
-                  className="h-full min-w-0 flex-1 appearance-none bg-transparent pl-12 pr-12 text-[17px] font-medium text-[#111827] outline-none max-sm:pl-11 max-sm:pr-11 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden dark:text-[#f3f4f6]"
+                  className="h-full min-w-0 flex-1 appearance-none bg-transparent pl-10 pr-10 text-[15px] font-normal text-[#141414] outline-none [&::-webkit-search-cancel-button]:hidden dark:text-[#f5f5f4]"
                 />
                 <RotatingSearchPlaceholder
                   visible={!query}
-                  className="absolute inset-y-0 left-12 right-14 text-[16px] max-sm:left-11 max-sm:right-4 max-sm:text-[14.5px]"
+                  className="absolute inset-y-0 left-10 right-12 text-[14.5px] max-sm:right-4"
                 />
                 {query ? (
                   <button
@@ -340,14 +344,14 @@ export default function HomeHero({
                       inputRef.current?.focus();
                     }}
                     aria-label="Clear search query"
-                    className="mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#4b5563] transition-colors hover:bg-[#f4f5f6] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+                    className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#7C7C7C] transition-colors hover:bg-[#F3F4FA] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#a3a39e] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
                   >
-                    <CloseIcon size={16} />
+                    <CloseIcon size={15} />
                   </button>
                 ) : (
                   <kbd
                     aria-hidden="true"
-                    className="mr-3.5 rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-0.5 font-mono text-[12px] font-medium text-[#4b5563] max-sm:hidden dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]"
+                    className="mr-2.5 rounded border border-[#E0E0E0] bg-[#F3F4FA] px-1.5 py-0.5 text-[11px] font-medium text-[#7C7C7C] max-sm:hidden dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#a3a39e]"
                   >
                     /
                   </kbd>
@@ -360,7 +364,7 @@ export default function HomeHero({
 
             {/* Instant Search Autocomplete Listbox */}
             {showDropdown && (
-              <div className="absolute left-0 right-0 top-[calc(100%+8px)] overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-left shadow-lg dark:border-[#26292e] dark:bg-[#17191b]">
+              <div className="absolute left-0 right-0 top-[calc(100%+6px)] overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] text-left dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
                 <SearchSuggestionList
                   listboxId={listboxId}
                   ariaLabel="Search suggestions"
@@ -376,7 +380,7 @@ export default function HomeHero({
                   className="max-h-[min(290px,calc(100svh-420px))] py-1.5"
                 />
 
-                <div className="flex items-center justify-between border-t border-[#e5e7eb] bg-[#f9fafb] px-3.5 py-2 text-xs text-[#6b7280] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+                <div className="flex items-center justify-between border-t border-[#E0E0E0] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#7C7C7C] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#a3a39e]">
                   <button
                     type="button"
                     onClick={() => {
@@ -385,11 +389,11 @@ export default function HomeHero({
                       setSearchQuery(trimmed);
                       scrollToFeed();
                     }}
-                    className="rounded font-medium text-[#15803d] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
+                    className="rounded font-medium text-[#15803D] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#34d399] dark:focus-visible:outline-[#34d399]"
                   >
                     Filter directory for &ldquo;{query.trim()}&rdquo; →
                   </button>
-                  <span className="hidden font-mono text-[10px] sm:inline">
+                  <span className="hidden text-[11px] sm:inline">
                     ↑↓ · Enter · Esc
                   </span>
                 </div>
@@ -404,7 +408,7 @@ export default function HomeHero({
               className="mt-9 text-center max-sm:mt-7"
             >
               <div data-fold-capsules="" className="mx-auto max-w-[980px]">
-                <span className="mb-3 block text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]">
+                <span className="mb-3 block text-xs font-medium text-[#7C7C7C] dark:text-[#a3a39e]">
                   Alternative guides
                 </span>
                 <div className="home-caps-track -mx-4 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
@@ -426,21 +430,21 @@ export default function HomeHero({
           {/* Ready-made Stack Collections */}
           <nav
             aria-label="Ready-made stacks"
-            className="mx-auto mt-5 flex max-w-[760px] flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12.5px] text-[#4b5563] max-sm:mt-4 max-sm:px-2 max-sm:text-[12px] dark:text-[#9ca3af]"
+            className="mx-auto mt-5 flex max-w-[760px] flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12.5px] text-[#4C4C4C] max-sm:mt-4 max-sm:px-2 max-sm:text-[12px] dark:text-[#a3a39e]"
           >
             <span className="whitespace-nowrap">Ready-made stacks:</span>
             {READY_MADE_STACKS.map((stack) => (
               <Link
                 key={stack.id}
                 href={`/collections?col=${encodeURIComponent(stack.id)}`}
-                className="inline-flex min-h-6 items-center whitespace-nowrap rounded-sm px-0.5 font-medium text-[#374151] underline decoration-[#d1d5db] underline-offset-4 transition-colors hover:text-[#15803d] hover:decoration-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#d1d5db] dark:decoration-[#374151] dark:hover:text-emerald-400 dark:hover:decoration-emerald-400 dark:focus-visible:outline-emerald-400"
+                className="inline-flex min-h-6 items-center whitespace-nowrap rounded-sm px-0.5 font-medium text-[#4C4C4C] underline decoration-[#CCCCCC] underline-offset-4 transition-colors hover:text-[#15803D] hover:decoration-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#d4d4d0] dark:decoration-[#3f3f3b] dark:hover:text-[#34d399] dark:hover:decoration-[#34d399] dark:focus-visible:outline-[#34d399]"
               >
                 {stack.label}
               </Link>
             ))}
             <Link
               href="/collections"
-              className="inline-flex min-h-6 items-center whitespace-nowrap rounded-sm px-0.5 font-medium text-[#15803d] underline decoration-[#15803d]/40 underline-offset-4 transition-colors hover:decoration-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:decoration-emerald-400/40 dark:hover:decoration-emerald-400 dark:focus-visible:outline-emerald-400"
+              className="inline-flex min-h-6 items-center whitespace-nowrap rounded-sm px-0.5 font-medium text-[#15803D] underline decoration-[#15803D]/40 underline-offset-4 transition-colors hover:decoration-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#34d399] dark:decoration-[#34d399]/40 dark:hover:decoration-[#34d399] dark:focus-visible:outline-[#34d399]"
             >
               All {RAW_COLLECTIONS.length}
             </Link>
@@ -449,14 +453,14 @@ export default function HomeHero({
       </div>
 
       {/* Scroll-Down Cue */}
-      <div className="flex h-16 shrink-0 items-center justify-center sm:h-[96px]">
+      <div className="hidden h-12 shrink-0 items-center justify-center sm:flex">
         <button
           type="button"
           onClick={scrollToFeed}
           aria-label="Scroll down to repository directory"
-          className="flex size-10 items-center justify-center rounded-full border border-transparent text-[#4b5563] transition-colors duration-150 hover:border-[#e5e7eb] hover:bg-[#ffffff] hover:text-[#111827] focus-visible:border-[#15803d] focus-visible:text-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#9ca3af] dark:hover:border-[#26292e] dark:hover:bg-[#17191b] dark:hover:text-[#f3f4f6] dark:focus-visible:border-emerald-400 dark:focus-visible:text-emerald-400 dark:focus-visible:outline-emerald-400"
+          className="flex size-9 items-center justify-center rounded-full border border-transparent text-[#7C7C7C] transition-colors duration-150 hover:border-[#E0E0E0] hover:bg-[#ffffff] hover:text-[#141414] focus-visible:border-[#15803D] focus-visible:text-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#a3a39e] dark:hover:border-[#2d2d2a] dark:hover:bg-[#1a1a19] dark:hover:text-[#f5f5f4] dark:focus-visible:border-[#34d399] dark:focus-visible:text-[#34d399] dark:focus-visible:outline-[#34d399]"
         >
-          <ArrowDownIcon size={20} />
+          <ArrowDownIcon size={18} />
         </button>
       </div>
     </section>

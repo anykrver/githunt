@@ -115,19 +115,19 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
       </div>
 
       {/* Header */}
-      <header className="mb-6 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
+      <header className="mb-6 border-b border-[#E0E0E0] pb-5 dark:border-[#2d2d2a]">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+          <div className="flex items-center gap-2 text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
             <SwapIcon
               size={14}
-              className="text-[#15803d] dark:text-emerald-400"
+              className="text-[#15803D] dark:text-[#34d399]"
             />
             <span>Paid to open source</span>
           </div>
-          <h1 className="mt-2 text-2xl font-semibold leading-8 tracking-tight text-[#111827] sm:text-3xl sm:leading-9 dark:text-[#f3f4f6]">
+          <h1 className="mt-2 text-2xl font-semibold leading-8 tracking-tight text-[#141414] sm:text-3xl sm:leading-9 dark:text-[#f5f5f4]">
             Alternatives
           </h1>
-          <p className="mt-2 max-w-[65ch] text-[15px] leading-6 text-[#4b5563] dark:text-[#9ca3af]">
+          <p className="mt-2 max-w-[65ch] text-[15px] leading-6 text-[#4C4C4C] dark:text-[#a3a39e]">
             {isLoading
               ? "Loading commercial tools mapped to open-source GitHub repositories."
               : `${catalog.length.toLocaleString()} paid products mapped to open-source GitHub repositories, ranked by momentum.`}
@@ -147,7 +147,7 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
         <span
           role="status"
           aria-live="polite"
-          className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]"
+          className="font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]"
         >
           {filteredProducts.length.toLocaleString()} of{" "}
           {catalog.length.toLocaleString()} products
@@ -183,8 +183,8 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
                 <span
                   className={`font-mono text-[11px] tabular-nums ${
                     active
-                      ? "text-[#15803d] dark:text-emerald-400"
-                      : "text-[#4b5563] dark:text-[#9ca3af]"
+                      ? "text-[#15803D] dark:text-[#34d399]"
+                      : "text-[#4C4C4C] dark:text-[#a3a39e]"
                   }`}
                 >
                   {area.count}
@@ -208,15 +208,15 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-36 animate-pulse rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]"
+              className="h-36 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
             />
           ))}
         </div>
       )}
 
       {!isLoading && !(error && catalog.length === 0) && filteredProducts.length === 0 && (
-        <div className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-8 text-center dark:border-[#26292e] dark:bg-[#17191b]">
-          <p className="text-sm font-medium text-[#111827] dark:text-[#f3f4f6]">
+        <div className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-8 text-center dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+          <p className="text-sm font-medium text-[#141414] dark:text-[#f5f5f4]">
             {productQuery.trim()
               ? `No products match “${productQuery.trim()}”`
               : "No products matched your filter"}
@@ -249,26 +249,26 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
                 <Link
                   key={prod.name}
                   href={getAlternativePath(prod.name)}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23] dark:focus-visible:outline-emerald-400"
+                  className="group flex h-full flex-col justify-between rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 transition-colors hover:border-[#CCCCCC] hover:bg-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220] dark:focus-visible:outline-[#34d399]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
-                      <h2 className="flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-6 tracking-normal text-[#111827] transition-colors group-hover:text-[#15803d] dark:text-[#f3f4f6] dark:group-hover:text-emerald-400">
+                      <h2 className="flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-6 tracking-normal text-[#141414] transition-colors group-hover:text-[#15803D] dark:text-[#f5f5f4] dark:group-hover:text-[#34d399]">
                         {showLogo && <BrandLogo name={prod.name} size={18} />}
                         <span className="truncate">{prod.name}</span>
                       </h2>
-                      <span className="shrink-0 pt-0.5 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                      <span className="shrink-0 pt-0.5 text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
                         {prod.primaryAreaLabel}
                       </span>
                     </div>
                     {previewText && (
-                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-5 text-[#4b5563] dark:text-[#9ca3af]">
+                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-5 text-[#4C4C4C] dark:text-[#a3a39e]">
                         {previewText}
                       </p>
                     )}
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#e5e7eb] pt-3 dark:border-[#26292e]">
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#E0E0E0] pt-3 dark:border-[#2d2d2a]">
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       {previewRepos.map((r) => (
                         <OwnerAvatar
@@ -281,7 +281,7 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
                         />
                       ))}
                     </div>
-                    <span className="shrink-0 font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]">
+                    <span className="shrink-0 font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]">
                       {prod.count} {prod.count === 1 ? "tool" : "tools"}
                     </span>
                   </div>
@@ -292,7 +292,7 @@ export default function AlternativesDirectory({ initialCatalog = null }) {
 
           {remainingCount > 0 && (
             <div className="mt-6 flex flex-col items-center gap-2">
-              <p className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]">
+              <p className="font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]">
                 Showing {visibleProducts.length.toLocaleString()} of{" "}
                 {filteredProducts.length.toLocaleString()} products
               </p>

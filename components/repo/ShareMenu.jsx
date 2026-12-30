@@ -202,7 +202,7 @@ export default function ShareMenu({
           ref={menuRef}
           role="menu"
           aria-label={`Share ${name}`}
-          className="absolute left-0 z-30 mt-2 w-56 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg max-sm:right-0 max-sm:left-auto dark:border-[#26292e] dark:bg-[#17191b]"
+          className="absolute left-0 z-30 mt-2 w-56 rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-1.5 shadow-sm max-sm:right-0 max-sm:left-auto dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
         >
           <Button
             variant="ghost"
@@ -213,16 +213,16 @@ export default function ShareMenu({
             className="w-full"
           >
             {copied ? (
-              <CheckIcon size={14} className="text-[#15803d] dark:text-emerald-400" />
+              <CheckIcon size={14} className="text-[#15803D] dark:text-[#34d399]" />
             ) : (
-              <CopyIcon size={14} className="text-[#6b7280] dark:text-[#9ca3af]" />
+              <CopyIcon size={14} className="text-[#7C7C7C] dark:text-[#a3a39e]" />
             )}
             <span>{copied ? "Copied link" : "Copy link"}</span>
           </Button>
 
           <div
             role="separator"
-            className="my-1 border-t border-[#e5e7eb] dark:border-[#26292e]"
+            className="my-1 border-t border-[#E0E0E0] dark:border-[#2d2d2a]"
           />
 
           {socialItems.map((item) => (
@@ -239,7 +239,7 @@ export default function ShareMenu({
                 className: "w-full",
               })}
             >
-              <span className="flex size-4 items-center justify-center text-[#6b7280] dark:text-[#9ca3af]">
+              <span className="flex size-4 items-center justify-center text-[#7C7C7C] dark:text-[#a3a39e]">
                 {item.icon}
               </span>
               <span>
@@ -255,7 +255,7 @@ export default function ShareMenu({
             <>
               <div
                 role="separator"
-                className="my-1 border-t border-[#e5e7eb] dark:border-[#26292e]"
+                className="my-1 border-t border-[#E0E0E0] dark:border-[#2d2d2a]"
               />
               <Button
                 variant="ghost"
@@ -264,7 +264,7 @@ export default function ShareMenu({
                 onClick={handleNativeShare}
                 className="w-full"
               >
-                <ShareIcon size={14} className="text-[#6b7280] dark:text-[#9ca3af]" />
+                <ShareIcon size={14} className="text-[#7C7C7C] dark:text-[#a3a39e]" />
                 <span>More share options…</span>
               </Button>
             </>

@@ -1,8 +1,9 @@
 const BASE_CLASS =
-  "inline-flex shrink-0 items-center font-sans font-medium whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow,filter] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex shrink-0 items-center font-sans font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] disabled:pointer-events-none disabled:opacity-50";
 
 const SIZE_CLASSES = {
-  md: "h-9 rounded-lg text-xs",
+  sm: "h-8 rounded-md text-xs",
+  md: "h-[42px] rounded-md text-sm",
   lg: "h-11 rounded-md text-sm",
 };
 
@@ -14,15 +15,19 @@ const ALIGN_CLASSES = {
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-[#15803d] text-white hover:bg-[#166534] dark:bg-emerald-500 dark:text-[#09120c] dark:hover:bg-emerald-400",
+    "rounded-md bg-[#15803D] text-[#FFFFFF] hover:bg-[#166534] dark:bg-[#34d399] dark:text-[#09120c] dark:hover:bg-[#6ee7b7]",
   secondary:
-    "border border-[#e5e7eb] bg-[#ffffff] text-[#111827] hover:bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226]",
+    "rounded-lg border border-[#E0E0E0] bg-[#FFFFFF] text-[#7C7C7C] hover:border-[#CCCCCC] hover:bg-[#F3F4FA] hover:text-[#141414] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:text-[#d4d4d0] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4]",
   "secondary-active":
-    "border border-[#15803d]/40 bg-[#eef7f1] text-[#15803d] hover:bg-[#e2f2e7] dark:border-emerald-700 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-[#1f3327]",
+    "rounded-lg border border-[#ccebd6] bg-[#eef7f1] text-[#15803D] hover:bg-[#e2f2e7] dark:border-[#233329] dark:bg-[#18281f] dark:text-[#34d399] dark:hover:bg-[#1f3327]",
+  tertiary:
+    "rounded bg-transparent text-[#4C4C4C] hover:bg-[#F3F4FA] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4]",
+  "tertiary-active":
+    "rounded bg-[#eef7f1] text-[#15803D] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-[#34d399] dark:hover:bg-[#1f3327]",
   ghost:
-    "bg-transparent text-[#374151] hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#d1d5db] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]",
+    "rounded bg-transparent text-[#4C4C4C] hover:bg-[#F3F4FA] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4]",
   "ghost-active":
-    "bg-[#eef7f1] text-[#15803d] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-[#1f3327]",
+    "rounded bg-[#eef7f1] text-[#15803D] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-[#34d399] dark:hover:bg-[#1f3327]",
 };
 
 export function buttonClass({
@@ -39,10 +44,14 @@ export function buttonClass({
   const layoutClass = icon
     ? size === "lg"
       ? "w-11"
-      : "w-9"
+      : size === "sm"
+        ? "w-8"
+        : "w-[42px]"
     : size === "lg"
       ? "gap-2 px-4"
-      : "gap-1.5 px-3.5";
+      : size === "sm"
+        ? "gap-1.5 px-2.5"
+        : "gap-2 px-4";
   const alignClass = ALIGN_CLASSES[align] || ALIGN_CLASSES.center;
   const colorClass = VARIANT_CLASSES[variantKey] || VARIANT_CLASSES.secondary;
 

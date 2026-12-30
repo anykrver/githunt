@@ -132,13 +132,13 @@ export default function RepoDetailPage({ params }) {
     <Suspense
       fallback={
         <div aria-busy="true" className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-20">
-          <div className="mb-8 h-9 w-64 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
+          <div className="mb-8 h-9 w-64 rounded bg-[#E0E0E0] dark:bg-[#2d2d2a]" />
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-14">
             <div className="space-y-6">
-              <div className="h-44 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
-              <div className="h-64 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+              <div className="h-44 rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
+              <div className="h-64 rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
             </div>
-            <div className="h-72 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+            <div className="h-72 rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
           </div>
         </div>
       }

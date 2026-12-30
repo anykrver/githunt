@@ -64,7 +64,7 @@ export default function OwnerAvatar({
       <span
         aria-hidden="true"
         style={style}
-        className={`flex shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] font-mono font-semibold text-[#4b5563] dark:border-[#26292e] dark:bg-[#26292e] dark:text-[#d1d5db] ${sizeClass} ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-full border border-[#E0E0E0] bg-[#F3F4FA] font-sans font-medium text-[#4C4C4C] dark:border-[#2d2d2a] dark:bg-[#222220] dark:text-[#d4d4d0] ${sizeClass} ${className}`}
       >
         {initials}
       </span>
@@ -74,7 +74,7 @@ export default function OwnerAvatar({
   return (
     <span
       style={style}
-      className={`relative inline-flex shrink-0 overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] dark:border-[#26292e] dark:bg-[#26292e] ${sizeClass} ${className}`}
+      className={`relative inline-flex shrink-0 overflow-hidden rounded-full border border-[#E0E0E0] bg-[#F3F4FA] dark:border-[#2d2d2a] dark:bg-[#222220] ${sizeClass} ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

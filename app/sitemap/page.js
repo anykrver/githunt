@@ -56,12 +56,12 @@ export default async function SitemapPage() {
         </Link>
       </div>
 
-      <header className="mb-6 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
+      <header className="mb-6 border-b border-[#E0E0E0] pb-5 dark:border-[#2d2d2a]">
         <div>
-          <h1 className="text-2xl font-semibold leading-8 tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight text-[#141414] dark:text-[#f5f5f4]">
             Sitemap
           </h1>
-          <p className="mt-1 text-sm leading-6 text-[#4b5563] tabular-nums dark:text-[#9ca3af]">
+          <p className="mt-1 text-sm leading-6 text-[#4C4C4C] tabular-nums dark:text-[#a3a39e]">
             Complete index of Githunt pages, {RAW_COLLECTIONS.length} collections,{" "}
             {areas.length} areas, {alternativesCatalog.length.toLocaleString()} products, and{" "}
             {repos.length.toLocaleString()} repositories.
@@ -71,8 +71,8 @@ export default async function SitemapPage() {
 
       <div className="space-y-4">
         {/* Core Pages */}
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+          <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#7C7C7C] dark:text-[#a3a39e]">
             Pages & feeds
           </h2>
           <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
@@ -81,14 +81,14 @@ export default async function SitemapPage() {
                 {item.external ? (
                   <a
                     href={item.href}
-                    className="text-sm text-[#111827] transition-colors hover:text-[#15803d] hover:underline dark:text-[#e5e7eb] dark:hover:text-emerald-400"
+                    className="text-sm text-[#141414] transition-colors hover:text-[#15803D] hover:underline dark:text-[#E0E0E0] dark:hover:text-[#34d399]"
                   >
                     {item.label}
                   </a>
                 ) : (
                   <Link
                     href={item.href}
-                    className="text-sm text-[#111827] transition-colors hover:text-[#15803d] hover:underline dark:text-[#e5e7eb] dark:hover:text-emerald-400"
+                    className="text-sm text-[#141414] transition-colors hover:text-[#15803D] hover:underline dark:text-[#E0E0E0] dark:hover:text-[#34d399]"
                   >
                     {item.label}
                   </Link>
@@ -99,14 +99,14 @@ export default async function SitemapPage() {
         </section>
 
         {/* Collections */}
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+            <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#7C7C7C] dark:text-[#a3a39e]">
               Collections ({RAW_COLLECTIONS.length})
             </h2>
             <Link
               href="/collections"
-              className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+              className="text-xs font-medium text-[#15803D] hover:underline dark:text-[#34d399]"
             >
               View all →
             </Link>
@@ -116,7 +116,7 @@ export default async function SitemapPage() {
               <li key={col.id}>
                 <Link
                   href={`/collections?col=${encodeURIComponent(col.id)}`}
-                  className="text-sm text-[#111827] transition-colors hover:text-[#15803d] hover:underline dark:text-[#e5e7eb] dark:hover:text-emerald-400"
+                  className="text-sm text-[#141414] transition-colors hover:text-[#15803D] hover:underline dark:text-[#E0E0E0] dark:hover:text-[#34d399]"
                 >
                   {col.title}
                 </Link>
@@ -126,8 +126,8 @@ export default async function SitemapPage() {
         </section>
 
         {/* Areas */}
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+          <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#7C7C7C] dark:text-[#a3a39e]">
             Areas ({areas.length})
           </h2>
           <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
@@ -135,7 +135,7 @@ export default async function SitemapPage() {
               <li key={slug}>
                 <Link
                   href={`/area/${encodeURIComponent(slug)}`}
-                  className="text-sm text-[#111827] transition-colors hover:text-[#15803d] hover:underline dark:text-[#e5e7eb] dark:hover:text-emerald-400"
+                  className="text-sm text-[#141414] transition-colors hover:text-[#15803D] hover:underline dark:text-[#E0E0E0] dark:hover:text-[#34d399]"
                 >
                   {formatAreaLabel(slug)}
                 </Link>
@@ -145,15 +145,15 @@ export default async function SitemapPage() {
         </section>
 
         {/* Top Alternatives */}
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+            <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#7C7C7C] dark:text-[#a3a39e]">
               Popular alternatives ({topAlternatives.length} of{" "}
               {alternativesCatalog.length})
             </h2>
             <Link
               href="/alternatives"
-              className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+              className="text-xs font-medium text-[#15803D] hover:underline dark:text-[#34d399]"
             >
               View all →
             </Link>
@@ -163,7 +163,7 @@ export default async function SitemapPage() {
               <li key={entry.name} className="truncate">
                 <Link
                   href={getAlternativePath(entry.name)}
-                  className="text-sm text-[#111827] transition-colors hover:text-[#15803d] hover:underline dark:text-[#e5e7eb] dark:hover:text-emerald-400"
+                  className="text-sm text-[#141414] transition-colors hover:text-[#15803D] hover:underline dark:text-[#E0E0E0] dark:hover:text-[#34d399]"
                 >
                   {entry.name}
                 </Link>
@@ -173,15 +173,15 @@ export default async function SitemapPage() {
         </section>
 
         {/* Top Repositories */}
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#6b7280] dark:text-[#9ca3af]">
+            <h2 className="font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#7C7C7C] dark:text-[#a3a39e]">
               Top repositories ({topRepos.length} of{" "}
               {repos.length.toLocaleString()})
             </h2>
             <Link
               href="/trending"
-              className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+              className="text-xs font-medium text-[#15803D] hover:underline dark:text-[#34d399]"
             >
               Trending →
             </Link>
@@ -191,7 +191,7 @@ export default async function SitemapPage() {
               <li key={item.repo} className="truncate">
                 <Link
                   href={getRepoPath(item.repo)}
-                  className="text-[#4b5563] transition-colors hover:text-[#15803d] hover:underline dark:text-[#9ca3af] dark:hover:text-emerald-400"
+                  className="text-[#4C4C4C] transition-colors hover:text-[#15803D] hover:underline dark:text-[#a3a39e] dark:hover:text-[#34d399]"
                 >
                   {item.repo}
                 </Link>

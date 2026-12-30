@@ -113,9 +113,9 @@ export default function HomePage({ searchParams }) {
         fallback={
           <div aria-busy="true" className="w-full flex-1">
             <div className="mx-auto flex min-h-[calc(100svh-var(--site-bar-h))] max-w-[1160px] flex-col items-center justify-center px-4 py-12">
-              <div className="h-8 w-64 rounded-full bg-[#e5e7eb]/70 dark:bg-[#17191b]" />
-              <div className="mt-6 h-16 w-full max-w-[680px] rounded-xl bg-[#e5e7eb]/70 dark:bg-[#17191b]" />
-              <div className="mt-7 h-16 w-full max-w-[760px] rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+              <div className="h-8 w-64 rounded-full bg-[#E0E0E0]/70 dark:bg-[#1a1a19]" />
+              <div className="mt-6 h-16 w-full max-w-[680px] rounded-lg bg-[#E0E0E0]/70 dark:bg-[#1a1a19]" />
+              <div className="mt-7 h-16 w-full max-w-[760px] rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
             </div>
           </div>
         }

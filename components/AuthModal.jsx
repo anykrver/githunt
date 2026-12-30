@@ -25,7 +25,7 @@ export default function AuthModal() {
         <div className="flex items-start justify-between">
           <span
             aria-hidden="true"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803D] dark:bg-[#18281f] dark:text-[#34d399]"
           >
             <GitHubIcon size={18} />
           </span>
@@ -45,7 +45,7 @@ export default function AuthModal() {
         >
           Sign in to Githunt
         </h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+        <p className="mt-1.5 text-xs leading-relaxed text-[#7C7C7C] dark:text-[#a3a39e]">
           Sync bookmarked repos across devices, upvote breakout projects, and
           receive the weekly top 10 open-source digest.
         </p>
@@ -79,12 +79,12 @@ export default function AuthModal() {
             }}
             className="w-full"
           >
-            <MailIcon size={14} className="text-[#6b7280] dark:text-[#9ca3af]" />
+            <MailIcon size={14} className="text-[#7C7C7C] dark:text-[#a3a39e]" />
             <span>Get the weekly top 10 by email</span>
           </Button>
         </div>
 
-        <p className="mt-4 text-center text-[11px] text-[#6b7280] dark:text-[#9ca3af]">
+        <p className="mt-4 text-center text-[11px] text-[#7C7C7C] dark:text-[#a3a39e]">
           Free forever • No spam, unsubscribe anytime.
         </p>
     </Modal>

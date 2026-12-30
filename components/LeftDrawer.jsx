@@ -57,8 +57,8 @@ const AREA_ICONS = {
 };
 
 const ICON_SLOT_CLASS = "flex h-4 w-4 shrink-0 items-center justify-center";
-const MUTED_ICON_CLASS = "text-[#6b7280] dark:text-[#9ca3af]";
-const ACTIVE_ICON_CLASS = "text-[#15803d] dark:text-emerald-400";
+const MUTED_ICON_CLASS = "text-[#7C7C7C] dark:text-[#a3a39e]";
+const ACTIVE_ICON_CLASS = "text-[#15803D] dark:text-[#34d399]";
 
 function FacetDotItem({ label, count, active, onClick }) {
   return (
@@ -75,8 +75,8 @@ function FacetDotItem({ label, count, active, onClick }) {
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 active
-                  ? "bg-[#15803d] dark:bg-emerald-400"
-                  : "bg-[#9ca3af] dark:bg-[#6b7280]"
+                  ? "bg-[#15803D] dark:bg-[#34d399]"
+                  : "bg-[#a3a39e] dark:bg-[#7C7C7C]"
               }`}
             />
           </span>
@@ -225,10 +225,10 @@ export default function LeftDrawer() {
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-[280px] flex-col overflow-y-auto border-r border-[#e5e7eb] bg-[#ffffff] text-[#111827] focus:outline-none dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6]"
+        className="flex h-full w-full max-w-[280px] flex-col overflow-y-auto border-r border-[#E0E0E0] bg-[#ffffff] text-[#141414] focus:outline-none dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:text-[#f5f5f4]"
       >
         {/* Drawer Header with Githunt Logo */}
-        <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-3 dark:border-[#26292e]">
+        <div className="flex items-center justify-between border-b border-[#E0E0E0] px-4 py-3 dark:border-[#2d2d2a]">
           <GithuntLogo size={26} showTagline />
 
           <Button
@@ -246,7 +246,7 @@ export default function LeftDrawer() {
           <section aria-labelledby="drawer-browse-heading">
             <h2
               id="drawer-browse-heading"
-              className="mb-2 px-3.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]"
+              className="mb-2 px-3.5 text-xs font-medium text-[#7C7C7C] dark:text-[#a3a39e]"
             >
               Browse
             </h2>
@@ -282,7 +282,7 @@ export default function LeftDrawer() {
                       {loading ? (
                         <span
                           aria-hidden="true"
-                          className="inline-block h-3 w-7 rounded bg-[#e5e7eb] dark:bg-[#26292e]"
+                          className="inline-block h-3 w-7 rounded bg-[#E0E0E0] dark:bg-[#2d2d2a]"
                         />
                       ) : (
                         <span
@@ -306,7 +306,7 @@ export default function LeftDrawer() {
           <section aria-labelledby="drawer-facets-heading">
             <h2
               id="drawer-facets-heading"
-              className="mb-2 px-3.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]"
+              className="mb-2 px-3.5 text-xs font-medium text-[#7C7C7C] dark:text-[#a3a39e]"
             >
               {sidebarSectionTitle}
             </h2>
@@ -319,7 +319,7 @@ export default function LeftDrawer() {
                     facetOptions.worksWith.length === 0)) &&
                 Array.from({ length: 6 }).map((_, idx) => (
                   <li key={idx} className="px-3.5 py-2" aria-hidden="true">
-                    <div className="h-4 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                    <div className="h-4 w-full animate-pulse rounded bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
                   </li>
                 ))}
 
@@ -380,7 +380,7 @@ export default function LeftDrawer() {
                       </Button>
 
                       {active && facetOptions.subareas.length > 0 && (
-                        <ul className="mt-1 ml-[21px] space-y-1 border-l border-[#e5e7eb] pl-2 dark:border-[#26292e]">
+                        <ul className="mt-1 ml-[21px] space-y-1 border-l border-[#E0E0E0] pl-2 dark:border-[#2d2d2a]">
                           {facetOptions.subareas.map((sub) => {
                             const subActive =
                               filters.subarea.toLowerCase() ===
@@ -421,11 +421,11 @@ export default function LeftDrawer() {
           {/* More / Utility & Legal Links (Sitemap & Privacy always visible below Settings) */}
           <section
             aria-labelledby="drawer-more-heading"
-            className="border-t border-[#e5e7eb] pt-4 dark:border-[#26292e]"
+            className="border-t border-[#E0E0E0] pt-4 dark:border-[#2d2d2a]"
           >
             <h2
               id="drawer-more-heading"
-              className="mb-2 px-3.5 text-xs font-medium text-[#6b7280] dark:text-[#9ca3af]"
+              className="mb-2 px-3.5 text-xs font-medium text-[#7C7C7C] dark:text-[#a3a39e]"
             >
               More
             </h2>
@@ -485,6 +485,66 @@ export default function LeftDrawer() {
                     <span>Settings</span>
                   </span>
                 </Button>
+              </li>
+
+              <li>
+                <Link
+                  href="/blog"
+                  onClick={() => setLeftDrawerOpen(false)}
+                  aria-current={
+                    pathname === "/blog" || pathname.startsWith("/blog/")
+                      ? "page"
+                      : undefined
+                  }
+                  className={buttonClass({
+                    variant: "ghost",
+                    active: pathname === "/blog" || pathname.startsWith("/blog/"),
+                    align: "start",
+                    className: "w-full",
+                  })}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                      <BookIcon
+                        size={16}
+                        className={
+                          pathname === "/blog" || pathname.startsWith("/blog/")
+                            ? ACTIVE_ICON_CLASS
+                            : MUTED_ICON_CLASS
+                        }
+                      />
+                    </span>
+                    <span>Blog</span>
+                  </span>
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="/advertise"
+                  onClick={() => setLeftDrawerOpen(false)}
+                  aria-current={pathname === "/advertise" ? "page" : undefined}
+                  className={buttonClass({
+                    variant: "ghost",
+                    active: pathname === "/advertise",
+                    align: "start",
+                    className: "w-full",
+                  })}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={ICON_SLOT_CLASS} aria-hidden="true">
+                      <TrendUpIcon
+                        size={16}
+                        className={
+                          pathname === "/advertise"
+                            ? ACTIVE_ICON_CLASS
+                            : MUTED_ICON_CLASS
+                        }
+                      />
+                    </span>
+                    <span>Advertise</span>
+                  </span>
+                </Link>
               </li>
 
               <li>

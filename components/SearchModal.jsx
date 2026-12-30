@@ -103,11 +103,11 @@ export default function SearchModal({ onClose }) {
         <form
           role="search"
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 border-b border-[#e5e7eb] px-3.5 dark:border-[#26292e]"
+          className="flex items-center gap-2 border-b border-[#E0E0E0] px-3.5 dark:border-[#2d2d2a]"
         >
           <SearchIcon
             size={17}
-            className="shrink-0 text-[#6b7280] dark:text-[#9ca3af]"
+            className="shrink-0 text-[#7C7C7C] dark:text-[#a3a39e]"
           />
           <label htmlFor="modal-search-q" className="sr-only">
             Search open-source repositories and SaaS alternatives
@@ -132,7 +132,7 @@ export default function SearchModal({ onClose }) {
             autoCorrect="off"
             spellCheck={false}
             placeholder='Try "Figma replacement that runs locally"...'
-            className="h-13 min-w-0 flex-1 appearance-none bg-transparent text-sm font-medium text-[#111827] outline-none placeholder:font-normal placeholder:text-[#6b7280] [&::-webkit-search-cancel-button]:hidden dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af]"
+            className="h-13 min-w-0 flex-1 appearance-none bg-transparent text-sm font-medium text-[#141414] outline-none placeholder:font-normal placeholder:text-[#7C7C7C] [&::-webkit-search-cancel-button]:hidden dark:text-[#f5f5f4] dark:placeholder:text-[#a3a39e]"
           />
           {draft && (
             <button
@@ -143,7 +143,7 @@ export default function SearchModal({ onClose }) {
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#4b5563] hover:bg-[#f4f5f6] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#4C4C4C] hover:bg-[#F3F4FA] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#a3a39e] dark:hover:bg-[#2d2d2a] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
             >
               <CloseIcon size={14} />
             </button>
@@ -151,7 +151,7 @@ export default function SearchModal({ onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-7 items-center rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2 py-1 font-mono text-[11px] leading-none text-[#4b5563] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+            className="inline-flex min-h-7 items-center rounded-md border border-[#E0E0E0] bg-[#F3F4FA] px-2 py-1 font-mono text-[11px] leading-none text-[#4C4C4C] transition-colors hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
           >
             <span aria-hidden="true">Esc</span>
             <span className="sr-only">Close search</span>
@@ -180,11 +180,11 @@ export default function SearchModal({ onClose }) {
         />
 
         {draft.trim() && (
-          <div className="flex items-center justify-between border-t border-[#e5e7eb] bg-[#f9fafb] px-3.5 py-2 text-xs text-[#6b7280] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+          <div className="flex items-center justify-between border-t border-[#E0E0E0] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#7C7C7C] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#a3a39e]">
             <button
               type="button"
               onClick={() => applyFilter(draft)}
-              className="rounded font-medium text-[#15803d] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
+              className="rounded font-medium text-[#15803D] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#34d399] dark:focus-visible:outline-[#34d399]"
             >
               Filter directory for &ldquo;{draft.trim()}&rdquo; →
             </button>

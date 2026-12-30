@@ -5,8 +5,8 @@ export default function manifest() {
     description: "Discover · Explore · Build — Open-source project discovery platform",
     start_url: "/",
     display: "standalone",
-    background_color: "#0B0F0E",
-    theme_color: "#0B0F0E",
+    background_color: "#141414",
+    theme_color: "#141414",
     icons: [
       {
         src: "/android-chrome-192x192.png",

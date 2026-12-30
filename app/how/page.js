@@ -24,29 +24,29 @@ export default function HowItWorksPage() {
         </Link>
       </div>
 
-      <div className="mb-6 border-b border-[#e5e7eb] pb-4 dark:border-[#26292e]">
+      <div className="mb-6 border-b border-[#E0E0E0] pb-4 dark:border-[#2d2d2a]">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#141414] dark:text-[#f5f5f4]">
             How Githunt works
           </h1>
-          <p className="mt-1 text-sm text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mt-1 text-sm text-[#7C7C7C] dark:text-[#a3a39e]">
             Ranking methodology, health checks, repository details, and setup effort.
           </p>
         </div>
       </div>
 
       <div className="space-y-4">
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+          <h2 className="text-base font-semibold text-[#141414] dark:text-[#f5f5f4]">
             1. Data sources & refresh cadence
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mt-2 text-sm leading-relaxed text-[#7C7C7C] dark:text-[#a3a39e]">
             Githunt syncs open-source repository picks from the{" "}
             <a
               href="https://github.com/boffti/starwire"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-[#15803d] underline dark:text-emerald-400"
+              className="font-medium text-[#15803D] underline dark:text-[#34d399]"
             >
               starwire
               <span className="sr-only"> (opens in a new tab)</span>
@@ -58,11 +58,11 @@ export default function HowItWorksPage() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+          <h2 className="text-base font-semibold text-[#141414] dark:text-[#f5f5f4]">
             2. Momentum &amp; Heat formulas
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mt-2 text-sm leading-relaxed text-[#7C7C7C] dark:text-[#a3a39e]">
             Raw star counts favor huge legacy repositories. To surface
             fast-growing projects of every size, the default{" "}
             <strong>Momentum</strong> sort ranks repositories by daily and
@@ -71,33 +71,33 @@ export default function HowItWorksPage() {
           <pre
             tabIndex={0}
             aria-label="Momentum formula, scrollable"
-            className="mt-3 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+            className="mt-3 overflow-x-auto rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] p-3.5 font-mono text-xs text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
           >
             momentum = (stars_today * 3 + stars_week) / sqrt(stars + 100)
           </pre>
-          <p className="mt-3 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mt-3 text-sm leading-relaxed text-[#7C7C7C] dark:text-[#a3a39e]">
             Alternatives pages also rank tools by weekly{" "}
             <strong>Heat</strong>:
           </p>
           <pre
             tabIndex={0}
             aria-label="Heat formula, scrollable"
-            className="mt-2 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-3.5 font-mono text-xs text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+            className="mt-2 overflow-x-auto rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] p-3.5 font-mono text-xs text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
           >
             heat = starsThisWeek / sqrt(stars + 100)
           </pre>
         </section>
 
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+          <h2 className="text-base font-semibold text-[#141414] dark:text-[#f5f5f4]">
             3. Five health signal checks
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mt-2 text-sm leading-relaxed text-[#7C7C7C] dark:text-[#a3a39e]">
             Githunt also runs five automated health checks (used to select the{" "}
             <strong>High-signal open-source stack</strong> highlight card and
             compute signal scores):
           </p>
-          <ul className="mt-3 space-y-2 text-sm text-[#111827] dark:text-[#f3f4f6]">
+          <ul className="mt-3 space-y-2 text-sm text-[#141414] dark:text-[#f5f5f4]">
             <li>
               <strong>Picked:</strong> Picked by more than one curated source (
               <code className="font-mono">picks &gt; 1</code>).
@@ -121,11 +121,11 @@ export default function HowItWorksPage() {
           </ul>
         </section>
 
-        <section className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 dark:border-[#26292e] dark:bg-[#17191b]">
-          <h2 className="text-base font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        <section className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+          <h2 className="text-base font-semibold text-[#141414] dark:text-[#f5f5f4]">
             4. Repository pages &amp; setup filters
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mt-2 text-sm leading-relaxed text-[#7C7C7C] dark:text-[#a3a39e]">
             Repository pages (<code className="font-mono">/repo/owner/repo</code>)
             show GitHub stars, daily/weekly star gains, global rank movement,
             language, license, push activity status, an editorial TL;DR, an

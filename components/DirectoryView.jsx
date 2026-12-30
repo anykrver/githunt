@@ -346,14 +346,14 @@ export default function DirectoryView({
                     {showCountShimmer ? (
                       <span
                         aria-hidden="true"
-                        className="inline-block h-3 w-7 animate-pulse rounded bg-[#e5e7eb] dark:bg-[#26292e]"
+                        className="inline-block h-3 w-7 animate-pulse rounded bg-[#E0E0E0] dark:bg-[#2d2d2a]"
                       />
                     ) : (
                       <span
                         className={`font-mono text-[11px] tabular-nums ${
                           active
-                            ? "text-[#15803d] dark:text-emerald-400"
-                            : "text-[#4b5563] dark:text-[#9ca3af]"
+                            ? "text-[#15803D] dark:text-[#34d399]"
+                            : "text-[#4C4C4C] dark:text-[#a3a39e]"
                         }`}
                       >
                         {tab.count.toLocaleString()}
@@ -397,8 +397,8 @@ export default function DirectoryView({
                     <span
                       className={`font-mono text-[11px] tabular-nums ${
                         subActive
-                          ? "text-[#15803d] dark:text-emerald-400"
-                          : "text-[#4b5563] dark:text-[#9ca3af]"
+                          ? "text-[#15803D] dark:text-[#34d399]"
+                          : "text-[#4C4C4C] dark:text-[#a3a39e]"
                       }`}
                     >
                       {sub.count}
@@ -420,18 +420,18 @@ export default function DirectoryView({
                   aria-expanded={sortSheetOpen}
                   aria-haspopup="true"
                 >
-                  <span className="text-[#4b5563] dark:text-[#9ca3af]">
+                  <span className="text-[#4C4C4C] dark:text-[#a3a39e]">
                     Sort:
                   </span>
                   <span className="font-semibold">{activeSortLabel}</span>
-                  <ChevronDownIcon size={12} className="text-[#4b5563] dark:text-[#9ca3af]" />
+                  <ChevronDownIcon size={12} className="text-[#4C4C4C] dark:text-[#a3a39e]" />
                 </Button>
 
                 {sortSheetOpen && (
                   <div
                     role="radiogroup"
                     aria-label="Sort repositories"
-                    className="absolute left-0 z-30 mt-1.5 w-56 rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg dark:border-[#26292e] dark:bg-[#17191b]"
+                    className="absolute left-0 z-30 mt-1.5 w-56 rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-1.5 shadow-sm dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
                   >
                     {availableSortOptions.map((option, idx) => {
                       const selected = sortBy === option.value;
@@ -450,10 +450,10 @@ export default function DirectoryView({
                             setSortSheetOpen(false);
                             sortButtonRef.current?.focus();
                           }}
-                          className={`inline-flex h-9 w-full shrink-0 items-center justify-between gap-1.5 rounded-lg px-3.5 font-sans text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 ${
+                          className={`inline-flex h-9 w-full shrink-0 items-center justify-between gap-1.5 rounded-lg px-3.5 font-sans text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] ${
                             selected
-                              ? "bg-[#eef7f1] text-[#15803d] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-[#1f3327]"
-                              : "bg-transparent text-[#374151] hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#d1d5db] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
+                              ? "bg-[#eef7f1] text-[#15803D] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-[#34d399] dark:hover:bg-[#1f3327]"
+                              : "bg-transparent text-[#3f3f3b] hover:bg-[#F3F4FA] hover:text-[#141414] dark:text-[#CCCCCC] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4]"
                           }`}
                         >
                           <span>{option.label}</span>
@@ -461,12 +461,12 @@ export default function DirectoryView({
                             aria-hidden="true"
                             className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border ${
                               selected
-                                ? "border-[#15803d] dark:border-emerald-400"
-                                : "border-[#d1d5db] dark:border-[#4b5563]"
+                                ? "border-[#15803D] dark:border-[#34d399]"
+                                : "border-[#CCCCCC] dark:border-[#4C4C4C]"
                             }`}
                           >
                             {selected && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#15803d] dark:bg-emerald-400" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#15803D] dark:bg-[#34d399]" />
                             )}
                           </span>
                         </button>
@@ -486,7 +486,7 @@ export default function DirectoryView({
                 <SlidersIcon size={14} />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="rounded bg-[#15803d] px-1.5 py-0.5 font-mono text-[10px] leading-none text-white tabular-nums">
+                  <span className="rounded bg-[#15803D] px-1.5 py-0.5 font-mono text-[10px] leading-none text-white tabular-nums">
                     {activeFilterCount}
                   </span>
                 )}
@@ -536,14 +536,14 @@ export default function DirectoryView({
           {/* Loading Skeleton (only shown when no SSR fallback repos exist) */}
           {loading && !error && !usingFallbackRepos && (
             <div className="space-y-4">
-              <div className="h-48 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
-              <div className="divide-y divide-[#e5e7eb] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:divide-[#26292e] dark:border-[#26292e] dark:bg-[#17191b]">
+              <div className="h-48 rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
+              <div className="divide-y divide-[#E0E0E0] rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:divide-[#2d2d2a] dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <div key={idx} className="flex gap-3 p-4">
-                    <div className="h-10 w-10 shrink-0 rounded-lg bg-[#f4f5f6] dark:bg-[#26292e]" />
+                    <div className="h-10 w-10 shrink-0 rounded-lg bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
                     <div className="flex-1 space-y-2">
-                      <div className="h-4 w-44 rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                      <div className="h-3.5 w-3/4 rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                      <div className="h-4 w-44 rounded bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
+                      <div className="h-3.5 w-3/4 rounded bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
                     </div>
                   </div>
                 ))}
@@ -553,11 +553,11 @@ export default function DirectoryView({
 
           {/* Empty State */}
           {!loading && !error && !usingFallbackRepos && filteredRepos.length === 0 && (
-            <div className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-6 py-12 text-center dark:border-[#26292e] dark:bg-[#17191b]">
-              <p className="text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]">
+            <div className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] px-6 py-12 text-center dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+              <p className="text-sm font-semibold text-[#141414] dark:text-[#f5f5f4]">
                 No matching repositories
               </p>
-              <p className="mt-1 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+              <p className="mt-1 text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
                 {effectiveBrowse === "saved"
                   ? "Save any repository to bookmark it here"
                   : "Try adjusting your search or filter selections"}
@@ -587,7 +587,7 @@ export default function DirectoryView({
               <div className="space-y-4">
                 {rowChunks.map((chunk, chunkIdx) => (
                   <div key={chunk.startRank} className="space-y-4">
-                    <div className="divide-y divide-[#e5e7eb] overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:divide-[#26292e] dark:border-[#26292e] dark:bg-[#17191b]">
+                    <div className="divide-y divide-[#E0E0E0] overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:divide-[#2d2d2a] dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
                       {chunk.items.map((repo) => (
                         <RepoRow
                           key={repo.repo}
@@ -639,8 +639,8 @@ export default function DirectoryView({
           >
             {loading ? (
               <>
-                <div className="h-[248px] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
-                <div className="h-[260px] rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+                <div className="h-[248px] rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
+                <div className="h-[260px] rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
               </>
             ) : (
               <>

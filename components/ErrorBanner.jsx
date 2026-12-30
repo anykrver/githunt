@@ -15,7 +15,7 @@ export default function ErrorBanner({
   return (
     <div
       role="alert"
-      className={`rounded-xl border border-rose-300 bg-rose-50 p-5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300 ${
+      className={`rounded-lg border border-rose-300 bg-rose-50 p-5 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300 ${
         centered ? "text-center" : ""
       } ${className}`.trim()}
     >

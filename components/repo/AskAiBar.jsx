@@ -99,7 +99,7 @@ export default function AskAiBar({ name, slug, tagline, repoPath, githubUrl }) {
       >
         <span
           id={labelId}
-          className="inline-flex h-9 shrink-0 items-center font-mono text-[11px] uppercase tracking-[0.06em] text-[#6b7280] dark:text-[#9ca3af]"
+          className="inline-flex h-9 shrink-0 items-center font-mono text-[11px] uppercase tracking-[0.06em] text-[#7C7C7C] dark:text-[#a3a39e]"
         >
           Ask AI
         </span>
@@ -115,7 +115,7 @@ export default function AskAiBar({ name, slug, tagline, repoPath, githubUrl }) {
                 rel="noopener noreferrer nofollow"
                 aria-label={`Ask ${provider.label} about ${name} (opens in a new tab)`}
                 title={`Ask ${provider.label} about ${name}`}
-                className="inline-flex h-9 items-center gap-1 text-xs font-medium text-[#6b7280] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                className="inline-flex h-9 items-center gap-1 text-xs font-medium text-[#7C7C7C] transition-colors hover:text-[#141414] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4]"
               >
                 {provider.icon}
                 <span>{provider.label}</span>
@@ -123,7 +123,7 @@ export default function AskAiBar({ name, slug, tagline, repoPath, githubUrl }) {
               {idx < AI_PROVIDERS.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className="text-[#d1d5db] dark:text-[#374151]"
+                  className="text-[#CCCCCC] dark:text-[#3f3f3b]"
                 >
                   ·
                 </span>

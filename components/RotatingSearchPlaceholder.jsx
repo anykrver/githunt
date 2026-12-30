@@ -72,14 +72,14 @@ export default function RotatingSearchPlaceholder({
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none flex min-w-0 items-center truncate text-left font-normal text-[#6b7280] select-none dark:text-[#9ca3af] ${className}`}
+      className={`pointer-events-none flex min-w-0 items-center truncate text-left font-normal text-[#7C7C7C] select-none dark:text-[#a3a39e] ${className}`}
     >
       <span className="shrink-0">Try&nbsp;</span>
-      <span className="truncate text-[#4b5563] dark:text-[#d1d5db]">
+      <span className="truncate text-[#4C4C4C] dark:text-[#CCCCCC]">
         &ldquo;{displayPhrase}&rdquo;
       </span>
       {!reducedMotion && (
-        <span className="ml-0.5 inline-block h-[1.1em] w-[1.5px] shrink-0 bg-[#15803d]/70 group-focus-within/search:opacity-0 dark:bg-emerald-400/70" />
+        <span className="ml-0.5 inline-block h-[1.1em] w-[1.5px] shrink-0 bg-[#15803D]/70 group-focus-within/search:opacity-0 dark:bg-[#34d399]/70" />
       )}
     </span>
   );

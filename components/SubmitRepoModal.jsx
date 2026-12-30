@@ -92,7 +92,7 @@ export default function SubmitRepoModal() {
   )}&body=${issueBody}`;
 
   const fieldClass =
-    "mt-1 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-3 text-xs text-[#111827] placeholder:text-[#4b5563] focus:border-[#15803d] focus:bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af] dark:focus:border-emerald-500 dark:focus-visible:outline-emerald-400";
+    "mt-1 w-full rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] px-3 text-xs text-[#141414] placeholder:text-[#4C4C4C] focus:border-[#15803D] focus:bg-[#ffffff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#f5f5f4] dark:placeholder:text-[#a3a39e] dark:focus:border-[#34d399] dark:focus-visible:outline-[#34d399]";
 
   return (
     <Modal
@@ -104,7 +104,7 @@ export default function SubmitRepoModal() {
         <div className="flex items-start justify-between">
           <span
             aria-hidden="true"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#eef7f1] text-[#15803D] dark:bg-[#18281f] dark:text-[#34d399]"
           >
             <GitHubIcon size={17} />
           </span>
@@ -124,7 +124,7 @@ export default function SubmitRepoModal() {
         >
           Submit a Repo
         </h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#6b7280] dark:text-[#9ca3af]">
+        <p className="mt-1.5 text-xs leading-relaxed text-[#7C7C7C] dark:text-[#a3a39e]">
           Share a fast-growing open-source project or self-hosted alternative to
           a paid SaaS tool.
         </p>
@@ -133,7 +133,7 @@ export default function SubmitRepoModal() {
           <div className="mt-4 space-y-3">
             <div
               role="status"
-              className="rounded-xl border border-[#15803d]/30 bg-[#eef7f1] p-3.5 text-xs leading-relaxed text-[#15803d] dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+              className="rounded-lg border border-[#ccebd6] bg-[#eef7f1] p-3.5 text-xs leading-relaxed text-[#15803D] dark:border-[#233329] dark:bg-[#18281f]/50 dark:text-[#6ee7b7]"
             >
               Saved draft for <strong className="font-mono">{submittedSlug}</strong>
               . Open a quick GitHub issue to send it directly to the curation
@@ -165,7 +165,7 @@ export default function SubmitRepoModal() {
             <div>
               <label
                 htmlFor="submit-repo-input"
-                className="block text-xs font-medium text-[#111827] dark:text-[#f3f4f6]"
+                className="block text-xs font-medium text-[#141414] dark:text-[#f5f5f4]"
               >
                 GitHub repository URL or slug
               </label>
@@ -188,10 +188,10 @@ export default function SubmitRepoModal() {
             <div>
               <label
                 htmlFor="submit-repo-alt"
-                className="block text-xs font-medium text-[#111827] dark:text-[#f3f4f6]"
+                className="block text-xs font-medium text-[#141414] dark:text-[#f5f5f4]"
               >
                 SaaS alternative to{" "}
-                <span className="font-normal text-[#6b7280] dark:text-[#9ca3af]">
+                <span className="font-normal text-[#7C7C7C] dark:text-[#a3a39e]">
                   (optional)
                 </span>
               </label>
@@ -208,10 +208,10 @@ export default function SubmitRepoModal() {
             <div>
               <label
                 htmlFor="submit-repo-note"
-                className="block text-xs font-medium text-[#111827] dark:text-[#f3f4f6]"
+                className="block text-xs font-medium text-[#141414] dark:text-[#f5f5f4]"
               >
                 Short note{" "}
-                <span className="font-normal text-[#6b7280] dark:text-[#9ca3af]">
+                <span className="font-normal text-[#7C7C7C] dark:text-[#a3a39e]">
                   (optional)
                 </span>
               </label>

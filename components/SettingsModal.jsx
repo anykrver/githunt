@@ -28,14 +28,14 @@ export default function SettingsModal() {
       open={settingsOpen}
       onClose={closeSettings}
       labelledBy="settings-modal-title"
-      panelClassName="max-h-[90vh] max-w-md overflow-y-auto rounded-2xl p-5"
+      panelClassName="max-h-[90vh] max-w-md overflow-y-auto rounded-lg p-5"
     >
-        <div className="flex items-start justify-between border-b border-[#e5e7eb] pb-3 dark:border-[#26292e]">
+        <div className="flex items-start justify-between border-b border-[#E0E0E0] pb-3 dark:border-[#2d2d2a]">
           <div>
             <h2 id="settings-modal-title" className="text-base font-bold">
               Settings
             </h2>
-            <p className="text-xs text-[#6b7280] dark:text-[#9ca3af]">
+            <p className="text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
               Saved in this browser
             </p>
           </div>
@@ -54,7 +54,7 @@ export default function SettingsModal() {
           <div>
             <label
               htmlFor="settings-sidebar-shows"
-              className="block font-medium text-[#111827] dark:text-[#f3f4f6]"
+              className="block font-medium text-[#141414] dark:text-[#f5f5f4]"
             >
               Sidebar shows
             </label>
@@ -62,7 +62,7 @@ export default function SettingsModal() {
               id="settings-sidebar-shows"
               value={settings.sidebarShows}
               onChange={(e) => updateSettings({ sidebarShows: e.target.value })}
-              className="mt-1.5 h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:focus-visible:outline-emerald-400"
+              className="mt-1.5 h-9 w-full rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:focus-visible:outline-[#34d399]"
             >
               <option value="areas">Areas</option>
               <option value="forms">Forms</option>
@@ -74,7 +74,7 @@ export default function SettingsModal() {
           <div>
             <label
               htmlFor="settings-default-sort"
-              className="block font-medium text-[#111827] dark:text-[#f3f4f6]"
+              className="block font-medium text-[#141414] dark:text-[#f5f5f4]"
             >
               Default sort
             </label>
@@ -82,7 +82,7 @@ export default function SettingsModal() {
               id="settings-default-sort"
               value={settings.defaultSort}
               onChange={(e) => updateSettings({ defaultSort: e.target.value })}
-              className="mt-1.5 h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:focus-visible:outline-emerald-400"
+              className="mt-1.5 h-9 w-full rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:focus-visible:outline-[#34d399]"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -96,14 +96,14 @@ export default function SettingsModal() {
           <div>
             <div
               id="settings-theme-label"
-              className="font-medium text-[#111827] dark:text-[#f3f4f6]"
+              className="font-medium text-[#141414] dark:text-[#f5f5f4]"
             >
               Theme
             </div>
             <div
               role="group"
               aria-labelledby="settings-theme-label"
-              className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-1 dark:border-[#26292e] dark:bg-[#0f1112]"
+              className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] p-1 dark:border-[#2d2d2a] dark:bg-[#121211]"
             >
               {[
                 { id: "system", label: "System" },
@@ -124,7 +124,7 @@ export default function SettingsModal() {
           </div>
 
           {/* Checkboxes */}
-          <div className="space-y-2.5 border-t border-[#e5e7eb] pt-3 dark:border-[#26292e]">
+          <div className="space-y-2.5 border-t border-[#E0E0E0] pt-3 dark:border-[#2d2d2a]">
             {[
               { key: "hideAi", label: "Hide AI repos" },
               { key: "showTopics", label: "Topics" },
@@ -144,7 +144,7 @@ export default function SettingsModal() {
             ].map((item) => (
               <label
                 key={item.key}
-                className="flex min-h-6 cursor-pointer items-center gap-2.5 text-xs text-[#111827] dark:text-[#f3f4f6]"
+                className="flex min-h-6 cursor-pointer items-center gap-2.5 text-xs text-[#141414] dark:text-[#f5f5f4]"
               >
                 <input
                   type="checkbox"
@@ -152,7 +152,7 @@ export default function SettingsModal() {
                   onChange={(e) =>
                     updateSettings({ [item.key]: e.target.checked })
                   }
-                  className="h-4 w-4 rounded accent-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
+                  className="h-4 w-4 rounded accent-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399]"
                 />
                 <span>{item.label}</span>
               </label>
@@ -160,7 +160,7 @@ export default function SettingsModal() {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between border-t border-[#e5e7eb] pt-3 dark:border-[#26292e]">
+        <div className="mt-5 flex items-center justify-between border-t border-[#E0E0E0] pt-3 dark:border-[#2d2d2a]">
           <Button variant="secondary" onClick={resetSettings}>
             Reset to defaults
           </Button>

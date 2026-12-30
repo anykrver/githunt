@@ -25,9 +25,9 @@ export default function NewsletterModal() {
       panelClassName="max-w-md p-5"
     >
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+          <div className="flex items-center gap-2 text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
             <span>Weekly digest</span>
-            <span aria-hidden="true" className="text-[#d1d5db] dark:text-[#374151]">
+            <span aria-hidden="true" className="text-[#CCCCCC] dark:text-[#3f3f3b]">
               ·
             </span>
             <span className="font-mono">Free</span>
@@ -44,11 +44,11 @@ export default function NewsletterModal() {
 
         <h2
           id="newsletter-modal-title"
-          className="mt-3 text-balance text-base font-semibold leading-6 tracking-normal text-[#111827] dark:text-[#f3f4f6]"
+          className="mt-3 text-balance text-base font-semibold leading-6 tracking-normal text-[#141414] dark:text-[#f5f5f4]"
         >
           {NEWSLETTER_TITLE}
         </h2>
-        <p className="mt-2 text-[13px] leading-5 text-[#4b5563] dark:text-[#9ca3af]">
+        <p className="mt-2 text-[13px] leading-5 text-[#4C4C4C] dark:text-[#a3a39e]">
           {NEWSLETTER_DESCRIPTION}
         </p>
 

@@ -174,13 +174,13 @@ export function AlternativesDiscoveryCard() {
           setPaused(false);
         }
       }}
-      className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+      className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-4 dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
     >
       <div className="min-w-0">
         <div className="type-eyebrow mb-2.5 inline-flex items-center gap-2">
           <SwapIcon
             size={14}
-            className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
+            className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]"
           />
           <span>Alternatives</span>
         </div>
@@ -203,14 +203,14 @@ export function AlternativesDiscoveryCard() {
             <Link
               key={idx}
               href={getAlternativePath(prod.name)}
-              className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-3 pr-2.5 text-[12.5px] font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 ${
+              className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-3 pr-2.5 text-[12.5px] font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] ${
                 isFlipping
                   ? "-translate-y-1 scale-95 opacity-0"
                   : "translate-y-0 scale-100 opacity-100"
               } ${
                 active
-                  ? "border-[#15803d] bg-[#eef7f1] text-[#111827] dark:border-emerald-600 dark:bg-[#18281f] dark:text-[#f3f4f6]"
-                  : "border-[#e5e7eb] bg-[#f9fafb] text-[#111827] hover:border-[#d1d5db] hover:bg-[#f3f4f6] dark:border-[#26292e] dark:bg-[#121416] dark:text-[#f3f4f6] dark:hover:border-[#374151] dark:hover:bg-[#1f2226]"
+                  ? "border-[#15803D] bg-[#eef7f1] text-[#141414] dark:border-[#15803D] dark:bg-[#18281f] dark:text-[#f5f5f4]"
+                  : "border-[#E0E0E0] bg-[#FFFFFF] text-[#141414] hover:border-[#CCCCCC] hover:bg-[#f5f5f4] dark:border-[#2d2d2a] dark:bg-[#121416] dark:text-[#f5f5f4] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220]"
               }`}
             >
               <span>{prod.name}</span>
@@ -225,14 +225,14 @@ export function AlternativesDiscoveryCard() {
                         ownerId={r.ownerId}
                         size={20}
                         decorative
-                        className="rounded-full ring-2 ring-[#f9fafb] dark:ring-[#121416]"
+                        className="rounded-full ring-2 ring-[#FFFFFF] dark:ring-[#121416]"
                         title={name}
                       />
                     );
                   })}
                 </span>
               )}
-              <b className="font-mono text-[11px] font-semibold text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+              <b className="font-mono text-[11px] font-semibold text-[#7C7C7C] tabular-nums dark:text-[#a3a39e]">
                 {prod.count}
               </b>
             </Link>
@@ -241,7 +241,7 @@ export function AlternativesDiscoveryCard() {
 
         <Link
           href="/alternatives"
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-[#15803d] transition-colors hover:bg-[#eef7f1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:hover:bg-[#18281f] dark:focus-visible:outline-emerald-400"
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-[#15803D] transition-colors hover:bg-[#eef7f1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#34d399] dark:hover:bg-[#18281f] dark:focus-visible:outline-[#34d399]"
         >
           <span>All {totalProducts} products</span>
           <ArrowRightIcon size={12} />
@@ -357,13 +357,13 @@ export function BeingDiscussedCard() {
           setPaused(false);
         }
       }}
-      className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+      className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-4 dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
     >
       <div className="min-w-0">
         <div className="type-eyebrow mb-2.5 inline-flex items-center gap-2">
           <MessageIcon
             size={14}
-            className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
+            className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]"
           />
           <span>Being discussed</span>
         </div>
@@ -385,7 +385,7 @@ export function BeingDiscussedCard() {
             <Link
               key={idx}
               href={getRepoPath(repo.repo)}
-              className={`group flex items-start gap-2.5 rounded-lg border border-[#e5e7eb] bg-[#f9fafb] p-2.5 transition-all duration-200 hover:border-[#d1d5db] hover:bg-[#f3f4f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#121416] dark:hover:border-[#374151] dark:hover:bg-[#1f2226] dark:focus-visible:outline-emerald-400 ${
+              className={`group flex items-start gap-2.5 rounded-lg border border-[#E0E0E0] bg-[#FFFFFF] p-2.5 transition-all duration-200 hover:border-[#CCCCCC] hover:bg-[#f5f5f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121416] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220] dark:focus-visible:outline-[#34d399] ${
                 isFlipping
                   ? "-translate-y-1 scale-95 opacity-0"
                   : "translate-y-0 scale-100 opacity-100"
@@ -398,7 +398,7 @@ export function BeingDiscussedCard() {
                 decorative
               />
               <span className="min-w-0 flex-1">
-                <b className="type-card-title block truncate text-[13px] transition-colors group-hover:text-[#15803d] dark:group-hover:text-emerald-400">
+                <b className="type-card-title block truncate text-[13px] transition-colors group-hover:text-[#15803D] dark:group-hover:text-[#34d399]">
                   {name}
                 </b>
                 {headline && (
@@ -457,10 +457,10 @@ export function CollectionDiscoveryCard() {
     <div className="space-y-4">
       <section
         aria-label="High-signal open-source stack"
-        className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+        className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-4 dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
       >
         <div className="type-eyebrow mb-2.5 flex items-center gap-2">
-          <LayersIcon size={14} className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]" />
+          <LayersIcon size={14} className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]" />
           <span>Collection</span>
         </div>
         <h3 className="type-card-title">
@@ -476,7 +476,7 @@ export function CollectionDiscoveryCard() {
               key={r.repo}
               href={getRepoPath(r.repo)}
               title={r.repo}
-              className="rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
+              className="rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399]"
             >
               <OwnerAvatar
                 owner={splitRepoName(r.repo).owner}
@@ -488,13 +488,13 @@ export function CollectionDiscoveryCard() {
             </Link>
           ))}
           {extraCount > 0 && (
-            <span className="flex h-8 items-center justify-center rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-2 font-mono text-[11px] font-medium text-[#4b5563] tabular-nums dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af]">
+            <span className="flex h-8 items-center justify-center rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] px-2 font-mono text-[11px] font-medium text-[#4C4C4C] tabular-nums dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#a3a39e]">
               +{extraCount}
             </span>
           )}
         </div>
 
-        <div className="mt-3 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 text-xs dark:border-[#26292e]">
+        <div className="mt-3 flex items-center justify-between border-t border-[#E0E0E0] pt-2.5 text-xs dark:border-[#2d2d2a]">
           <Link
             href="/?f=collections"
             className={buttonClass({ variant: "ghost", active: true })}
@@ -513,19 +513,19 @@ export function CollectionDiscoveryCard() {
       {settings.showGithubListCard && (
         <section
         aria-label="Source catalog on GitHub"
-        className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+        className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-4 dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
       >
-          <div className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
+          <div className="text-xs font-semibold text-[#141414] dark:text-[#f5f5f4]">
             Source catalog on GitHub
           </div>
-          <p className="mt-1 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+          <p className="mt-1 text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
             Powered by the open starwire dataset, refreshed every 6 hours
           </p>
           <a
             href="https://github.com/boffti/starwire"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-[#15803d] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
+            className="mt-2.5 inline-flex min-h-6 items-center gap-1 text-xs font-medium text-[#15803D] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#34d399] dark:focus-visible:outline-[#34d399]"
           >
             boffti/starwire <span aria-hidden="true">↗</span>
             <span className="sr-only"> (opens in a new tab)</span>
@@ -536,12 +536,12 @@ export function CollectionDiscoveryCard() {
       {featuredCollections.length > 0 && (
         <section
           aria-label="Curated collections by role"
-          className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+          className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-4 dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="type-eyebrow mb-2.5 flex items-center gap-2">
-                <LayersIcon size={14} className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]" />
+                <LayersIcon size={14} className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]" />
                 <span>Collections</span>
               </div>
               <h3 className="type-card-title">
@@ -550,7 +550,7 @@ export function CollectionDiscoveryCard() {
             </div>
             <Link
               href="/collections"
-              className="inline-flex min-h-6 items-center text-xs font-medium text-[#15803d] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
+              className="inline-flex min-h-6 items-center text-xs font-medium text-[#15803D] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#34d399] dark:focus-visible:outline-[#34d399]"
             >
               All {RAW_COLLECTIONS.length}
             </Link>
@@ -562,17 +562,17 @@ export function CollectionDiscoveryCard() {
                 key={col.id}
                 href={`/collections?col=${encodeURIComponent(col.id)}`}
                 data-tint="color"
-                className="surface-card surface-tint tint-capsule inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#111827] dark:text-[#f3f4f6]"
+                className="surface-card surface-tint tint-capsule inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#141414] dark:text-[#f5f5f4]"
               >
                 <span>{col.title}</span>
-                <span className="font-mono text-[10px] text-[#6b7280] tabular-nums dark:text-[#9ca3af]">
+                <span className="font-mono text-[10px] text-[#7C7C7C] tabular-nums dark:text-[#a3a39e]">
                   {col.picks.length}
                 </span>
               </Link>
             ))}
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 text-xs dark:border-[#26292e]">
+          <div className="mt-3 flex items-center justify-between border-t border-[#E0E0E0] pt-2.5 text-xs dark:border-[#2d2d2a]">
             <Link
               href="/#collections"
               className={buttonClass({ variant: "ghost", active: true })}

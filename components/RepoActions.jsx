@@ -40,7 +40,7 @@ export default function RepoActions({ repoSlug, saved, onToggleSave }) {
           variant: "secondary",
           icon: true,
           className:
-            "max-sm:h-10 max-sm:w-10 hover:border-[#111827]/25 hover:text-[#111827] dark:hover:border-[#4b5563] dark:hover:text-[#f3f4f6]",
+            "max-sm:h-10 max-sm:w-10 hover:border-[#141414]/25 hover:text-[#141414] dark:hover:border-[#4C4C4C] dark:hover:text-[#f5f5f4]",
         })}
       >
         <GitHubIcon size={15} />

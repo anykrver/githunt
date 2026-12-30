@@ -45,7 +45,7 @@ export default function Modal({
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full rounded-xl border border-[#e5e7eb] bg-[#ffffff] text-[#111827] shadow-xl focus:outline-none dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#f3f4f6] ${panelClassName}`.trim()}
+        className={`w-full rounded-lg border border-[#E0E0E0] bg-[#ffffff] text-[#141414] shadow-sm focus:outline-none dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:text-[#f5f5f4] ${panelClassName}`.trim()}
       >
         {children}
       </div>

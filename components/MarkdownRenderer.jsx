@@ -25,8 +25,8 @@ const ALERT_STYLES = {
   TIP: {
     label: "Tip",
     container:
-      "border-l-[#15803d] bg-[#eef7f1]/80 text-[#14532d] dark:border-l-emerald-400 dark:bg-emerald-950/30 dark:text-emerald-100",
-    title: "text-[#15803d] dark:text-emerald-300",
+      "border-l-[#15803D] bg-[#eef7f1]/80 text-[#14532d] dark:border-l-[#34d399] dark:bg-[#18281f]/30 dark:text-[#eef7f1]",
+    title: "text-[#15803D] dark:text-[#6ee7b7]",
   },
   IMPORTANT: {
     label: "Important",
@@ -192,7 +192,7 @@ export default function MarkdownRenderer({
         return (
           <h2
             id={headingId}
-            className="mt-7 mb-3 scroll-mt-24 border-b border-[#e5e7eb] pb-2 text-2xl font-semibold tracking-tight text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]"
+            className="mt-7 mb-3 scroll-mt-24 border-b border-[#E0E0E0] pb-2 text-2xl font-semibold tracking-tight text-[#141414] first:mt-0 dark:border-[#2d2d2a] dark:text-[#f5f5f4]"
           >
             {children}
           </h2>
@@ -203,7 +203,7 @@ export default function MarkdownRenderer({
         return (
           <h3
             id={headingId}
-            className="mt-7 mb-3 scroll-mt-24 border-b border-[#e5e7eb] pb-1.5 text-[18px] font-semibold tracking-tight text-[#111827] first:mt-0 dark:border-[#26292e] dark:text-[#f3f4f6]"
+            className="mt-7 mb-3 scroll-mt-24 border-b border-[#E0E0E0] pb-1.5 text-[18px] font-semibold tracking-tight text-[#141414] first:mt-0 dark:border-[#2d2d2a] dark:text-[#f5f5f4]"
           >
             {children}
           </h3>
@@ -214,7 +214,7 @@ export default function MarkdownRenderer({
         return (
           <h4
             id={headingId}
-            className="mt-5 mb-2 scroll-mt-24 text-[15px] font-semibold text-[#111827] first:mt-0 dark:text-[#f3f4f6]"
+            className="mt-5 mb-2 scroll-mt-24 text-[15px] font-semibold text-[#141414] first:mt-0 dark:text-[#f5f5f4]"
           >
             {children}
           </h4>
@@ -225,7 +225,7 @@ export default function MarkdownRenderer({
         return (
           <h5
             id={headingId}
-            className="mt-4 mb-1.5 scroll-mt-24 text-sm font-semibold text-[#111827] dark:text-[#f3f4f6]"
+            className="mt-4 mb-1.5 scroll-mt-24 text-sm font-semibold text-[#141414] dark:text-[#f5f5f4]"
           >
             {children}
           </h5>
@@ -236,7 +236,7 @@ export default function MarkdownRenderer({
         return (
           <h6
             id={headingId}
-            className="mt-4 mb-1.5 scroll-mt-24 text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]"
+            className="mt-4 mb-1.5 scroll-mt-24 text-xs font-semibold text-[#141414] dark:text-[#f5f5f4]"
           >
             {children}
           </h6>
@@ -247,7 +247,7 @@ export default function MarkdownRenderer({
         return (
           <p
             align={alignVal}
-            className={`my-3 text-[14.5px] leading-[1.68] text-[#374151] dark:text-[#d1d5db] ${
+            className={`my-3 text-[14.5px] leading-[1.68] text-[#3f3f3b] dark:text-[#CCCCCC] ${
               alignVal === "center"
                 ? "text-center"
                 : alignVal === "right"
@@ -270,7 +270,7 @@ export default function MarkdownRenderer({
             href={resolved}
             target={isAnchor ? undefined : "_blank"}
             rel={isAnchor ? undefined : "noopener noreferrer"}
-            className="break-words text-[#15803d] underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-emerald-400 dark:focus-visible:outline-emerald-400"
+            className="break-words text-[#15803D] underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#34d399] dark:focus-visible:outline-[#34d399]"
           >
             {children}
             {!isAnchor && resolved && (
@@ -319,12 +319,12 @@ export default function MarkdownRenderer({
         );
       },
       ul: ({ children }) => (
-        <ul className="my-2.5 list-disc space-y-1.5 pl-5 text-[14.5px] leading-[1.65] text-[#374151] dark:text-[#d1d5db]">
+        <ul className="my-2.5 list-disc space-y-1.5 pl-5 text-[14.5px] leading-[1.65] text-[#3f3f3b] dark:text-[#CCCCCC]">
           {children}
         </ul>
       ),
       ol: ({ children }) => (
-        <ol className="my-2.5 list-decimal space-y-1.5 pl-5 text-[14.5px] leading-[1.65] text-[#374151] dark:text-[#d1d5db]">
+        <ol className="my-2.5 list-decimal space-y-1.5 pl-5 text-[14.5px] leading-[1.65] text-[#3f3f3b] dark:text-[#CCCCCC]">
           {children}
         </ol>
       ),
@@ -348,7 +348,7 @@ export default function MarkdownRenderer({
           );
         }
         return (
-          <blockquote className="my-4 border-l-2 border-[#d1d5db] pl-4 text-sm leading-relaxed text-[#6b7280] dark:border-[#374151] dark:text-[#9ca3af]">
+          <blockquote className="my-4 border-l-2 border-[#CCCCCC] pl-4 text-sm leading-relaxed text-[#7C7C7C] dark:border-[#3f3f3b] dark:text-[#a3a39e]">
             {children}
           </blockquote>
         );
@@ -357,7 +357,7 @@ export default function MarkdownRenderer({
         <pre
           tabIndex={0}
           aria-label="Code block, scrollable"
-          className="my-3.5 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] p-4 font-mono text-[12.5px] leading-relaxed text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+          className="my-3.5 overflow-x-auto rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] p-4 font-mono text-[12.5px] leading-relaxed text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
         >
           {children}
         </pre>
@@ -365,43 +365,43 @@ export default function MarkdownRenderer({
       code: ({ className, children }) => {
         if (className) return <code className={className}>{children}</code>;
         return (
-          <code className="rounded border border-[#e5e7eb] bg-[#f4f5f6] px-1.5 py-0.5 font-mono text-[0.85em] text-[#111827] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6]">
+          <code className="rounded border border-[#E0E0E0] bg-[#F3F4FA] px-1.5 py-0.5 font-mono text-[0.85em] text-[#141414] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#f5f5f4]">
             {children}
           </code>
         );
       },
       table: ({ children }) => (
-        <div className="my-4 overflow-x-auto rounded-lg border border-[#e5e7eb] dark:border-[#26292e]">
-          <table className="w-full border-collapse text-left text-[13px] text-[#374151] dark:text-[#d1d5db]">
+        <div className="my-4 overflow-x-auto rounded-lg border border-[#E0E0E0] dark:border-[#2d2d2a]">
+          <table className="w-full border-collapse text-left text-[13px] text-[#3f3f3b] dark:text-[#CCCCCC]">
             {children}
           </table>
         </div>
       ),
       th: ({ children }) => (
-        <th className="border-b border-[#e5e7eb] bg-[#f9fafb] px-3.5 py-2.5 text-xs font-semibold text-[#111827] dark:border-[#26292e] dark:bg-[#111315] dark:text-[#f3f4f6]">
+        <th className="border-b border-[#E0E0E0] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-semibold text-[#141414] dark:border-[#2d2d2a] dark:bg-[#111315] dark:text-[#f5f5f4]">
           {children}
         </th>
       ),
       td: ({ children }) => (
-        <td className="border-t border-[#e5e7eb] px-3.5 py-2.5 align-top leading-relaxed dark:border-[#26292e]">
+        <td className="border-t border-[#E0E0E0] px-3.5 py-2.5 align-top leading-relaxed dark:border-[#2d2d2a]">
           {children}
         </td>
       ),
       details: ({ children, ...props }) => (
         <details
           {...props}
-          className="my-3 rounded-lg border border-[#e5e7eb] bg-[#f9fafb]/60 px-4 py-2.5 dark:border-[#26292e] dark:bg-[#111315]"
+          className="my-3 rounded-lg border border-[#E0E0E0] bg-[#FFFFFF]/60 px-4 py-2.5 dark:border-[#2d2d2a] dark:bg-[#111315]"
         >
           {children}
         </details>
       ),
       summary: ({ children }) => (
-        <summary className="cursor-pointer text-sm font-medium text-[#111827] dark:text-[#f3f4f6]">
+        <summary className="cursor-pointer text-sm font-medium text-[#141414] dark:text-[#f5f5f4]">
           {children}
         </summary>
       ),
       hr: () => (
-        <hr className="my-6 border-[#e5e7eb] dark:border-[#26292e]" />
+        <hr className="my-6 border-[#E0E0E0] dark:border-[#2d2d2a]" />
       ),
     }),
     [owner, repoName, branch]

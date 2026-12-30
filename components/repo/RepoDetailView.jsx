@@ -64,7 +64,7 @@ const SIMILAR_CARD_TINTS = [
 ];
 
 const AREA_TINT_COLORS = {
-  ai: "#15803d",
+  ai: "#15803D",
   dev: "#3178C6",
   media: "#e1815b",
   system: "#6366f1",
@@ -77,7 +77,7 @@ const AREA_TINT_COLORS = {
   games: "#8b5cf6",
   learning: "#ec4899",
   science: "#14b8a6",
-  finance: "#16a34a",
+  finance: "#15803D",
   communication: "#3b82f6",
 };
 
@@ -369,13 +369,13 @@ export default function RepoDetailView({
   if (loading && !repo && !notFoundInCatalog) {
     return (
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-8 focus:outline-none">
-        <div className="mb-6 h-4 w-64 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
+        <div className="mb-6 h-4 w-64 rounded bg-[#E0E0E0] dark:bg-[#2d2d2a]" />
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-14">
           <div className="space-y-6">
-            <div className="h-44 rounded-xl bg-[#ffffff] dark:bg-[#17191b]" />
-            <div className="h-64 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+            <div className="h-44 rounded-lg bg-[#ffffff] dark:bg-[#1a1a19]" />
+            <div className="h-64 rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
           </div>
-          <div className="h-72 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+          <div className="h-72 rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
         </div>
       </main>
     );
@@ -384,10 +384,10 @@ export default function RepoDetailView({
   if (!repo || !structured || !vitals) {
     return (
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-12 text-center focus:outline-none">
-        <h1 className="text-lg font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        <h1 className="text-lg font-semibold text-[#141414] dark:text-[#f5f5f4]">
           Repository not found
         </h1>
-        <p className="mt-1 text-xs text-[#6b7280] dark:text-[#9ca3af]">
+        <p className="mt-1 text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
           The requested repository could not be resolved
         </p>
         <Link
@@ -513,15 +513,15 @@ export default function RepoDetailView({
                 ownerId={repo.ownerId}
                 size={72}
                 eager
-                className="rounded-2xl border border-[#e5e7eb] dark:border-[#26292e]"
+                className="rounded-lg border border-[#E0E0E0] dark:border-[#2d2d2a]"
               />
               <div className="min-w-0 flex-1 pt-0.5">
-                <h1 className="break-words text-3xl font-semibold leading-tight tracking-tight text-[#111827] sm:text-4xl dark:text-[#f3f4f6]">
+                <h1 className="break-words text-3xl font-semibold leading-tight tracking-tight text-[#141414] sm:text-4xl dark:text-[#f5f5f4]">
                   {structured.header.name}
                 </h1>
 
                 {structured.header.alternativeTo.length > 0 ? (
-                  <p className="mt-1.5 text-base font-medium leading-7 text-[#4b5563] dark:text-[#9ca3af]">
+                  <p className="mt-1.5 text-base font-medium leading-7 text-[#4C4C4C] dark:text-[#a3a39e]">
                     Open source alternative to{" "}
                     {structured.header.alternativeTo.map((product, idx) => (
                       <Fragment key={product}>
@@ -531,7 +531,7 @@ export default function RepoDetailView({
                             : ", ")}
                         <Link
                           href={getAlternativePath(product)}
-                          className="border-b border-[#d1d5db] text-[#111827] transition-colors hover:border-[#15803d] hover:text-[#15803d] dark:border-[#4b5563] dark:text-[#f3f4f6] dark:hover:border-emerald-400 dark:hover:text-emerald-400"
+                          className="border-b border-[#CCCCCC] text-[#141414] transition-colors hover:border-[#15803D] hover:text-[#15803D] dark:border-[#4C4C4C] dark:text-[#f5f5f4] dark:hover:border-[#34d399] dark:hover:text-[#34d399]"
                         >
                           {product}
                         </Link>
@@ -539,7 +539,7 @@ export default function RepoDetailView({
                     ))}
                   </p>
                 ) : (
-                  <p className="mt-1.5 font-mono text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                  <p className="mt-1.5 font-mono text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
                     {repo.repo}
                   </p>
                 )}
@@ -547,7 +547,7 @@ export default function RepoDetailView({
             </div>
 
             {/* Short Description */}
-            <p className="mt-4 max-w-[65ch] text-[15px] leading-6 text-[#111827] dark:text-[#e5e7eb]">
+            <p className="mt-4 max-w-[65ch] text-[15px] leading-6 text-[#141414] dark:text-[#E0E0E0]">
               {structured.header.tagline}
             </p>
 
@@ -555,19 +555,19 @@ export default function RepoDetailView({
             <div
               role="group"
               aria-label="Project facts"
-              className="mt-4 border-y border-[#e5e7eb] dark:border-[#26292e]"
+              className="mt-4 border-y border-[#E0E0E0] dark:border-[#2d2d2a]"
             >
               <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-4 sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-x-8">
                 <div className="flex min-w-0 flex-col gap-1">
-                  <dt className="text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+                  <dt className="text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
                     Stars
                   </dt>
                   <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono tabular-nums">
-                    <span className="text-base font-medium leading-6 text-[#111827] dark:text-[#f3f4f6]">
+                    <span className="text-base font-medium leading-6 text-[#141414] dark:text-[#f5f5f4]">
                       {formatCompactNumber(repo.stars)}
                     </span>
                     {hasStarDelta && (
-                      <span className="text-xs font-medium leading-4 text-[#15803d] dark:text-emerald-400">
+                      <span className="text-xs font-medium leading-4 text-[#15803D] dark:text-[#34d399]">
                         {starDeltaLabel}
                       </span>
                     )}
@@ -576,11 +576,11 @@ export default function RepoDetailView({
 
                 {repo.rank && (
                   <div className="flex min-w-0 flex-col gap-1">
-                    <dt className="text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+                    <dt className="text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
                       Global rank
                     </dt>
                     <dd className="flex items-center gap-2 font-mono tabular-nums">
-                      <span className="text-base font-medium leading-6 text-[#111827] dark:text-[#f3f4f6]">
+                      <span className="text-base font-medium leading-6 text-[#141414] dark:text-[#f5f5f4]">
                         #{repo.rank}
                       </span>
                       {hasRankDelta && <RankDeltaBadge delta={repo.rankDelta} />}
@@ -590,10 +590,10 @@ export default function RepoDetailView({
 
                 {repo.language && (
                   <div className="flex min-w-0 flex-col gap-1">
-                    <dt className="text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+                    <dt className="text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
                       Language
                     </dt>
-                    <dd className="flex h-6 items-center gap-2 text-sm font-medium leading-6 text-[#111827] dark:text-[#f3f4f6]">
+                    <dd className="flex h-6 items-center gap-2 text-sm font-medium leading-6 text-[#141414] dark:text-[#f5f5f4]">
                       <span
                         aria-hidden="true"
                         className="h-2 w-2 shrink-0 rounded-full"
@@ -605,16 +605,16 @@ export default function RepoDetailView({
                 )}
 
                 <div className="flex min-w-0 flex-col gap-1">
-                  <dt className="text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
+                  <dt className="text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
                     License
                   </dt>
-                  <dd className="truncate text-sm font-medium leading-6 text-[#111827] dark:text-[#f3f4f6]">
+                  <dd className="truncate text-sm font-medium leading-6 text-[#141414] dark:text-[#f5f5f4]">
                     {repo.license || "No license"}
                   </dd>
                 </div>
               </dl>
 
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#e5e7eb] py-3 text-xs leading-4 text-[#4b5563] dark:border-[#26292e] dark:text-[#9ca3af]">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#E0E0E0] py-3 text-xs leading-4 text-[#4C4C4C] dark:border-[#2d2d2a] dark:text-[#a3a39e]">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="inline-flex items-center gap-2">
                     <span
@@ -624,7 +624,7 @@ export default function RepoDetailView({
                     <span
                       className={
                         activity.level === "active"
-                          ? "font-medium text-[#111827] dark:text-[#e5e7eb]"
+                          ? "font-medium text-[#141414] dark:text-[#E0E0E0]"
                           : ""
                       }
                     >
@@ -636,7 +636,7 @@ export default function RepoDetailView({
                     <>
                       <span
                         aria-hidden="true"
-                        className="text-[#d1d5db] dark:text-[#374151]"
+                        className="text-[#CCCCCC] dark:text-[#3f3f3b]"
                       >
                         ·
                       </span>
@@ -648,7 +648,7 @@ export default function RepoDetailView({
                 </div>
 
                 {verifiedLabel && (
-                  <span className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]">
+                  <span className="font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]">
                     Last verified {verifiedLabel}
                   </span>
                 )}
@@ -662,7 +662,7 @@ export default function RepoDetailView({
                   href={structured.header.websiteUrl}
                   target="_blank"
                   rel="nofollow noopener noreferrer"
-                  className="order-1 inline-flex h-11 min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-gradient-to-b from-[#16a34a] to-[#15803d] px-5 text-sm font-medium whitespace-nowrap text-white shadow-[0_0_0_1px_#166534] transition-[transform,background-color,border-color,color,box-shadow,filter] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-px hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] disabled:pointer-events-none disabled:opacity-50 sm:w-auto sm:px-8 dark:from-emerald-400 dark:to-emerald-500 dark:text-[#09120c] dark:shadow-[0_0_0_1px_#059669] dark:focus-visible:outline-emerald-400 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+                  className="order-1 inline-flex h-11 min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-gradient-to-b from-[#15803D] to-[#15803D] px-5 text-sm font-medium whitespace-nowrap text-white shadow-[0_0_0_1px_#166534] transition-[transform,background-color,border-color,color,box-shadow,filter] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-px hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] disabled:pointer-events-none disabled:opacity-50 sm:w-auto sm:px-8 dark:from-[#34d399] dark:to-[#34d399] dark:text-[#09120c] dark:shadow-[0_0_0_1px_#059669] dark:focus-visible:outline-[#34d399] [&_svg]:pointer-events-none [&_svg]:shrink-0"
                 >
                   <GlobeIcon size={16} />
                   <span>
@@ -696,7 +696,7 @@ export default function RepoDetailView({
                 <span
                   className={`ml-1.5 inline-flex h-full items-center gap-1 border-l pl-2.5 font-mono text-xs tabular-nums ${
                     structured.header.websiteUrl
-                      ? "border-[#e5e7eb] text-[#374151] dark:border-[#26292e] dark:text-[#d1d5db]"
+                      ? "border-[#E0E0E0] text-[#3f3f3b] dark:border-[#2d2d2a] dark:text-[#CCCCCC]"
                       : "border-white/25 dark:border-[#09120c]/25"
                   }`}
                 >
@@ -753,13 +753,13 @@ export default function RepoDetailView({
             <div className="min-w-0 empty:hidden max-lg:order-4">
               <aside
                 aria-label="TL;DR"
-                className="max-w-[68ch] border-l-2 border-l-[#15803d] py-1 pl-5 dark:border-l-emerald-500"
+                className="max-w-[68ch] border-l-2 border-l-[#15803D] py-1 pl-5 dark:border-l-[#34d399]"
               >
-                <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#15803d] dark:text-emerald-400">
+                <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#15803D] dark:text-[#34d399]">
                   <MessageCircleIcon size={14} className="h-3.5 w-3.5" />
                   <span>TL;DR</span>
                 </div>
-                <p className="max-w-none text-[15px] leading-7 text-[#111827] dark:text-[#f3f4f6]">
+                <p className="max-w-none text-[15px] leading-7 text-[#141414] dark:text-[#f5f5f4]">
                   {editorialTldr.leadName ? (
                     <>
                       <strong className="font-semibold">
@@ -798,13 +798,13 @@ export default function RepoDetailView({
               <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id="readme-heading"
-                  className="text-base font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]"
+                  className="text-base font-semibold tracking-tight text-[#141414] dark:text-[#f5f5f4]"
                 >
                   README
                 </h2>
                 {readmeState.repo === repo.repo &&
                   readmeState.status === "loaded" && (
-                    <span className="rounded border border-[#e5e7eb] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] font-normal text-[#6b7280] dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#9ca3af]">
+                    <span className="rounded border border-[#E0E0E0] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] font-normal text-[#7C7C7C] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:text-[#a3a39e]">
                       README.md · {readmeState.branch}
                     </span>
                   )}
@@ -813,7 +813,7 @@ export default function RepoDetailView({
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#4b5563] transition-colors hover:bg-[#e5e7eb]/50 hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#4C4C4C] transition-colors hover:bg-[#E0E0E0]/50 hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#a3a39e] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
               >
                 <span>
                   View on GitHub
@@ -825,24 +825,24 @@ export default function RepoDetailView({
               </a>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] px-5 py-6 sm:px-7 sm:py-7 dark:border-[#26292e] dark:bg-[#17191b]">
+            <div className="overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] px-5 py-6 sm:px-7 sm:py-7 dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
               {isReadmeLoading ? (
                 <div className="space-y-3 py-2">
-                  <div className="mx-auto h-10 w-44 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                  <div className="mx-auto h-3.5 w-2/3 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                  <div className="h-3.5 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                  <div className="h-3.5 w-5/6 animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
-                  <div className="h-24 w-full animate-pulse rounded bg-[#f4f5f6] dark:bg-[#26292e]" />
+                  <div className="mx-auto h-10 w-44 animate-pulse rounded bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
+                  <div className="mx-auto h-3.5 w-2/3 animate-pulse rounded bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
+                  <div className="h-3.5 w-full animate-pulse rounded bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
+                  <div className="h-3.5 w-5/6 animate-pulse rounded bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
+                  <div className="h-24 w-full animate-pulse rounded bg-[#F3F4FA] dark:bg-[#2d2d2a]" />
                 </div>
               ) : readmeState.status === "error" ? (
-                <div className="flex flex-wrap items-center gap-3 text-sm text-[#6b7280] dark:text-[#9ca3af]">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-[#7C7C7C] dark:text-[#a3a39e]">
                   <p>
                     {readmeState.error}.{" "}
                     <a
                       href={githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#15803d] underline dark:text-emerald-400"
+                      className="text-[#15803D] underline dark:text-[#34d399]"
                     >
                       View on GitHub <span aria-hidden="true">↗</span>
                       <span className="sr-only"> (opens in a new tab)</span>
@@ -914,54 +914,54 @@ export default function RepoDetailView({
                   href={`${githubUrl}/archive/HEAD.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#3f3f3b] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] dark:text-[#CCCCCC] dark:hover:bg-white/[0.05] dark:hover:text-[#f5f5f4]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <DownloadIcon
                       size={15}
-                      className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
+                      className="text-[#7C7C7C] transition-colors group-hover:text-[#141414] dark:text-[#a3a39e] dark:group-hover:text-[#f5f5f4]"
                     />
                     <span className="truncate">Download ZIP<span className="sr-only"> (opens in a new tab)</span></span>
                   </span>
                   <ArrowUpRightIcon
                     size={14}
-                    className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
+                    className="text-[#a3a39e] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4C4C4C] dark:text-[#7C7C7C] dark:group-hover:text-[#CCCCCC]"
                   />
                 </a>
                 <a
                   href={`${githubUrl}/releases`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#3f3f3b] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] dark:text-[#CCCCCC] dark:hover:bg-white/[0.05] dark:hover:text-[#f5f5f4]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <TagIcon
                       size={15}
-                      className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
+                      className="text-[#7C7C7C] transition-colors group-hover:text-[#141414] dark:text-[#a3a39e] dark:group-hover:text-[#f5f5f4]"
                     />
                     <span className="truncate">Releases<span className="sr-only"> (opens in a new tab)</span></span>
                   </span>
                   <ArrowUpRightIcon
                     size={14}
-                    className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
+                    className="text-[#a3a39e] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4C4C4C] dark:text-[#7C7C7C] dark:group-hover:text-[#CCCCCC]"
                   />
                 </a>
                 <a
                   href={`${githubUrl}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#3f3f3b] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] dark:text-[#CCCCCC] dark:hover:bg-white/[0.05] dark:hover:text-[#f5f5f4]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <CircleDotIcon
                       size={15}
-                      className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
+                      className="text-[#7C7C7C] transition-colors group-hover:text-[#141414] dark:text-[#a3a39e] dark:group-hover:text-[#f5f5f4]"
                     />
                     <span className="truncate">Good first issues<span className="sr-only"> (opens in a new tab)</span></span>
                   </span>
                   <ArrowUpRightIcon
                     size={14}
-                    className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
+                    className="text-[#a3a39e] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4C4C4C] dark:text-[#7C7C7C] dark:group-hover:text-[#CCCCCC]"
                   />
                 </a>
                 <span role="status" aria-live="polite" className="sr-only">
@@ -970,22 +970,22 @@ export default function RepoDetailView({
                 <button
                   type="button"
                   onClick={() => handleCopyText("badge", badgeSnippet)}
-                  className={`group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 ${
+                  className={`group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] ${
                     copiedKey === "badge"
-                      ? "bg-[#eef7f1] text-[#15803d] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-[#1f3327]"
-                      : "text-[#374151] hover:bg-black/[0.04] hover:text-[#111827] dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
+                      ? "bg-[#eef7f1] text-[#15803D] hover:bg-[#e2f2e7] dark:bg-[#18281f] dark:text-[#34d399] dark:hover:bg-[#1f3327]"
+                      : "text-[#3f3f3b] hover:bg-black/[0.04] hover:text-[#141414] dark:text-[#CCCCCC] dark:hover:bg-white/[0.05] dark:hover:text-[#f5f5f4]"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {copiedKey === "badge" ? (
                       <CheckIcon
                         size={15}
-                        className="text-[#15803d] dark:text-emerald-400"
+                        className="text-[#15803D] dark:text-[#34d399]"
                       />
                     ) : (
                       <CopyIcon
                         size={15}
-                        className="text-[#6b7280] transition-colors group-hover:text-[#111827] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]"
+                        className="text-[#7C7C7C] transition-colors group-hover:text-[#141414] dark:text-[#a3a39e] dark:group-hover:text-[#f5f5f4]"
                       />
                     )}
                     <span className="truncate">
@@ -1009,7 +1009,7 @@ export default function RepoDetailView({
                 <div className="type-eyebrow inline-flex items-center gap-2">
                   <SwapIcon
                     size={14}
-                    className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
+                    className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]"
                   />
                   <span>Replaces</span>
                 </div>
@@ -1018,7 +1018,7 @@ export default function RepoDetailView({
                     <Link
                       key={product}
                       href={getAlternativePath(product)}
-                      className="rounded-md border border-[#15803d]/20 bg-[#eef7f1] px-2.5 py-1.5 text-[13px] font-medium leading-none text-[#15803d] transition-colors hover:bg-[#dcfce7] dark:border-emerald-800/60 dark:bg-[#18281f] dark:text-emerald-400 dark:hover:bg-emerald-950"
+                      className="rounded-full border border-[#ccebd6] bg-[#eef7f1] px-2.5 py-1.5 text-[13px] font-medium leading-none text-[#15803D] transition-colors hover:bg-[#e2f2e7] dark:border-[#233329]/70 dark:bg-[#18281f] dark:text-[#34d399] dark:hover:bg-[#1f3327]"
                     >
                       {product}
                     </Link>
@@ -1038,7 +1038,7 @@ export default function RepoDetailView({
                     <Link
                       key={topic}
                       href={`/?q=${encodeURIComponent(topic)}`}
-                      className="type-meta max-w-full truncate rounded-md border border-black/[0.07] bg-white/75 px-2.5 py-1.5 text-[#4b5563] transition-colors hover:border-black/[0.15] hover:bg-white hover:text-[#111827] dark:border-white/[0.08] dark:bg-[#0f1112]/60 dark:text-[#9ca3af] dark:hover:border-white/[0.18] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
+                      className="type-meta max-w-full truncate rounded-md border border-black/[0.07] bg-white/75 px-2.5 py-1.5 text-[#4C4C4C] transition-colors hover:border-black/[0.15] hover:bg-white hover:text-[#141414] dark:border-white/[0.08] dark:bg-[#121211]/60 dark:text-[#a3a39e] dark:hover:border-white/[0.18] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4]"
                     >
                       {topic}
                     </Link>
@@ -1057,7 +1057,7 @@ export default function RepoDetailView({
                   href={`https://hn.algolia.com/?q=${encodeURIComponent(repo.repo)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#3f3f3b] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] dark:text-[#CCCCCC] dark:hover:bg-white/[0.05] dark:hover:text-[#f5f5f4]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <HackerNewsIcon size={16} />
@@ -1065,14 +1065,14 @@ export default function RepoDetailView({
                   </span>
                   <ArrowUpRightIcon
                     size={14}
-                    className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
+                    className="text-[#a3a39e] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4C4C4C] dark:text-[#7C7C7C] dark:group-hover:text-[#CCCCCC]"
                   />
                 </a>
                 <a
                   href={`https://www.reddit.com/search/?q=${encodeURIComponent(repo.repo)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#374151] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400 dark:text-[#d1d5db] dark:hover:bg-white/[0.05] dark:hover:text-[#f3f4f6]"
+                  className="group flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-sm font-medium text-[#3f3f3b] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399] dark:text-[#CCCCCC] dark:hover:bg-white/[0.05] dark:hover:text-[#f5f5f4]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <RedditIcon size={16} />
@@ -1080,7 +1080,7 @@ export default function RepoDetailView({
                   </span>
                   <ArrowUpRightIcon
                     size={14}
-                    className="text-[#9ca3af] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4b5563] dark:text-[#6b7280] dark:group-hover:text-[#d1d5db]"
+                    className="text-[#a3a39e] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#4C4C4C] dark:text-[#7C7C7C] dark:group-hover:text-[#CCCCCC]"
                   />
                 </a>
               </div>
@@ -1096,17 +1096,17 @@ export default function RepoDetailView({
       {(alternativeCards.length > 0 ||
         similarTools.length > 0 ||
         categoryCards.length > 0) && (
-        <div className="mt-12 space-y-10 border-t border-[#e5e7eb] pt-10 dark:border-[#26292e]">
+        <div className="mt-12 space-y-10 border-t border-[#E0E0E0] pt-10 dark:border-[#2d2d2a]">
           {alternativeCards.length > 0 && primaryAlternativeEntry && (
             <section
               id="alternatives"
               className="group/section relative scroll-mt-24"
               aria-labelledby="alternatives-heading"
             >
-              <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#4b5563] dark:text-[#9ca3af]">
+              <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#4C4C4C] dark:text-[#a3a39e]">
                 <SwapIcon
                   size={14}
-                  className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
+                  className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]"
                 />
                 <span>alternatives</span>
               </div>
@@ -1114,12 +1114,12 @@ export default function RepoDetailView({
               <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
                 <h2
                   id="alternatives-heading"
-                  className="max-w-3xl text-2xl font-semibold leading-tight text-[#111827] sm:text-[25px] dark:text-[#f3f4f6]"
+                  className="max-w-3xl text-2xl font-semibold leading-tight text-[#141414] sm:text-[25px] dark:text-[#f5f5f4]"
                 >
                   Other ways to replace {primaryAlternativeEntry.name}
                   <a
                     href="#alternatives"
-                    className="ml-2 rounded px-0.5 font-mono text-base font-normal text-[#4b5563] opacity-0 transition-opacity duration-200 hover:text-[#15803d] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] group-hover/section:opacity-100 dark:text-[#9ca3af] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400"
+                    className="ml-2 rounded px-0.5 font-mono text-base font-normal text-[#4C4C4C] opacity-0 transition-opacity duration-200 hover:text-[#15803D] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] group-hover/section:opacity-100 dark:text-[#a3a39e] dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]"
                     aria-label={`Link to Other ways to replace ${primaryAlternativeEntry.name}`}
                   >
                     <span aria-hidden="true">#</span>
@@ -1127,7 +1127,7 @@ export default function RepoDetailView({
                 </h2>
                 <Link
                   href={getAlternativePath(primaryAlternativeEntry.name)}
-                  className="text-xs font-medium text-[#15803d] hover:underline dark:text-emerald-400"
+                  className="text-xs font-medium text-[#15803D] hover:underline dark:text-[#34d399]"
                 >
                   All {primaryAlternativeEntry.count}{" "}
                   {primaryAlternativeEntry.name} alternatives →
@@ -1155,21 +1155,21 @@ export default function RepoDetailView({
               className="group/section relative scroll-mt-24"
               aria-labelledby="similar-heading"
             >
-              <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#4b5563] dark:text-[#9ca3af]">
+              <div className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#4C4C4C] dark:text-[#a3a39e]">
                 <EyeIcon
                   size={14}
-                  className="h-3.5 w-3.5 text-[#4b5563] dark:text-[#9ca3af]"
+                  className="h-3.5 w-3.5 text-[#4C4C4C] dark:text-[#a3a39e]"
                 />
                 <span>also worth a look</span>
               </div>
               <h2
                 id="similar-heading"
-                className="mb-5 max-w-3xl text-2xl font-semibold leading-tight text-[#111827] sm:text-[25px] dark:text-[#f3f4f6]"
+                className="mb-5 max-w-3xl text-2xl font-semibold leading-tight text-[#141414] sm:text-[25px] dark:text-[#f5f5f4]"
               >
                 Similar open-source tools
                 <a
                   href="#similar"
-                  className="ml-2 rounded px-0.5 font-mono text-base font-normal text-[#4b5563] opacity-0 transition-opacity duration-200 hover:text-[#15803d] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] group-hover/section:opacity-100 dark:text-[#9ca3af] dark:hover:text-emerald-400 dark:focus-visible:outline-emerald-400"
+                  className="ml-2 rounded px-0.5 font-mono text-base font-normal text-[#4C4C4C] opacity-0 transition-opacity duration-200 hover:text-[#15803D] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] group-hover/section:opacity-100 dark:text-[#a3a39e] dark:hover:text-[#34d399] dark:focus-visible:outline-[#34d399]"
                   aria-label="Link to Similar open-source tools"
                 >
                   <span aria-hidden="true">#</span>
@@ -1203,7 +1203,7 @@ export default function RepoDetailView({
 
           {categoryCards.length > 0 && (
             <section className="min-w-0">
-              <h2 className="mb-4 text-xl font-semibold tracking-tight text-[#111827] dark:text-[#f3f4f6]">
+              <h2 className="mb-4 text-xl font-semibold tracking-tight text-[#141414] dark:text-[#f5f5f4]">
                 Explore by area
               </h2>
 
@@ -1237,15 +1237,15 @@ export default function RepoDetailView({
                             />
                           ))}
                         </span>
-                        <span className="font-mono text-[12.5px] font-medium tabular-nums text-[#6b7280] dark:text-[#9ca3af]">
+                        <span className="font-mono text-[12.5px] font-medium tabular-nums text-[#7C7C7C] dark:text-[#a3a39e]">
                           {areaCard.count.toLocaleString()}
                         </span>
                       </span>
-                      <h3 className="mt-4 truncate text-[15.5px] font-semibold leading-[1.3] tracking-[-0.01em] text-[#111827] dark:text-[#f3f4f6]">
+                      <h3 className="mt-4 truncate text-[15.5px] font-semibold leading-[1.3] tracking-[-0.01em] text-[#141414] dark:text-[#f5f5f4]">
                         {areaCard.label}
                       </h3>
                       {areaCard.sampleNames.length > 0 && (
-                        <span className="mt-[3px] truncate text-[13px] text-[#6b7280] dark:text-[#9ca3af]">
+                        <span className="mt-[3px] truncate text-[13px] text-[#7C7C7C] dark:text-[#a3a39e]">
                           {areaCard.sampleNames.join(", ")}
                         </span>
                       )}

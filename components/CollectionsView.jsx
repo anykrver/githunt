@@ -83,18 +83,18 @@ export default function CollectionsView({
         />
 
         {/* Collection Header */}
-        <header className="mb-6 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
-          <div className="flex items-center gap-2 text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
-            <LayersIcon size={14} className="text-[#15803d] dark:text-emerald-400" />
+        <header className="mb-6 border-b border-[#E0E0E0] pb-5 dark:border-[#2d2d2a]">
+          <div className="flex items-center gap-2 text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
+            <LayersIcon size={14} className="text-[#15803D] dark:text-[#34d399]" />
             <span>Open-source stack</span>
           </div>
-          <h1 className="mt-2 text-2xl font-semibold leading-8 tracking-tight text-[#111827] sm:text-3xl sm:leading-9 dark:text-[#f3f4f6]">
+          <h1 className="mt-2 text-2xl font-semibold leading-8 tracking-tight text-[#141414] sm:text-3xl sm:leading-9 dark:text-[#f5f5f4]">
             {activeCollection.title}
           </h1>
-          <p className="mt-2 max-w-[65ch] text-[15px] leading-6 text-[#4b5563] dark:text-[#9ca3af]">
+          <p className="mt-2 max-w-[65ch] text-[15px] leading-6 text-[#4C4C4C] dark:text-[#a3a39e]">
             {activeCollection.intro}
           </p>
-          <p className="mt-3 font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]">
+          <p className="mt-3 font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]">
             {activeCollection.picks.length} tools · replaces{" "}
             {uniqueReplaced.size} paid products
           </p>
@@ -103,7 +103,7 @@ export default function CollectionsView({
         {/* Single grouped hairline card for the stack */}
         <section
           aria-label={`${activeCollection.title} tools`}
-          className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] divide-y divide-[#e5e7eb] dark:border-[#26292e] dark:bg-[#17191b] dark:divide-[#26292e]"
+          className="overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] divide-y divide-[#E0E0E0] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:divide-[#2d2d2a]"
         >
           {activeCollection.picks.map((pick) => {
             const { owner, name } = splitRepoName(pick.repo.repo);
@@ -113,7 +113,7 @@ export default function CollectionsView({
             return (
               <div
                 key={`${activeCollection.id}:${pick.need}`}
-                className="group flex flex-col gap-3 p-5 transition-colors hover:bg-[#f9fafb] sm:flex-row sm:items-center sm:justify-between dark:hover:bg-[#1c1f23]"
+                className="group flex flex-col gap-3 p-5 transition-colors hover:bg-[#FFFFFF] sm:flex-row sm:items-center sm:justify-between dark:hover:bg-[#222220]"
               >
                 <div className="flex min-w-0 flex-1 items-start gap-3.5">
                   <Link
@@ -130,22 +130,22 @@ export default function CollectionsView({
                   </Link>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs leading-4">
-                      <span className="font-medium text-[#15803d] dark:text-emerald-400">
+                      <span className="font-medium text-[#15803D] dark:text-[#34d399]">
                         {pick.need}
                       </span>
                       {primaryProduct && (
                         <>
                           <span
                             aria-hidden="true"
-                            className="text-[#d1d5db] dark:text-[#374151]"
+                            className="text-[#CCCCCC] dark:text-[#3f3f3b]"
                           >
                             ·
                           </span>
-                          <span className="text-[#4b5563] dark:text-[#9ca3af]">
+                          <span className="text-[#4C4C4C] dark:text-[#a3a39e]">
                             Instead of{" "}
                             <Link
                               href={getAlternativePath(primaryProduct)}
-                              className="underline decoration-[#d1d5db] underline-offset-2 transition-colors hover:text-[#111827] hover:decoration-[#111827] dark:decoration-[#374151] dark:hover:text-[#f3f4f6] dark:hover:decoration-[#f3f4f6]"
+                              className="underline decoration-[#CCCCCC] underline-offset-2 transition-colors hover:text-[#141414] hover:decoration-[#141414] dark:decoration-[#3f3f3b] dark:hover:text-[#f5f5f4] dark:hover:decoration-[#f5f5f4]"
                             >
                               {pick.products.slice(0, 2).join(", ")}
                             </Link>
@@ -157,23 +157,23 @@ export default function CollectionsView({
                     <div className="mt-1 flex min-w-0 items-baseline gap-2">
                       <Link
                         href={getRepoPath(pick.repo.repo)}
-                        className="truncate text-[15px] font-semibold leading-6 text-[#111827] transition-colors group-hover:text-[#15803d] dark:text-[#f3f4f6] dark:group-hover:text-emerald-400"
+                        className="truncate text-[15px] font-semibold leading-6 text-[#141414] transition-colors group-hover:text-[#15803D] dark:text-[#f5f5f4] dark:group-hover:text-[#34d399]"
                       >
                         {name}
                       </Link>
-                      <span className="shrink-0 font-mono text-xs text-[#4b5563] dark:text-[#9ca3af]">
+                      <span className="shrink-0 font-mono text-xs text-[#4C4C4C] dark:text-[#a3a39e]">
                         {owner}
                       </span>
                     </div>
 
-                    <p className="mt-1 line-clamp-2 max-w-[65ch] text-[13px] leading-5 text-[#4b5563] dark:text-[#9ca3af]">
+                    <p className="mt-1 line-clamp-2 max-w-[65ch] text-[13px] leading-5 text-[#4C4C4C] dark:text-[#a3a39e]">
                       {pick.repo.line || pick.repo.description}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex shrink-0 items-center justify-between gap-4 pl-[54px] font-mono text-xs tabular-nums sm:justify-end sm:pl-0">
-                  <div className="flex items-center gap-3 text-[#4b5563] dark:text-[#9ca3af]">
+                  <div className="flex items-center gap-3 text-[#4C4C4C] dark:text-[#a3a39e]">
                     {pick.repo.language && (
                       <span className="inline-flex items-center gap-1.5">
                         <span
@@ -186,11 +186,11 @@ export default function CollectionsView({
                         <span className="font-sans">{pick.repo.language}</span>
                       </span>
                     )}
-                    <span className="font-medium text-[#111827] dark:text-[#f3f4f6]">
+                    <span className="font-medium text-[#141414] dark:text-[#f5f5f4]">
                       {formatCompactNumber(pick.repo.stars)}
                     </span>
                     {starsToday > 0 && (
-                      <span className="font-medium text-[#15803d] dark:text-emerald-400">
+                      <span className="font-medium text-[#15803D] dark:text-[#34d399]">
                         +{formatNumber(starsToday)}
                       </span>
                     )}
@@ -199,7 +199,7 @@ export default function CollectionsView({
                   <Link
                     href={getRepoPath(pick.repo.repo)}
                     aria-label={`Open ${pick.repo.repo}`}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#4b5563] transition-colors hover:bg-[#e5e7eb]/60 hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#26292e] dark:hover:text-[#f3f4f6]"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#4C4C4C] transition-colors hover:bg-[#E0E0E0]/60 hover:text-[#141414] dark:text-[#a3a39e] dark:hover:bg-[#2d2d2a] dark:hover:text-[#f5f5f4]"
                   >
                     <ArrowRightIcon size={14} />
                   </Link>
@@ -212,7 +212,7 @@ export default function CollectionsView({
         <div className="mt-6">
           <Link
             href="/collections"
-            className="text-xs font-medium text-[#4b5563] transition-colors hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+            className="text-xs font-medium text-[#4C4C4C] transition-colors hover:text-[#141414] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4]"
           >
             ← Browse all {collections.length} collections
           </Link>
@@ -236,16 +236,16 @@ export default function CollectionsView({
       </div>
 
       {/* Header */}
-      <header className="mb-6 border-b border-[#e5e7eb] pb-5 dark:border-[#26292e]">
+      <header className="mb-6 border-b border-[#E0E0E0] pb-5 dark:border-[#2d2d2a]">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs leading-4 text-[#4b5563] dark:text-[#9ca3af]">
-            <LayersIcon size={14} className="text-[#15803d] dark:text-emerald-400" />
+          <div className="flex items-center gap-2 text-xs leading-4 text-[#4C4C4C] dark:text-[#a3a39e]">
+            <LayersIcon size={14} className="text-[#15803D] dark:text-[#34d399]" />
             <span>Curated stacks</span>
           </div>
-          <h1 className="mt-2 text-2xl font-semibold leading-8 tracking-tight text-[#111827] sm:text-3xl sm:leading-9 dark:text-[#f3f4f6]">
+          <h1 className="mt-2 text-2xl font-semibold leading-8 tracking-tight text-[#141414] sm:text-3xl sm:leading-9 dark:text-[#f5f5f4]">
             Collections
           </h1>
-          <p className="mt-2 max-w-[65ch] text-[15px] leading-6 text-[#4b5563] dark:text-[#9ca3af]">
+          <p className="mt-2 max-w-[65ch] text-[15px] leading-6 text-[#4C4C4C] dark:text-[#a3a39e]">
             The open-source stack for {collections.length} kinds of work. Each
             need maps to the top-ranked alternative in the catalog.
           </p>
@@ -256,7 +256,7 @@ export default function CollectionsView({
       {normalizedCol && normalizedCol !== "all" && !activeCollection && (
         <div
           role="status"
-          className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+          className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
         >
           <span>
             No collection found for{" "}
@@ -283,7 +283,7 @@ export default function CollectionsView({
         <span
           role="status"
           aria-live="polite"
-          className="font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]"
+          className="font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]"
         >
           {filteredCollections.length} of {collections.length} collections
         </span>
@@ -291,8 +291,8 @@ export default function CollectionsView({
 
       {/* 2-column collections grid */}
       {filteredCollections.length === 0 ? (
-        <div className="rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-8 text-center dark:border-[#26292e] dark:bg-[#17191b]">
-          <p className="text-sm font-medium text-[#111827] dark:text-[#f3f4f6]">
+        <div className="rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-8 text-center dark:border-[#2d2d2a] dark:bg-[#1a1a19]">
+          <p className="text-sm font-medium text-[#141414] dark:text-[#f5f5f4]">
             No collections match &ldquo;{query}&rdquo;
           </p>
           <button
@@ -316,18 +316,18 @@ export default function CollectionsView({
               <Link
                 key={col.id}
                 href={`/collections?col=${encodeURIComponent(col.id)}`}
-                className="group flex h-full flex-col justify-between rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-5 transition-colors hover:border-[#d1d5db] hover:bg-[#f9fafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#17191b] dark:hover:border-[#374151] dark:hover:bg-[#1c1f23] dark:focus-visible:outline-emerald-400"
+                className="group flex h-full flex-col justify-between rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-5 transition-colors hover:border-[#CCCCCC] hover:bg-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220] dark:focus-visible:outline-[#34d399]"
               >
                 <div>
-                  <h2 className="text-[15px] font-semibold leading-6 tracking-normal text-[#111827] transition-colors group-hover:text-[#15803d] dark:text-[#f3f4f6] dark:group-hover:text-emerald-400">
+                  <h2 className="text-[15px] font-semibold leading-6 tracking-normal text-[#141414] transition-colors group-hover:text-[#15803D] dark:text-[#f5f5f4] dark:group-hover:text-[#34d399]">
                     {col.title}
                   </h2>
-                  <p className="mt-1.5 text-[13px] leading-5 text-[#4b5563] dark:text-[#9ca3af]">
+                  <p className="mt-1.5 text-[13px] leading-5 text-[#4C4C4C] dark:text-[#a3a39e]">
                     {col.intro}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#e5e7eb] pt-3 dark:border-[#26292e]">
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#E0E0E0] pt-3 dark:border-[#2d2d2a]">
                   <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                     {previewPicks.map((pick) => (
                       <OwnerAvatar
@@ -340,7 +340,7 @@ export default function CollectionsView({
                       />
                     ))}
                   </div>
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-[#4b5563] dark:text-[#9ca3af]">
+                  <span className="shrink-0 font-mono text-xs tabular-nums text-[#4C4C4C] dark:text-[#a3a39e]">
                     {toolCount} {toolCount === 1 ? "tool" : "tools"}
                   </span>
                 </div>

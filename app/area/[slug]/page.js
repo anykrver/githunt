@@ -93,7 +93,7 @@ export default function AreaPage({ params }) {
     <Suspense
       fallback={
         <div aria-busy="true" className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-16">
-          <div className="h-48 animate-pulse rounded-2xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+          <div className="h-48 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
         </div>
       }
     >

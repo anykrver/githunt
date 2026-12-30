@@ -89,13 +89,13 @@ export default function AlternativesSearchBand() {
     <section
       id="search-band"
       aria-labelledby="search-band-title"
-      className="border-t border-[#e5e7eb] pt-16 pb-10 max-sm:pt-12 max-sm:pb-8 dark:border-[#26292e]"
+      className="border-t border-[#E0E0E0] pt-16 pb-10 max-sm:pt-12 max-sm:pb-8 dark:border-[#2d2d2a]"
     >
       <div className="mx-auto w-full max-w-[1160px] px-4">
         <div className="mx-auto max-w-[680px] text-center">
           <h2
             id="search-band-title"
-            className="text-balance text-2xl font-semibold leading-tight tracking-tight text-[#111827] sm:text-4xl dark:text-[#f3f4f6]"
+            className="text-balance text-2xl font-semibold leading-tight tracking-tight text-[#141414] sm:text-4xl dark:text-[#f5f5f4]"
           >
             Find open source alternatives to paid software
           </h2>
@@ -108,10 +108,10 @@ export default function AlternativesSearchBand() {
             <label htmlFor="global-search-band-q" className="sr-only">
               Search open source alternatives
             </label>
-            <div className="relative flex h-14 items-center rounded-xl border border-[#e5e7eb] bg-[#ffffff] transition-colors focus-within:border-[#15803d] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#15803d] sm:h-16 dark:border-[#26292e] dark:bg-[#17191b] dark:focus-within:border-emerald-500 dark:focus-within:outline-emerald-400">
+            <div className="relative flex h-14 items-center rounded-lg border border-[#E0E0E0] bg-[#ffffff] transition-colors focus-within:border-[#15803D] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#15803D] sm:h-16 dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:focus-within:border-[#34d399] dark:focus-within:outline-[#34d399]">
               <SearchIcon
                 size={18}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#4b5563] dark:text-[#9ca3af]"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#4C4C4C] dark:text-[#a3a39e]"
               />
               <input
                 ref={inputRef}
@@ -124,7 +124,7 @@ export default function AlternativesSearchBand() {
                 spellCheck={false}
                 maxLength={120}
                 placeholder="Notion, Slack, Cursor, OpenAI..."
-                className="h-full min-w-0 flex-1 appearance-none bg-transparent pr-14 pl-11 text-base font-medium text-[#111827] outline-none placeholder:font-normal placeholder:text-[#6b7280] [&::-webkit-search-cancel-button]:hidden dark:text-[#f3f4f6] dark:placeholder:text-[#9ca3af]"
+                className="h-full min-w-0 flex-1 appearance-none bg-transparent pr-14 pl-11 text-base font-medium text-[#141414] outline-none placeholder:font-normal placeholder:text-[#7C7C7C] [&::-webkit-search-cancel-button]:hidden dark:text-[#f5f5f4] dark:placeholder:text-[#a3a39e]"
               />
               <Button
                 type="submit"
@@ -168,13 +168,13 @@ export default function AlternativesSearchBand() {
                         tabIndex={dupIdx === 1 ? -1 : undefined}
                         className={buttonClass({ variant: "secondary" })}
                       >
-                        <span className="text-[#4b5563] dark:text-[#9ca3af]">
+                        <span className="text-[#4C4C4C] dark:text-[#a3a39e]">
                           {item.product}
                         </span>
                         <span className="sr-only"> to </span>
                         <ArrowRightIcon
                           size={13}
-                          className="text-[#15803d] dark:text-emerald-400"
+                          className="text-[#15803D] dark:text-[#34d399]"
                         />
                         <OwnerAvatar
                           owner={item.owner}
@@ -183,7 +183,7 @@ export default function AlternativesSearchBand() {
                           decorative
                           className="rounded"
                         />
-                        <span className="text-[#111827] dark:text-[#f3f4f6]">
+                        <span className="text-[#141414] dark:text-[#f5f5f4]">
                           {item.repoName}
                         </span>
                       </Link>
@@ -220,7 +220,7 @@ export default function AlternativesSearchBand() {
               variant="ghost"
               aria-pressed={marqueePaused}
               onClick={() => setMarqueePaused((prev) => !prev)}
-              className="h-8 gap-1.5 px-3 text-xs text-[#4b5563] dark:text-[#9ca3af]"
+              className="h-8 gap-1.5 px-3 text-xs text-[#4C4C4C] dark:text-[#a3a39e]"
             >
               <svg
                 aria-hidden="true"

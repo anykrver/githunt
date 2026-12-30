@@ -91,8 +91,8 @@ export default function AlternativeProductPage({ params }) {
     <Suspense
       fallback={
         <div aria-busy="true" className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6">
-          <div className="mb-4 h-6 w-40 rounded bg-[#e5e7eb] dark:bg-[#26292e]" />
-          <div className="h-64 rounded-xl border border-[#e5e7eb] bg-[#ffffff] dark:border-[#26292e] dark:bg-[#17191b]" />
+          <div className="mb-4 h-6 w-40 rounded bg-[#E0E0E0] dark:bg-[#2d2d2a]" />
+          <div className="h-64 rounded-lg border border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#1a1a19]" />
         </div>
       }
     >

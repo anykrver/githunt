@@ -33,10 +33,10 @@ export default function RelatedRepoCard({
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex min-w-0 items-start gap-2">
-          <h3 className="min-w-0 flex-1 truncate pt-0.5 text-[16px] font-semibold leading-tight tracking-[-0.015em] text-[#111827] dark:text-[#f3f4f6]">
+          <h3 className="min-w-0 flex-1 truncate pt-0.5 text-[16px] font-semibold leading-tight tracking-[-0.015em] text-[#141414] dark:text-[#f5f5f4]">
             <Link
               href={getRepoPath(repo.repo)}
-              className="surface-hit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
+              className="surface-hit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399]"
             >
               {name}
             </Link>
@@ -44,27 +44,27 @@ export default function RelatedRepoCard({
         </div>
 
         <p className="mt-1.5 flex min-w-0 items-center gap-[7px] whitespace-nowrap text-[13px]">
-          <span className="flex-none text-[#4b5563] dark:text-[#9ca3af]">
+          <span className="flex-none text-[#4C4C4C] dark:text-[#a3a39e]">
             {metaLabel}
           </span>
-          <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[#374151] dark:text-[#d1d5db]">
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[#3f3f3b] dark:text-[#CCCCCC]">
             <span className="truncate">{metaValue}</span>
           </span>
         </p>
 
-        <p className="mt-2 line-clamp-2 text-[14px] leading-normal text-[#4b5563] dark:text-[#9ca3af]">
+        <p className="mt-2 line-clamp-2 text-[14px] leading-normal text-[#4C4C4C] dark:text-[#a3a39e]">
           {repo.line || repo.description}
         </p>
 
         <ul
           aria-label="Project facts"
-          className="card-facts mt-auto min-w-0 pt-3.5 font-mono text-[12px] leading-none text-[#6b7280] dark:text-[#9ca3af]"
+          className="card-facts mt-auto min-w-0 pt-3.5 font-mono text-[12px] leading-none text-[#7C7C7C] dark:text-[#a3a39e]"
         >
           <li className="min-w-0" data-fact="stars">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[12px] font-normal tabular-nums text-[#6b7280] dark:text-[#9ca3af]">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[12px] font-normal tabular-nums text-[#7C7C7C] dark:text-[#a3a39e]">
               <StarIcon
                 size={14}
-                className="flex-none translate-y-[0.1px] text-[#6b7280] dark:text-[#9ca3af]"
+                className="flex-none translate-y-[0.1px] text-[#7C7C7C] dark:text-[#a3a39e]"
               />
               <span>
                 {formatNumber(repo.stars)}
@@ -77,7 +77,7 @@ export default function RelatedRepoCard({
               <>
                 <ScaleIcon
                   size={14}
-                  className="size-3.5 flex-none text-[#6b7280] dark:text-[#9ca3af]"
+                  className="size-3.5 flex-none text-[#7C7C7C] dark:text-[#a3a39e]"
                 />
                 <span className="truncate" title={repo.license}>
                   <span aria-hidden="true">{repo.license}</span>

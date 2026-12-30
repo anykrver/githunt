@@ -36,7 +36,7 @@ export default function RepoRow({ repo }) {
   ).slice(0, 4);
 
   return (
-    <article className="group relative px-4 py-3.5 transition-colors hover:bg-[#f9fafb] focus-within:bg-[#f9fafb] dark:hover:bg-[#1f2226]/50 dark:focus-within:bg-[#1f2226]/50">
+    <article className="group relative px-5 py-4 transition-colors hover:bg-[#F3F4FA] focus-within:bg-[#F3F4FA] dark:hover:bg-[#222220]/70 dark:focus-within:bg-[#222220]/70">
       <div className="flex items-start gap-3">
         {/* 40x40 Avatar */}
         <div className="flex shrink-0 items-center pt-0.5">
@@ -53,16 +53,16 @@ export default function RepoRow({ repo }) {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="type-card-title truncate group-hover:text-[#15803d] dark:group-hover:text-emerald-400">
+                <h3 className="type-card-title truncate group-hover:text-[#15803D] dark:group-hover:text-[#34d399]">
                   <Link
                     href={detailPath}
-                    className="surface-hit inline-flex min-h-6 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400"
+                    className="surface-hit inline-flex min-h-6 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399]"
                   >
                     {name}
                   </Link>
                 </h3>
                 {isNew && (
-                  <span className="shrink-0 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300">
+                  <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300">
                     new
                   </span>
                 )}
@@ -75,7 +75,7 @@ export default function RepoRow({ repo }) {
             {/* Right Controls */}
             <div className="relative z-10 flex shrink-0 items-center gap-1.5">
               {settings.showPicksCount && repo.picks > 1 && (
-                <span className="rounded-md bg-[#eef7f1] px-2 py-0.5 font-mono text-[11px] font-medium text-[#15803d] tabular-nums dark:bg-[#18281f] dark:text-emerald-400">
+                <span className="rounded-full bg-[#eef7f1] px-2.5 py-0.5 text-[11px] font-medium text-[#15803D] tabular-nums dark:bg-[#18281f] dark:text-[#34d399]">
                   picked {repo.picks}×
                 </span>
               )}
@@ -95,7 +95,7 @@ export default function RepoRow({ repo }) {
 
           {/* Bottom Metadata Line */}
           <div className="type-meta mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="inline-flex items-center gap-1 font-medium text-[#111827] dark:text-[#f3f4f6]">
+            <span className="inline-flex items-center gap-1 font-medium text-[#141414] dark:text-[#f5f5f4]">
               <StarIcon size={12} filled className="text-[#ca8a04]" />
               <span>{formatNumber(repo.stars)}</span>
               <span className="sr-only"> stars</span>
@@ -114,7 +114,7 @@ export default function RepoRow({ repo }) {
 
             {settings.showStarsGained &&
               (starsToday > 0 || repo.starsThisWeek > 0) && (
-                <span className="inline-flex items-center gap-1 font-medium text-[#15803d] dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 font-medium text-[#15803D] dark:text-[#34d399]">
                   <TrendUpIcon size={12} />
                   <span>
                     {starsToday > 0 && repo.starsThisWeek > 0
@@ -143,7 +143,7 @@ export default function RepoRow({ repo }) {
                   key={topic}
                   type="button"
                   onClick={() => setSearchQuery(topic)}
-                  className="type-meta-sm inline-flex min-h-6 items-center rounded-md border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 py-0.5 font-medium text-[#4b5563] transition-colors hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+                  className="type-meta-sm inline-flex min-h-6 items-center rounded-full border border-[#E0E0E0] bg-[#F3F4FA] px-2.5 py-0.5 font-medium text-[#4C4C4C] transition-colors hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
                 >
                   {topic}
                 </button>

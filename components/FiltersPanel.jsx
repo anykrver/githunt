@@ -5,7 +5,7 @@ import { useRepos } from "@/components/RepoProvider";
 import { formatSlugTitle } from "@/lib/repos";
 
 const SELECT_CLASS =
-  "mt-1 h-9 w-full rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] px-2.5 text-xs text-[#111827] transition-colors focus:border-[#15803d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:border-[#26292e] dark:bg-[#0f1112] dark:text-[#f3f4f6] dark:focus:border-emerald-500 dark:focus-visible:outline-emerald-400";
+  "mt-1 h-9 w-full rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] px-2.5 text-xs text-[#141414] transition-colors focus:border-[#15803D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:border-[#2d2d2a] dark:bg-[#121211] dark:text-[#f5f5f4] dark:focus:border-[#34d399] dark:focus-visible:outline-[#34d399]";
 
 function FilterSelect({
   id,
@@ -21,7 +21,7 @@ function FilterSelect({
     <div className={className || undefined}>
       <label
         htmlFor={id}
-        className="block text-[11px] font-medium text-[#6b7280] dark:text-[#9ca3af]"
+        className="block text-[11px] font-medium text-[#7C7C7C] dark:text-[#a3a39e]"
       >
         {label}
       </label>
@@ -128,10 +128,10 @@ export default function FiltersPanel() {
     <section
       id="repository-filters-panel"
       aria-label="Repository filters"
-      className="mb-4 rounded-2xl border border-[#e5e7eb] bg-[#ffffff] p-4 dark:border-[#26292e] dark:bg-[#17191b]"
+      className="mb-4 rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-4 dark:border-[#2d2d2a] dark:bg-[#1a1a19]"
     >
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-xs font-semibold text-[#111827] dark:text-[#f3f4f6]">
+        <span className="text-xs font-semibold text-[#141414] dark:text-[#f5f5f4]">
           Filter repositories
         </span>
         {activeFilterCount > 0 && (

@@ -7,6 +7,7 @@ import GithuntLogo from "@/components/GithuntLogo";
 import {
   ArrowRightIcon,
   BookmarkIcon,
+  BookIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
@@ -50,7 +51,7 @@ function getShortcutClientSnapshot() {
 }
 
 const FOCUS_RING =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:focus-visible:outline-emerald-400";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:focus-visible:outline-[#34d399]";
 
 const THEME_OPTIONS = [
   { value: "light", label: "Light", Icon: SunIcon },
@@ -213,7 +214,12 @@ export default function Navbar() {
   const isTrendingActive = pathname === "/trending";
   const isCollectionsActive = pathname === "/collections";
   const isResourcesActive =
-    pathname === "/how" || pathname === "/sitemap" || pathname === "/privacy";
+    pathname === "/how" ||
+    pathname === "/blog" ||
+    pathname.startsWith("/blog/") ||
+    pathname === "/advertise" ||
+    pathname === "/sitemap" ||
+    pathname === "/privacy";
 
   const browseLinks = [
     {
@@ -284,6 +290,22 @@ export default function Navbar() {
       active: pathname === "/how",
     },
     {
+      type: "link",
+      href: "/blog",
+      label: "Blog",
+      description: "Guides and open-source comparisons",
+      Icon: BookIcon,
+      active: pathname === "/blog" || pathname.startsWith("/blog/"),
+    },
+    {
+      type: "link",
+      href: "/advertise",
+      label: "Advertise",
+      description: "Sponsor placements on Githunt",
+      Icon: TrendUpIcon,
+      active: pathname === "/advertise",
+    },
+    {
       type: "action",
       label: "Newsletter",
       description: "Weekly open-source digest",
@@ -324,28 +346,28 @@ export default function Navbar() {
   const navLinkClass = (active) =>
     `group inline-flex items-center gap-2 rounded-md p-0.5 -m-0.5 text-sm transition-colors ${FOCUS_RING} ${
       active
-        ? "font-medium text-[#111827] dark:text-[#f3f4f6]"
-        : "text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+        ? "font-medium text-[#141414] dark:text-[#f5f5f4]"
+        : "text-[#7C7C7C] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4]"
     }`;
 
   const navTriggerClass = (isOpen, isActive) =>
     `group inline-flex items-center gap-1 select-none rounded-md py-1 text-sm transition-colors cursor-pointer ${FOCUS_RING} ${
       isOpen || isActive
-        ? "font-medium text-[#111827] dark:text-[#f3f4f6]"
-        : "text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+        ? "font-medium text-[#141414] dark:text-[#f5f5f4]"
+        : "text-[#7C7C7C] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4]"
     }`;
 
   const actionButtonClass =
-    `inline-flex items-center justify-center rounded-md border border-[#e5e7eb] bg-[#ffffff] px-2.5 py-1.5 text-[0.8125rem]/tight font-medium text-[#374151] transition duration-100 ease-out hover:border-[#d1d5db] hover:bg-[#f9fafb] hover:text-[#111827] cursor-pointer whitespace-nowrap dark:border-[#26292e] dark:bg-[#17191b] dark:text-[#d1d5db] dark:hover:border-[#374151] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6] ${FOCUS_RING}`;
+    `inline-flex h-9 items-center justify-center rounded-md border border-[#E0E0E0] bg-[#ffffff] px-3 text-[0.8125rem]/tight font-medium text-[#4C4C4C] transition-colors duration-150 hover:border-[#CCCCCC] hover:bg-[#F3F4FA] hover:text-[#141414] cursor-pointer whitespace-nowrap dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:text-[#d4d4d0] dark:hover:border-[#3f3f3b] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4] ${FOCUS_RING}`;
 
   const iconButtonClass =
-    `inline-flex items-center justify-center rounded-md border border-transparent p-1.5 text-[#4b5563] transition duration-100 ease-out hover:bg-[#f3f4f6] hover:text-[#111827] cursor-pointer dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6] ${FOCUS_RING}`;
+    `inline-flex items-center justify-center rounded-md border border-transparent p-1.5 text-[#4C4C4C] transition-colors duration-150 hover:bg-[#F3F4FA] hover:text-[#141414] cursor-pointer dark:text-[#a3a39e] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4] ${FOCUS_RING}`;
 
   return (
     <>
       <header
         ref={headerRef}
-        className="sticky top-0 z-40 h-14 border-b border-[#e5e7eb]/80 bg-[#ffffff]/90 backdrop-blur-md dark:border-[#26292e]/80 dark:bg-[#0f1112]/90"
+        className="sticky top-0 z-40 h-14 border-b border-[#E0E0E0] bg-[#ffffff] dark:border-[#2d2d2a] dark:bg-[#121211]"
       >
         <div className="relative mx-auto flex h-full w-full max-w-[1160px] items-center gap-4 px-4 sm:px-6 md:gap-6 lg:gap-8 lg:px-8">
           {/* Left: Mobile Menu Toggle + Logo */}
@@ -356,7 +378,7 @@ export default function Navbar() {
               aria-label="Toggle menu"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
-              className={`-m-1 inline-flex items-center justify-center rounded-md p-1.5 text-[#111827] transition-colors hover:bg-[#f3f4f6] dark:text-[#f3f4f6] dark:hover:bg-[#1f2226] lg:hidden ${FOCUS_RING}`}
+              className={`-m-1 inline-flex items-center justify-center rounded-md p-1.5 text-[#141414] transition-colors hover:bg-[#f5f5f4] dark:text-[#f5f5f4] dark:hover:bg-[#222220] lg:hidden ${FOCUS_RING}`}
             >
               {mobileMenuOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
             </button>
@@ -414,7 +436,7 @@ export default function Navbar() {
                   <div
                     role="menu"
                     aria-label="Collections menu"
-                    className="absolute left-0 top-full z-40 mt-2.5 w-[300px] overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg shadow-black/5 dark:border-[#26292e] dark:bg-[#17191b] dark:shadow-black/40"
+                    className="absolute left-0 top-full z-40 mt-2.5 w-[300px] overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-1.5 shadow-sm shadow-black/5 dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:shadow-black/40"
                   >
                     {collectionItems.map((item) => {
                       const { Icon } = item;
@@ -424,21 +446,21 @@ export default function Navbar() {
                           role="menuitem"
                           href={item.href}
                           onClick={closeDropdown}
-                          className={`group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#f4f5f6] dark:hover:bg-[#1f2226] ${FOCUS_RING}`}
+                          className={`group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#F3F4FA] dark:hover:bg-[#222220] ${FOCUS_RING}`}
                         >
-                          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#e5e7eb] bg-[#f9fafb] text-[#4b5563] transition-colors group-hover:text-[#111827] dark:border-[#26292e] dark:bg-[#121416] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]">
+                          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#E0E0E0] bg-[#FFFFFF] text-[#4C4C4C] transition-colors group-hover:text-[#141414] dark:border-[#2d2d2a] dark:bg-[#121416] dark:text-[#a3a39e] dark:group-hover:text-[#f5f5f4]">
                             <Icon size={15} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-[#111827] dark:text-[#f3f4f6]">
+                            <span className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-[#141414] dark:text-[#f5f5f4]">
                               <span className="truncate">{item.label}</span>
                               {item.badge && (
-                                <span className="inline-flex items-center rounded-sm bg-[#eef7f1] px-1 py-px text-[0.625rem] font-medium text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
+                                <span className="inline-flex items-center rounded-full bg-[#eef7f1] px-1.5 py-px text-[0.625rem] font-medium text-[#15803D] dark:bg-[#18281f] dark:text-[#34d399]">
                                   {item.badge}
                                 </span>
                               )}
                             </span>
-                            <span className="block truncate text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                            <span className="block truncate text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
                               {item.description}
                             </span>
                           </span>
@@ -474,20 +496,20 @@ export default function Navbar() {
                   <div
                     role="menu"
                     aria-label="Resources menu"
-                    className="absolute left-0 top-full z-40 mt-2.5 w-[280px] overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1.5 shadow-lg shadow-black/5 dark:border-[#26292e] dark:bg-[#17191b] dark:shadow-black/40"
+                    className="absolute left-0 top-full z-40 mt-2.5 w-[280px] overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-1.5 shadow-sm shadow-black/5 dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:shadow-black/40"
                   >
                     {resourceItems.map((item) => {
                       const { Icon } = item;
                       const inner = (
                         <>
-                          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#e5e7eb] bg-[#f9fafb] text-[#4b5563] transition-colors group-hover:text-[#111827] dark:border-[#26292e] dark:bg-[#121416] dark:text-[#9ca3af] dark:group-hover:text-[#f3f4f6]">
+                          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#E0E0E0] bg-[#FFFFFF] text-[#4C4C4C] transition-colors group-hover:text-[#141414] dark:border-[#2d2d2a] dark:bg-[#121416] dark:text-[#a3a39e] dark:group-hover:text-[#f5f5f4]">
                             <Icon size={15} />
                           </span>
                           <span className="min-w-0 flex-1 text-left">
-                            <span className="block truncate text-[0.8125rem] font-medium text-[#111827] dark:text-[#f3f4f6]">
+                            <span className="block truncate text-[0.8125rem] font-medium text-[#141414] dark:text-[#f5f5f4]">
                               {item.label}
                             </span>
-                            <span className="block truncate text-xs text-[#6b7280] dark:text-[#9ca3af]">
+                            <span className="block truncate text-xs text-[#7C7C7C] dark:text-[#a3a39e]">
                               {item.description}
                             </span>
                           </span>
@@ -501,7 +523,7 @@ export default function Navbar() {
                             type="button"
                             role="menuitem"
                             onClick={item.onClick}
-                            className={`group flex w-full cursor-pointer items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#f4f5f6] dark:hover:bg-[#1f2226] ${FOCUS_RING}`}
+                            className={`group flex w-full cursor-pointer items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#F3F4FA] dark:hover:bg-[#222220] ${FOCUS_RING}`}
                           >
                             {inner}
                           </button>
@@ -514,7 +536,7 @@ export default function Navbar() {
                           role="menuitem"
                           href={item.href}
                           onClick={closeDropdown}
-                          className={`group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#f4f5f6] dark:hover:bg-[#1f2226] ${FOCUS_RING}`}
+                          className={`group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#F3F4FA] dark:hover:bg-[#222220] ${FOCUS_RING}`}
                         >
                           {inner}
                         </Link>
@@ -570,7 +592,7 @@ export default function Navbar() {
                 <div
                   role="menu"
                   aria-label="Theme"
-                  className="absolute right-0 top-full z-40 mt-2.5 w-36 overflow-hidden rounded-xl border border-[#e5e7eb] bg-[#ffffff] p-1 shadow-lg shadow-black/5 dark:border-[#26292e] dark:bg-[#17191b] dark:shadow-black/40"
+                  className="absolute right-0 top-full z-40 mt-2.5 w-36 overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#ffffff] p-1 shadow-sm shadow-black/5 dark:border-[#2d2d2a] dark:bg-[#1a1a19] dark:shadow-black/40"
                 >
                   {THEME_OPTIONS.map(({ value, label, Icon }) => {
                     const active = theme === value;
@@ -586,8 +608,8 @@ export default function Navbar() {
                         }}
                         className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[0.8125rem] transition-colors ${FOCUS_RING} ${
                           active
-                            ? "bg-[#f4f5f6] font-medium text-[#111827] dark:bg-[#1f2226] dark:text-[#f3f4f6]"
-                            : "text-[#4b5563] hover:bg-[#f4f5f6] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:bg-[#1f2226] dark:hover:text-[#f3f4f6]"
+                            ? "bg-[#F3F4FA] font-medium text-[#141414] dark:bg-[#222220] dark:text-[#f5f5f4]"
+                            : "text-[#4C4C4C] hover:bg-[#F3F4FA] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:bg-[#222220] dark:hover:text-[#f5f5f4]"
                         }`}
                       >
                         <span className="inline-flex items-center gap-2">
@@ -597,7 +619,7 @@ export default function Navbar() {
                         {active && (
                           <CheckIcon
                             size={13}
-                            className="text-[#15803d] dark:text-emerald-400"
+                            className="text-[#15803D] dark:text-[#34d399]"
                           />
                         )}
                       </button>
@@ -637,7 +659,7 @@ export default function Navbar() {
         id="mobile-nav-drawer"
         aria-label="Mobile navigation"
         inert={!mobileMenuOpen}
-        className={`fixed inset-x-0 top-14 bottom-0 z-30 overflow-y-auto overscroll-contain bg-[#ffffff]/95 backdrop-blur-lg transition-opacity duration-200 dark:bg-[#0f1112]/95 lg:hidden ${
+        className={`fixed inset-x-0 top-14 bottom-0 z-30 overflow-y-auto overscroll-contain bg-[#ffffff]/95 backdrop-blur-lg transition-opacity duration-200 dark:bg-[#121211]/95 lg:hidden ${
           mobileMenuOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
@@ -647,7 +669,7 @@ export default function Navbar() {
             <div className="flex flex-col gap-7 py-6">
               {/* Browse */}
               <div className="flex flex-col gap-1.5">
-                <p className="px-2 text-[0.6875rem] font-medium uppercase tracking-wider text-[#6b7280]/70 dark:text-[#9ca3af]/60">
+                <p className="px-2 text-[0.6875rem] font-medium uppercase tracking-wider text-[#7C7C7C]/70 dark:text-[#a3a39e]/60">
                   Browse
                 </p>
                 <div className="grid gap-0.5 sm:grid-cols-2">
@@ -656,10 +678,10 @@ export default function Navbar() {
                       key={href}
                       href={href}
                       onClick={closeMobileMenu}
-                      className={`group flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-[#f4f5f6] active:bg-[#f4f5f6] dark:hover:bg-[#1f2226] dark:active:bg-[#1f2226] ${FOCUS_RING} ${
+                      className={`group flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-[#F3F4FA] active:bg-[#F3F4FA] dark:hover:bg-[#222220] dark:active:bg-[#222220] ${FOCUS_RING} ${
                         active
-                          ? "text-[#111827] dark:text-[#f3f4f6]"
-                          : "text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                          ? "text-[#141414] dark:text-[#f5f5f4]"
+                          : "text-[#7C7C7C] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4]"
                       }`}
                     >
                       <Icon size={16} className="shrink-0 opacity-75" />
@@ -668,7 +690,7 @@ export default function Navbar() {
                       </span>
                       <ChevronRightIcon
                         size={16}
-                        className="shrink-0 text-[#6b7280]/40 dark:text-[#9ca3af]/40"
+                        className="shrink-0 text-[#7C7C7C]/40 dark:text-[#a3a39e]/40"
                       />
                     </Link>
                   ))}
@@ -677,7 +699,7 @@ export default function Navbar() {
 
               {/* Collections */}
               <div className="flex flex-col gap-1.5">
-                <p className="px-2 text-[0.6875rem] font-medium uppercase tracking-wider text-[#6b7280]/70 dark:text-[#9ca3af]/60">
+                <p className="px-2 text-[0.6875rem] font-medium uppercase tracking-wider text-[#7C7C7C]/70 dark:text-[#a3a39e]/60">
                   Collections
                 </p>
                 <div className="grid gap-0.5 sm:grid-cols-2">
@@ -686,10 +708,10 @@ export default function Navbar() {
                       key={href}
                       href={href}
                       onClick={closeMobileMenu}
-                      className={`group flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-[#f4f5f6] active:bg-[#f4f5f6] dark:hover:bg-[#1f2226] dark:active:bg-[#1f2226] ${FOCUS_RING} ${
+                      className={`group flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-[#F3F4FA] active:bg-[#F3F4FA] dark:hover:bg-[#222220] dark:active:bg-[#222220] ${FOCUS_RING} ${
                         active
-                          ? "text-[#111827] dark:text-[#f3f4f6]"
-                          : "text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                          ? "text-[#141414] dark:text-[#f5f5f4]"
+                          : "text-[#7C7C7C] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4]"
                       }`}
                     >
                       <Icon size={16} className="shrink-0 opacity-75" />
@@ -697,13 +719,13 @@ export default function Navbar() {
                         {label}
                       </span>
                       {badge && (
-                        <span className="inline-flex items-center rounded-sm bg-[#eef7f1] px-1 py-px text-[0.625rem] font-medium text-[#15803d] dark:bg-[#18281f] dark:text-emerald-400">
+                        <span className="inline-flex items-center rounded-full bg-[#eef7f1] px-1.5 py-px text-[0.625rem] font-medium text-[#15803D] dark:bg-[#18281f] dark:text-[#34d399]">
                           {badge}
                         </span>
                       )}
                       <ChevronRightIcon
                         size={16}
-                        className="shrink-0 text-[#6b7280]/40 dark:text-[#9ca3af]/40"
+                        className="shrink-0 text-[#7C7C7C]/40 dark:text-[#a3a39e]/40"
                       />
                     </Link>
                   ))}
@@ -712,16 +734,16 @@ export default function Navbar() {
 
               {/* Resources */}
               <div className="flex flex-col gap-1.5">
-                <p className="px-2 text-[0.6875rem] font-medium uppercase tracking-wider text-[#6b7280]/70 dark:text-[#9ca3af]/60">
+                <p className="px-2 text-[0.6875rem] font-medium uppercase tracking-wider text-[#7C7C7C]/70 dark:text-[#a3a39e]/60">
                   Resources
                 </p>
                 <div className="grid gap-0.5 sm:grid-cols-2">
                   {resourceItems.map((item) => {
                     const { Icon } = item;
-                    const rowClass = `group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#f4f5f6] active:bg-[#f4f5f6] dark:hover:bg-[#1f2226] dark:active:bg-[#1f2226] ${FOCUS_RING} ${
+                    const rowClass = `group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-[#F3F4FA] active:bg-[#F3F4FA] dark:hover:bg-[#222220] dark:active:bg-[#222220] ${FOCUS_RING} ${
                       item.active
-                        ? "text-[#111827] dark:text-[#f3f4f6]"
-                        : "text-[#6b7280] hover:text-[#111827] dark:text-[#9ca3af] dark:hover:text-[#f3f4f6]"
+                        ? "text-[#141414] dark:text-[#f5f5f4]"
+                        : "text-[#7C7C7C] hover:text-[#141414] dark:text-[#a3a39e] dark:hover:text-[#f5f5f4]"
                     }`;
 
                     if (item.type === "action") {
@@ -738,7 +760,7 @@ export default function Navbar() {
                           </span>
                           <ChevronRightIcon
                             size={16}
-                            className="shrink-0 text-[#6b7280]/40 dark:text-[#9ca3af]/40"
+                            className="shrink-0 text-[#7C7C7C]/40 dark:text-[#a3a39e]/40"
                           />
                         </button>
                       );
@@ -757,7 +779,7 @@ export default function Navbar() {
                         </span>
                         <ChevronRightIcon
                           size={16}
-                          className="shrink-0 text-[#6b7280]/40 dark:text-[#9ca3af]/40"
+                          className="shrink-0 text-[#7C7C7C]/40 dark:text-[#a3a39e]/40"
                         />
                       </Link>
                     );
@@ -772,7 +794,7 @@ export default function Navbar() {
                   closeMobileMenu();
                   setSubmitRepoOpen(true);
                 }}
-                className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#111827] px-3.5 py-2.5 text-sm font-medium text-[#ffffff] transition-opacity hover:opacity-90 dark:bg-[#f3f4f6] dark:text-[#0f1112] ${FOCUS_RING}`}
+                className={`inline-flex h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#15803D] px-4 text-sm font-medium text-white transition-colors hover:bg-[#166534] dark:bg-[#34d399] dark:text-[#09120c] dark:hover:bg-[#6ee7b7] ${FOCUS_RING}`}
               >
                 <PlusIcon size={16} className="shrink-0 opacity-80" />
                 <span className="flex-1 text-left">Submit</span>

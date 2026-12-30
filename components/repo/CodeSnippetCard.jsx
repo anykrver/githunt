@@ -22,10 +22,10 @@ export default function CodeSnippetCard({
 
   return (
     <div
-      className={`overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#f4f5f6] dark:border-[#26292e] dark:bg-[#0f1112] ${className}`}
+      className={`overflow-hidden rounded-lg border border-[#E0E0E0] bg-[#F3F4FA] dark:border-[#2d2d2a] dark:bg-[#121211] ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-1.5 dark:border-[#26292e]">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4b5563] dark:text-[#9ca3af]">
+      <div className="flex items-center justify-between border-b border-[#E0E0E0] px-4 py-1.5 dark:border-[#2d2d2a]">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4C4C4C] dark:text-[#a3a39e]">
           {language}
         </span>
         <div className="flex items-center gap-2">
@@ -47,7 +47,7 @@ export default function CodeSnippetCard({
         <pre
           tabIndex={0}
           aria-label={`${label} (${language}), scrollable`}
-          className="min-w-0 overflow-x-auto rounded font-mono text-[13px] leading-6 text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] dark:text-[#f3f4f6] dark:focus-visible:outline-emerald-400"
+          className="min-w-0 overflow-x-auto rounded font-mono text-[13px] leading-6 text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] dark:text-[#f5f5f4] dark:focus-visible:outline-[#34d399]"
         >
           <code>{code}</code>
         </pre>
