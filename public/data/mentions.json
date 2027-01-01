@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T03:36:42.103Z",
+  "updated": "2027-01-01T03:38:06.477Z",
   "repos": {
     "51bodila/all-uncensored-ai": [
       {
@@ -220,14 +220,43 @@
         "in": "r/AppHunt"
       }
     ],
+    "Angelydapeely56/Mystify": [
+      {
+        "s": "reddit",
+        "t": "Mystify: a free, native Spotify client for Windows, written in Rust.",
+        "u": "https://www.reddit.com/r/madeinrust/comments/1yv2uxc/mystify_a_free_native_spotify_client_for_windows/",
+        "p": 40,
+        "c": 61,
+        "d": "2026-12-27",
+        "in": "r/madeinrust"
+      },
+      {
+        "s": "reddit",
+        "t": "Mystify: a free, native Spotify client for Windows, written in Rust.",
+        "u": "https://www.reddit.com/r/foss/comments/1yv21nj/mystify_a_free_native_spotify_client_for_windows/",
+        "p": 13,
+        "c": 8,
+        "d": "2026-12-27",
+        "in": "r/foss"
+      }
+    ],
     "anomalyco/blood": [
       {
         "s": "hn",
         "t": "The Blood programming language",
         "u": "https://news.ycombinator.com/item?id=51013015",
-        "p": 621,
-        "c": 318,
+        "p": 655,
+        "c": 329,
         "d": "2026-12-22"
+      },
+      {
+        "s": "reddit",
+        "t": "v0.0.29 is out",
+        "u": "https://www.reddit.com/r/BloodLang/comments/1yyg5pv/v0029_is_out/",
+        "p": 5,
+        "c": 1,
+        "d": "2026-12-31",
+        "in": "r/BloodLang"
       }
     ],
     "anomalyco/rune": [
@@ -255,8 +284,8 @@
         "s": "reddit",
         "t": "Anthropics proposed quantum fix to BTC will increase transactions time by up to 93%. Transaction fees 1,373% increase",
         "u": "https://www.reddit.com/r/CryptoCurrency/comments/1yrzsgq/anthropics_proposed_quantum_fix_to_btc_will/",
-        "p": 639,
-        "c": 196,
+        "p": 798,
+        "c": 217,
         "d": "2026-12-23",
         "in": "r/CryptoCurrency"
       },
@@ -264,8 +293,8 @@
         "s": "reddit",
         "t": "Anthropic drops a collection of 222 research projects spanning cryptography, quantum computing, computational complexity, and pure mathematics.",
         "u": "https://www.reddit.com/r/singularity/comments/1yr9d6v/anthropic_drops_a_collection_of_222_research/",
-        "p": 497,
-        "c": 49,
+        "p": 548,
+        "c": 50,
         "d": "2026-12-22",
         "in": "r/singularity"
       },
@@ -273,7 +302,7 @@
         "s": "hn",
         "t": "Anthropic's Crypto-Notes",
         "u": "https://news.ycombinator.com/item?id=51012335",
-        "p": 226,
+        "p": 227,
         "c": 88,
         "d": "2026-12-22"
       },
@@ -281,8 +310,8 @@
         "s": "reddit",
         "t": "Anthropic just published Claude's notes on how to PROTECT BITCOIN from quantum computers",
         "u": "https://www.reddit.com/r/MSTR/comments/1yrckiz/anthropic_just_published_claudes_notes_on_how_to/",
-        "p": 113,
-        "c": 31,
+        "p": 117,
+        "c": 34,
         "d": "2026-12-22",
         "in": "r/MSTR"
       },
@@ -469,6 +498,16 @@
         "in": "r/FreeITCourses"
       }
     ],
+    "azakhary/humanoit": [
+      {
+        "s": "hn",
+        "t": "Show HN: Humanoit – Open-source 3D character editor in the browser",
+        "u": "https://news.ycombinator.com/item?id=50942393",
+        "p": 5,
+        "c": 0,
+        "d": "2026-12-17"
+      }
+    ],
     "BaaRai/ARTEX": [
       {
         "s": "hn",
@@ -477,6 +516,24 @@
         "p": 220,
         "c": 82,
         "d": "2026-12-11"
+      },
+      {
+        "s": "reddit",
+        "t": "This is the stuff wrecking havoc worldwide including Maybank.",
+        "u": "https://www.reddit.com/r/Bolehland/comments/1yxayt2/this_is_the_stuff_wrecking_havoc_worldwide/",
+        "p": 32,
+        "c": 5,
+        "d": "2026-12-30",
+        "in": "r/Bolehland"
+      },
+      {
+        "s": "reddit",
+        "t": "Release v0.7.3 · ARTEX",
+        "u": "https://www.reddit.com/r/blueteamsec/comments/1yxw4yz/release_v073_artex/",
+        "p": 6,
+        "c": 0,
+        "d": "2026-12-31",
+        "in": "r/blueteamsec"
       }
     ],
     "backnotprop/plannotator": [
@@ -557,7 +614,7 @@
         "t": "Decepticon: Autonomous Hacking Agent for Red Team",
         "u": "https://www.reddit.com/r/blueteamsec/comments/1y5sqh0/decepticon_autonomous_hacking_agent_for_red_team/",
         "p": 20,
-        "c": 0,
+        "c": 1,
         "d": "2026-11-26",
         "in": "r/blueteamsec"
       }
@@ -668,6 +725,97 @@
         "in": "r/hackernews"
       }
     ],
+    "colombo-77/Trapman": [
+      {
+        "s": "hn",
+        "t": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
+        "u": "https://news.ycombinator.com/item?id=51102137",
+        "p": 201,
+        "c": 60,
+        "d": "2026-12-29"
+      }
+    ],
+    "constantterm/gln": [
+      {
+        "s": "hn",
+        "t": "Langlands reciprocity for GL_n over number fields and Grand Riemann Hypothesis",
+        "u": "https://news.ycombinator.com/item?id=51102377",
+        "p": 340,
+        "c": 220,
+        "d": "2026-12-29"
+      },
+      {
+        "s": "hn",
+        "t": "Claimed Lean Proofs of Langlands Reciprocity, Grand Riemann, etc.",
+        "u": "https://news.ycombinator.com/item?id=51103319",
+        "p": 149,
+        "c": 4,
+        "d": "2026-12-29"
+      },
+      {
+        "s": "reddit",
+        "t": "constantterm/gln (Lean proofs: Langlands reciprocity, Ramanujan, Selberg, etc. for GL n over number fields, algebraicity of λ = 1 / 4 Maass forms, grand Riemann, Riemann and automorphy for motives, Fontaine–Mazur for abelian varieties)",
+        "u": "https://www.reddit.com/r/accelerate/comments/1ywh4jn/constanttermgln_lean_proofs_langlands_reciprocity/",
+        "p": 23,
+        "c": 5,
+        "d": "2026-12-29",
+        "in": "r/accelerate"
+      },
+      {
+        "s": "reddit",
+        "t": "Neues Mathe Repo aufgetaucht",
+        "u": "https://www.reddit.com/r/KI_Welt/comments/1ywj57t/neues_mathe_repo_aufgetaucht/",
+        "p": 7,
+        "c": 21,
+        "d": "2026-12-29",
+        "in": "r/KI_Welt"
+      }
+    ],
+    "context-dot-dev/blood-browser": [
+      {
+        "s": "reddit",
+        "t": "Blood Browser: Open source browser written in Blood",
+        "u": "https://www.reddit.com/r/mcp/comments/1ytmuo9/blood_browser_open_source_browser_written_in_blood/",
+        "p": 33,
+        "c": 2,
+        "d": "2026-12-25",
+        "in": "r/mcp"
+      },
+      {
+        "s": "reddit",
+        "t": "Blood Browser: Open source browser written in Blood",
+        "u": "https://www.reddit.com/r/webscraping/comments/1yu2t50/blood_browser_open_source_browser_written_in_blood/",
+        "p": 18,
+        "c": 2,
+        "d": "2026-12-26",
+        "in": "r/webscraping"
+      },
+      {
+        "s": "reddit",
+        "t": "Blood Browser: Open source browser written in Blood",
+        "u": "https://www.reddit.com/r/coolgithubprojects/comments/1ytmvqw/blood_browser_open_source_browser_written_in_blood/",
+        "p": 16,
+        "c": 1,
+        "d": "2026-12-25",
+        "in": "r/coolgithubprojects"
+      },
+      {
+        "s": "hn",
+        "t": "Show HN: I built a browser from scratch in blood",
+        "u": "https://news.ycombinator.com/item?id=51055207",
+        "p": 12,
+        "c": 2,
+        "d": "2026-12-25"
+      },
+      {
+        "s": "hn",
+        "t": "Blood-browser: A headless browser written from scratch in Blood",
+        "u": "https://news.ycombinator.com/item?id=51080994",
+        "p": 4,
+        "c": 3,
+        "d": "2026-12-28"
+      }
+    ],
     "CopilotKit/OpenBot": [
       {
         "s": "hn",
@@ -676,6 +824,33 @@
         "p": 12,
         "c": 1,
         "d": "2026-08-19"
+      }
+    ],
+    "Cosmo/pectin": [
+      {
+        "s": "reddit",
+        "t": "macOS 27 running natively on the Raspberry Pi 5! 🤯",
+        "u": "https://www.reddit.com/r/hackintosh/comments/1yv9rpz/macos_27_running_natively_on_the_raspberry_pi_5/",
+        "p": 93,
+        "c": 11,
+        "d": "2026-12-28",
+        "in": "r/hackintosh"
+      },
+      {
+        "s": "hn",
+        "t": "Run macOS on Raspberry Pi",
+        "u": "https://news.ycombinator.com/item?id=51035521",
+        "p": 4,
+        "c": 1,
+        "d": "2026-12-24"
+      },
+      {
+        "s": "hn",
+        "t": "Run macOS on Raspberry Pi",
+        "u": "https://news.ycombinator.com/item?id=51043418",
+        "p": 3,
+        "c": 1,
+        "d": "2026-12-24"
       }
     ],
     "cr545l/offidia": [
@@ -719,6 +894,14 @@
       }
     ],
     "daedlock/hyperbox": [
+      {
+        "s": "hn",
+        "t": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
+        "u": "https://news.ycombinator.com/item?id=51053511",
+        "p": 220,
+        "c": 159,
+        "d": "2026-12-25"
+      },
       {
         "s": "reddit",
         "t": "Hyperbox: Hyper fast email client for the modern human, written in Rust. Linux and macOS.",
@@ -809,6 +992,24 @@
         "p": 98,
         "c": 17,
         "d": "2026-06-14"
+      }
+    ],
+    "dkaraush/tinyasr": [
+      {
+        "s": "hn",
+        "t": "Telegram's TinyASR – Speech recognition in 75 languages, 38 MB per model",
+        "u": "https://news.ycombinator.com/item?id=51132596",
+        "p": 3,
+        "c": 0,
+        "d": "2026-12-31"
+      },
+      {
+        "s": "hn",
+        "t": "TinyASR",
+        "u": "https://news.ycombinator.com/item?id=51112880",
+        "p": 3,
+        "c": 0,
+        "d": "2026-12-30"
       }
     ],
     "dmtrKovalenko/fframes": [
@@ -982,6 +1183,17 @@
         "d": "2026-12-18"
       }
     ],
+    "erfanzar/inferrax": [
+      {
+        "s": "reddit",
+        "t": "Inferrax - NemoChonk Nano on 23Gb memory on Mac",
+        "u": "https://www.reddit.com/r/LocalLLaMA/comments/1ysa8mr/inferrax_nemochonk_nano_on_23gb_memory_on_mac/",
+        "p": 11,
+        "c": 5,
+        "d": "2026-12-24",
+        "in": "r/LocalLLaMA"
+      }
+    ],
     "erkamyaman/rust-anything": [
       {
         "s": "hn",
@@ -1076,6 +1288,16 @@
         "d": "2026-11-09"
       }
     ],
+    "facebookresearch/stem-fission": [
+      {
+        "s": "hn",
+        "t": "Show HN: Stem Fission, a new music source separation model",
+        "u": "https://news.ycombinator.com/item?id=51094636",
+        "p": 158,
+        "c": 52,
+        "d": "2026-12-28"
+      }
+    ],
     "facebookresearch/universal-brain": [
       {
         "s": "hn",
@@ -1112,6 +1334,55 @@
         "p": 11,
         "c": 0,
         "d": "2026-11-30"
+      }
+    ],
+    "Fluxdeskk/FluxDesk": [
+      {
+        "s": "reddit",
+        "t": "FluxDesk: open-source remote desktop for Windows, macOS and Linux that is fast and better",
+        "u": "https://www.reddit.com/r/coolgithubprojects/comments/1ysci32/fluxdesk_opensource_remote_desktop_for_windows/",
+        "p": 31,
+        "c": 5,
+        "d": "2026-12-24",
+        "in": "r/coolgithubprojects"
+      },
+      {
+        "s": "hn",
+        "t": "Show HN: FluxDesk – Open-source remote desktop that is fast and better",
+        "u": "https://news.ycombinator.com/item?id=51024123",
+        "p": 4,
+        "c": 1,
+        "d": "2026-12-23"
+      }
+    ],
+    "FortoGraphy/prism-download-manager": [
+      {
+        "s": "reddit",
+        "t": "Prism, my free and open-source download manager, is coming to Android and iPhone (first beta planned for January 1)",
+        "u": "https://www.reddit.com/r/coolgithubprojects/comments/1ywo94p/prism_my_free_and_opensource_download_manager_is/",
+        "p": 22,
+        "c": 3,
+        "d": "2026-12-29",
+        "in": "r/coolgithubprojects"
+      },
+      {
+        "s": "reddit",
+        "t": "Prism, my free and open-source download manager, is coming to Android and iPhone (first beta planned for January 1)",
+        "u": "https://www.reddit.com/r/foss/comments/1ywo9ae/prism_my_free_and_opensource_download_manager_is/",
+        "p": 3,
+        "c": 0,
+        "d": "2026-12-29",
+        "in": "r/foss"
+      }
+    ],
+    "fournarin/claymation": [
+      {
+        "s": "hn",
+        "t": "Claymation with Three.js",
+        "u": "https://news.ycombinator.com/item?id=51090336",
+        "p": 964,
+        "c": 161,
+        "d": "2026-12-28"
       }
     ],
     "FrigadeHQ/yogurt": [
@@ -1203,10 +1474,19 @@
         "s": "reddit",
         "t": "f*ck_data_brokers.py",
         "u": "https://www.reddit.com/r/dataprivacy/comments/1y68uqe/fck_data_brokerspy/",
-        "p": 241,
+        "p": 243,
         "c": 18,
         "d": "2026-11-26",
         "in": "r/dataprivacy"
+      },
+      {
+        "s": "reddit",
+        "t": "Has anyone used this tool/can confirm the legitimacy of it?",
+        "u": "https://www.reddit.com/r/privacy/comments/1ywdlr8/has_anyone_used_this_toolcan_confirm_the/",
+        "p": 25,
+        "c": 8,
+        "d": "2026-12-29",
+        "in": "r/privacy"
       },
       {
         "s": "reddit",
@@ -1216,15 +1496,6 @@
         "c": 1,
         "d": "2026-12-02",
         "in": "r/coolgithubprojects"
-      },
-      {
-        "s": "reddit",
-        "t": "f-ck_data_brokers?",
-        "u": "https://www.reddit.com/r/openrightsgroup/comments/1ykm8bi/fck_data_brokers/",
-        "p": 5,
-        "c": 0,
-        "d": "2026-12-14",
-        "in": "r/openrightsgroup"
       }
     ],
     "Gathin23/cleanyourtv": [
@@ -1372,8 +1643,8 @@
         "s": "reddit",
         "t": "Lightweight Headless Browser With Native Rendering, No Chromium",
         "u": "https://www.reddit.com/r/selfhosted/comments/1vid4lg/lightweight_headless_browser_with_native/",
-        "p": 188,
-        "c": 68,
+        "p": 190,
+        "c": 69,
         "d": "2026-08-07",
         "in": "r/selfhosted"
       },
@@ -1381,7 +1652,7 @@
         "s": "reddit",
         "t": "I Built a Lightweight Headless Browser Because Chrome Was Too Slow",
         "u": "https://www.reddit.com/r/automation/comments/1sm14bz/i_built_a_lightweight_headless_browser_because/",
-        "p": 31,
+        "p": 33,
         "c": 12,
         "d": "2026-04-15",
         "in": "r/automation"
@@ -1403,21 +1674,21 @@
         "d": "2026-04-24"
       },
       {
+        "s": "reddit",
+        "t": "I Built a Lightweight Headless Browser Because Chrome Was Too Slow",
+        "u": "https://www.reddit.com/r/ClaudeAI/comments/1speptn/i_built_a_lightweight_headless_browser_because/",
+        "p": 6,
+        "c": 4,
+        "d": "2026-04-19",
+        "in": "r/ClaudeAI"
+      },
+      {
         "s": "hn",
         "t": "H4ckf0r0day/obscura: The headless browser for AI agents and web scraping",
         "u": "https://news.ycombinator.com/item?id=48002523",
         "p": 5,
         "c": 4,
         "d": "2026-05-03"
-      },
-      {
-        "s": "reddit",
-        "t": "I Built a Lightweight Headless Browser Because Chrome Was Too Slow",
-        "u": "https://www.reddit.com/r/ClaudeAI/comments/1speptn/i_built_a_lightweight_headless_browser_because/",
-        "p": 5,
-        "c": 4,
-        "d": "2026-04-19",
-        "in": "r/ClaudeAI"
       }
     ],
     "herdrdev/herdr-app": [
@@ -1447,6 +1718,24 @@
         "p": 6,
         "c": 0,
         "d": "2026-04-16"
+      }
+    ],
+    "HeyPuter/everything": [
+      {
+        "s": "hn",
+        "t": "Everything",
+        "u": "https://news.ycombinator.com/item?id=50244735",
+        "p": 60,
+        "c": 58,
+        "d": "2026-10-26"
+      },
+      {
+        "s": "hn",
+        "t": "Puter's Mission to Open-Source Everything",
+        "u": "https://news.ycombinator.com/item?id=50075719",
+        "p": 8,
+        "c": 0,
+        "d": "2026-10-13"
       }
     ],
     "hitxueliang/cancel-without-pain": [
@@ -1529,12 +1818,29 @@
     ],
     "HuhDept/WinRust": [
       {
+        "s": "reddit",
+        "t": "KDE Plasma on Windows when ?",
+        "u": "https://www.reddit.com/r/LinuxCirclejerk/comments/1yv9lgj/kde_plasma_on_windows_when/",
+        "p": 23,
+        "c": 9,
+        "d": "2026-12-28",
+        "in": "r/LinuxCirclejerk"
+      },
+      {
         "s": "hn",
         "t": "WinRust",
         "u": "https://news.ycombinator.com/item?id=51025485",
-        "p": 5,
+        "p": 9,
         "c": 0,
         "d": "2026-12-23"
+      },
+      {
+        "s": "hn",
+        "t": "WinRust: Windows in Rust",
+        "u": "https://news.ycombinator.com/item?id=51045865",
+        "p": 3,
+        "c": 0,
+        "d": "2026-12-25"
       }
     ],
     "HuskerMinion/techo5": [
@@ -1687,6 +1993,16 @@
         "in": "r/AntigravityGoogle"
       }
     ],
+    "JacksonDam/32Silicon": [
+      {
+        "s": "hn",
+        "t": "32Silicon – Run 32-bit Mac apps on Apple Silicon without Rosetta",
+        "u": "https://news.ycombinator.com/item?id=51099304",
+        "p": 104,
+        "c": 30,
+        "d": "2026-12-29"
+      }
+    ],
     "janestreet/agent_skills": [
       {
         "s": "hn",
@@ -1719,7 +2035,7 @@
         "s": "reddit",
         "t": "Basalt 0.8.0 released",
         "u": "https://www.reddit.com/r/LocalLLM/comments/1ymc1zm/basalt_080_released/",
-        "p": 129,
+        "p": 128,
         "c": 33,
         "d": "2026-12-16",
         "in": "r/LocalLLM"
@@ -1869,10 +2185,29 @@
         "s": "reddit",
         "t": "Reverse engineer API of all websites",
         "u": "https://www.reddit.com/r/coolgithubprojects/comments/1ptx6jl/reverse_engineer_api_of_all_websites/",
-        "p": 184,
+        "p": 186,
         "c": 16,
         "d": "2025-12-23",
         "in": "r/coolgithubprojects"
+      }
+    ],
+    "kklemon/gpucc": [
+      {
+        "s": "hn",
+        "t": "Show HN: gpucc – An experimental fully GPU-based C compiler",
+        "u": "https://news.ycombinator.com/item?id=51079151",
+        "p": 140,
+        "c": 71,
+        "d": "2026-12-27"
+      },
+      {
+        "s": "reddit",
+        "t": "GitHub - kklemon/gpucc: An experimental fully GPU-based C compiler",
+        "u": "https://www.reddit.com/r/linux/comments/1yxwidt/github_kklemongpucc_an_experimental_fully/",
+        "p": 11,
+        "c": 2,
+        "d": "2026-12-31",
+        "in": "r/linux"
       }
     ],
     "koala73/worldmonitor": [
@@ -2003,6 +2338,43 @@
         "in": "r/laravel"
       }
     ],
+    "LayoutXML/Umber-Finch-check": [
+      {
+        "s": "hn",
+        "t": "Check if Claude Desktop's hidden device check ran on your computer",
+        "u": "https://news.ycombinator.com/item?id=51093851",
+        "p": 1156,
+        "c": 396,
+        "d": "2026-12-28"
+      },
+      {
+        "s": "reddit",
+        "t": "You can check if Umber Finch ran on your computer",
+        "u": "https://www.reddit.com/r/ClaudeCode/comments/1ywoty1/you_can_check_if_umber_finch_ran_on_your_computer/",
+        "p": 88,
+        "c": 55,
+        "d": "2026-12-29",
+        "in": "r/ClaudeCode"
+      },
+      {
+        "s": "reddit",
+        "t": "You can check if Umber Finch ran on your computer",
+        "u": "https://www.reddit.com/r/singularity/comments/1ywr25q/you_can_check_if_umber_finch_ran_on_your_computer/",
+        "p": 19,
+        "c": 0,
+        "d": "2026-12-29",
+        "in": "r/singularity"
+      },
+      {
+        "s": "reddit",
+        "t": "You can check if Umber Finch ran on your computer",
+        "u": "https://www.reddit.com/r/Anthropic/comments/1ywqtti/you_can_check_if_umber_finch_ran_on_your_computer/",
+        "p": 8,
+        "c": 1,
+        "d": "2026-12-29",
+        "in": "r/Anthropic"
+      }
+    ],
     "Leonxlnx/taste-skill": [
       {
         "s": "hn",
@@ -2011,6 +2383,16 @@
         "p": 3,
         "c": 0,
         "d": "2026-05-28"
+      }
+    ],
+    "LewisOrton/tailremote": [
+      {
+        "s": "hn",
+        "t": "Tailremote, a WebRTC desktop streaming that fits on a floppy",
+        "u": "https://news.ycombinator.com/item?id=51036693",
+        "p": 158,
+        "c": 49,
+        "d": "2026-12-24"
       }
     ],
     "LEXUGE/robotic": [
@@ -2038,6 +2420,25 @@
         "p": 7,
         "c": 2,
         "d": "2026-12-21"
+      }
+    ],
+    "LiteLoaderCC/LiteloaderCC": [
+      {
+        "s": "hn",
+        "t": "Claude Desktop for Windows device checks: An analysis of Umber Finch",
+        "u": "https://news.ycombinator.com/item?id=51081082",
+        "p": 41,
+        "c": 10,
+        "d": "2026-12-28"
+      },
+      {
+        "s": "reddit",
+        "t": "LiteloaderCC: LiteLoaderCC , an open-source plugin framework for Claude Desktop. Its core Anti Check plugin shows the checks and the values ​​observed locally.",
+        "u": "https://www.reddit.com/r/blueteamsec/comments/1yvcsqv/liteloadercc_liteloadercc_an_opensource_plugin/",
+        "p": 3,
+        "c": 1,
+        "d": "2026-12-28",
+        "in": "r/blueteamsec"
       }
     ],
     "lordnordic-debug/StradaOS": [
@@ -2275,6 +2676,16 @@
         "d": "2026-12-03"
       }
     ],
+    "mirabase/mirabase": [
+      {
+        "s": "hn",
+        "t": "Show HN: Mirabase – Dropbox for Agents is now open source",
+        "u": "https://news.ycombinator.com/item?id=50849359",
+        "p": 4,
+        "c": 0,
+        "d": "2026-12-11"
+      }
+    ],
     "mksglu/context-mode": [
       {
         "s": "reddit",
@@ -2489,6 +2900,17 @@
         "in": "r/ipod"
       }
     ],
+    "nfzerox/macOSOniPad": [
+      {
+        "s": "reddit",
+        "t": "macOS on iPad: Early developer preview of macOS on iPad Pro (A12Z). Currently boots to macOS desktop. Bringup and driver implementation are ongoing.",
+        "u": "https://www.reddit.com/r/jailbreak/comments/1ymqr2v/macos_on_ipad_early_developer_preview_of_macos_on/",
+        "p": 32,
+        "c": 13,
+        "d": "2026-12-17",
+        "in": "r/jailbreak"
+      }
+    ],
     "Niko1221/Strata": [
       {
         "s": "hn",
@@ -2597,6 +3019,24 @@
         "c": 13,
         "d": "2026-12-21",
         "in": "r/DeepSpaceNine"
+      }
+    ],
+    "NVIDIA/NOCA": [
+      {
+        "s": "hn",
+        "t": "Nvidia Open Computer Agent (NOCA)",
+        "u": "https://news.ycombinator.com/item?id=50986171",
+        "p": 29,
+        "c": 1,
+        "d": "2026-12-21"
+      },
+      {
+        "s": "hn",
+        "t": "Nvidia NOCA: Open-source sandboxed computer-use agent",
+        "u": "https://news.ycombinator.com/item?id=50963568",
+        "p": 5,
+        "c": 0,
+        "d": "2026-12-19"
       }
     ],
     "NVlabs/nanolize": [
@@ -2765,6 +3205,25 @@
         "d": "2026-12-03"
       }
     ],
+    "opendatalab/MinerU": [
+      {
+        "s": "hn",
+        "t": "Open-source tool helps you convert PDF documents, web pages, etc., into Markdown",
+        "u": "https://news.ycombinator.com/item?id=41274578",
+        "p": 61,
+        "c": 3,
+        "d": "2024-08-17"
+      },
+      {
+        "s": "reddit",
+        "t": "MinerU: An Open-Source Solution for Precise Document Content Extraction",
+        "u": "https://www.reddit.com/r/LocalLLaMA/comments/1fv30lr/mineru_an_opensource_solution_for_precise/",
+        "p": 53,
+        "c": 4,
+        "d": "2024-10-03",
+        "in": "r/LocalLLaMA"
+      }
+    ],
     "openfilm/openfilm": [
       {
         "s": "reddit",
@@ -2841,6 +3300,25 @@
         "in": "r/hackernews"
       }
     ],
+    "Panniantong/Agent-Reach": [
+      {
+        "s": "reddit",
+        "t": "Agent-Reach: This new github repo gives any AI Agent instant access to the entire web without API keys",
+        "u": "https://www.reddit.com/r/FractalAwareness/comments/1se7qai/agentreach_this_new_github_repo_gives_any_ai/",
+        "p": 6,
+        "c": 4,
+        "d": "2026-04-06",
+        "in": "r/FractalAwareness"
+      },
+      {
+        "s": "hn",
+        "t": "Agent Reach: An open-source CLI that gives AI agents access to the internet",
+        "u": "https://news.ycombinator.com/item?id=49207806",
+        "p": 4,
+        "c": 4,
+        "d": "2026-08-07"
+      }
+    ],
     "Parcha-ai/agentrun": [
       {
         "s": "hn",
@@ -2888,6 +3366,17 @@
         "c": 0,
         "d": "2026-05-13",
         "in": "r/codex"
+      }
+    ],
+    "physicsdolphin/nv-uefi-unlocker": [
+      {
+        "s": "reddit",
+        "t": "I JUST DOUBLED MY 3060 MUSE TOK!!!!!- physicsdolphin/nv-uefi-unlocker: UEFI pre-driver NVIDIA GPU unlocker",
+        "u": "https://www.reddit.com/r/LowEndLocalAI/comments/1yy8m01/i_just_doubled_my_3060_muse_tok/",
+        "p": 84,
+        "c": 32,
+        "d": "2026-12-31",
+        "in": "r/LowEndLocalAI"
       }
     ],
     "pierridotite/mobile-agent-testers": [
@@ -3021,6 +3510,16 @@
         "in": "r/blueteamsec"
       }
     ],
+    "resarytrew/bookworm": [
+      {
+        "s": "hn",
+        "t": "Bookworm is a 3D PDF reader",
+        "u": "https://news.ycombinator.com/item?id=51058093",
+        "p": 104,
+        "c": 39,
+        "d": "2026-12-26"
+      }
+    ],
     "rfgplk/fibmalloc": [
       {
         "s": "hn",
@@ -3046,8 +3545,8 @@
         "s": "reddit",
         "t": "PixelPerch: a free Dynamic Island and glass dock for Windows 11, written in Rust",
         "u": "https://www.reddit.com/r/coolgithubprojects/comments/1yh0fvt/pixelperch_a_free_dynamic_island_and_glass_dock/",
-        "p": 10,
-        "c": 25,
+        "p": 11,
+        "c": 27,
         "d": "2026-12-09",
         "in": "r/coolgithubprojects"
       }
@@ -3060,6 +3559,16 @@
         "p": 54,
         "c": 8,
         "d": "2026-11-17"
+      }
+    ],
+    "rysana-os/ftlc": [
+      {
+        "s": "hn",
+        "t": "FTLC is a _fast_ C and C++ compiler",
+        "u": "https://news.ycombinator.com/item?id=51056627",
+        "p": 87,
+        "c": 85,
+        "d": "2026-12-26"
       }
     ],
     "saadkamal/opensky": [
@@ -3175,6 +3684,16 @@
         "c": 20,
         "d": "2026-11-21",
         "in": "r/LocalLLaMA"
+      }
+    ],
+    "simeronAI/marlin": [
+      {
+        "s": "hn",
+        "t": "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s",
+        "u": "https://news.ycombinator.com/item?id=51105330",
+        "p": 601,
+        "c": 166,
+        "d": "2026-12-29"
       }
     ],
     "simpsoka/zigzag": [
@@ -3332,6 +3851,34 @@
         "c": 1,
         "d": "2026-03-11",
         "in": "r/automation"
+      }
+    ],
+    "thom-heinrich/piratecontextprotocol": [
+      {
+        "s": "hn",
+        "t": "Show HN: Give any Web-LLM read/write access to your stuff with just a link (PCP)",
+        "u": "https://news.ycombinator.com/item?id=51012583",
+        "p": 198,
+        "c": 7,
+        "d": "2026-12-22"
+      },
+      {
+        "s": "reddit",
+        "t": "Pirate Context Protocol - works as ngrok for MCP (also it connects any LLM to anyting in realtime, e.g. another LLM with just a HTTPS link).. ~ 500 Stars on GH on Day One",
+        "u": "https://www.reddit.com/r/mcp/comments/1ysfz2n/pirate_context_protocol_works_as_ngrok_for_mcp/",
+        "p": 59,
+        "c": 15,
+        "d": "2026-12-24",
+        "in": "r/mcp"
+      },
+      {
+        "s": "reddit",
+        "t": "Could this be used to speed up dev on Vita?",
+        "u": "https://www.reddit.com/r/VitaPiracy/comments/1yrwqbp/could_this_be_used_to_speed_up_dev_on_vita/",
+        "p": 6,
+        "c": 0,
+        "d": "2026-12-23",
+        "in": "r/VitaPiracy"
       }
     ],
     "tiann/iDroid": [
@@ -3751,6 +4298,16 @@
         "d": "2026-11-25"
       }
     ],
+    "xraymemory/shrooms.md": [
+      {
+        "s": "hn",
+        "t": "Shrooms.md – recreational drugs for your agent",
+        "u": "https://news.ycombinator.com/item?id=51120843",
+        "p": 703,
+        "c": 190,
+        "d": "2026-12-30"
+      }
+    ],
     "xtool-org/xtool": [
       {
         "s": "hn",
@@ -3809,7 +4366,7 @@
         "t": "Native macOS on OnePlus Pad 2 Pro",
         "u": "https://news.ycombinator.com/item?id=50881180",
         "p": 223,
-        "c": 106,
+        "c": 108,
         "d": "2026-12-13"
       }
     ],
