@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T03:38:06.477Z",
+  "updated": "2027-01-02T10:37:30.742Z",
   "repos": {
     "51bodila/all-uncensored-ai": [
       {
@@ -225,8 +225,8 @@
         "s": "reddit",
         "t": "Mystify: a free, native Spotify client for Windows, written in Rust.",
         "u": "https://www.reddit.com/r/madeinrust/comments/1yv2uxc/mystify_a_free_native_spotify_client_for_windows/",
-        "p": 40,
-        "c": 61,
+        "p": 56,
+        "c": 70,
         "d": "2026-12-27",
         "in": "r/madeinrust"
       },
@@ -245,15 +245,24 @@
         "s": "hn",
         "t": "The Blood programming language",
         "u": "https://news.ycombinator.com/item?id=51013015",
-        "p": 655,
-        "c": 329,
+        "p": 659,
+        "c": 330,
         "d": "2026-12-22"
+      },
+      {
+        "s": "reddit",
+        "t": "v0.0.30 is out",
+        "u": "https://www.reddit.com/r/BloodLang/comments/1yyrgpe/v0030_is_out/",
+        "p": 10,
+        "c": 0,
+        "d": "2027-01-01",
+        "in": "r/BloodLang"
       },
       {
         "s": "reddit",
         "t": "v0.0.29 is out",
         "u": "https://www.reddit.com/r/BloodLang/comments/1yyg5pv/v0029_is_out/",
-        "p": 5,
+        "p": 9,
         "c": 1,
         "d": "2026-12-31",
         "in": "r/BloodLang"
@@ -521,8 +530,8 @@
         "s": "reddit",
         "t": "This is the stuff wrecking havoc worldwide including Maybank.",
         "u": "https://www.reddit.com/r/Bolehland/comments/1yxayt2/this_is_the_stuff_wrecking_havoc_worldwide/",
-        "p": 32,
-        "c": 5,
+        "p": 75,
+        "c": 10,
         "d": "2026-12-30",
         "in": "r/Bolehland"
       },
@@ -530,7 +539,7 @@
         "s": "reddit",
         "t": "Release v0.7.3 · ARTEX",
         "u": "https://www.reddit.com/r/blueteamsec/comments/1yxw4yz/release_v073_artex/",
-        "p": 6,
+        "p": 10,
         "c": 0,
         "d": "2026-12-31",
         "in": "r/blueteamsec"
@@ -730,9 +739,18 @@
         "s": "hn",
         "t": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
         "u": "https://news.ycombinator.com/item?id=51102137",
-        "p": 201,
-        "c": 60,
+        "p": 207,
+        "c": 63,
         "d": "2026-12-29"
+      },
+      {
+        "s": "reddit",
+        "t": "Trapman - Endless honeypot maze for AI attack agents like: ARTEX, Decepticon, Strix, PentAGI, RedAmon",
+        "u": "https://www.reddit.com/r/pwnhub/comments/1yz5hd7/trapman_endless_honeypot_maze_for_ai_attack/",
+        "p": 14,
+        "c": 1,
+        "d": "2027-01-01",
+        "in": "r/pwnhub"
       }
     ],
     "constantterm/gln": [
@@ -740,7 +758,7 @@
         "s": "hn",
         "t": "Langlands reciprocity for GL_n over number fields and Grand Riemann Hypothesis",
         "u": "https://news.ycombinator.com/item?id=51102377",
-        "p": 340,
+        "p": 341,
         "c": 220,
         "d": "2026-12-29"
       },
@@ -765,7 +783,7 @@
         "s": "reddit",
         "t": "Neues Mathe Repo aufgetaucht",
         "u": "https://www.reddit.com/r/KI_Welt/comments/1ywj57t/neues_mathe_repo_aufgetaucht/",
-        "p": 7,
+        "p": 10,
         "c": 21,
         "d": "2026-12-29",
         "in": "r/KI_Welt"
@@ -785,7 +803,7 @@
         "s": "reddit",
         "t": "Blood Browser: Open source browser written in Blood",
         "u": "https://www.reddit.com/r/webscraping/comments/1yu2t50/blood_browser_open_source_browser_written_in_blood/",
-        "p": 18,
+        "p": 19,
         "c": 2,
         "d": "2026-12-26",
         "in": "r/webscraping"
@@ -831,7 +849,7 @@
         "s": "reddit",
         "t": "macOS 27 running natively on the Raspberry Pi 5! 🤯",
         "u": "https://www.reddit.com/r/hackintosh/comments/1yv9rpz/macos_27_running_natively_on_the_raspberry_pi_5/",
-        "p": 93,
+        "p": 95,
         "c": 11,
         "d": "2026-12-28",
         "in": "r/hackintosh"
@@ -898,7 +916,7 @@
         "s": "hn",
         "t": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
         "u": "https://news.ycombinator.com/item?id=51053511",
-        "p": 220,
+        "p": 221,
         "c": 159,
         "d": "2026-12-25"
       },
@@ -1293,7 +1311,7 @@
         "s": "hn",
         "t": "Show HN: Stem Fission, a new music source separation model",
         "u": "https://news.ycombinator.com/item?id=51094636",
-        "p": 158,
+        "p": 159,
         "c": 52,
         "d": "2026-12-28"
       }
@@ -1360,8 +1378,8 @@
         "s": "reddit",
         "t": "Prism, my free and open-source download manager, is coming to Android and iPhone (first beta planned for January 1)",
         "u": "https://www.reddit.com/r/coolgithubprojects/comments/1ywo94p/prism_my_free_and_opensource_download_manager_is/",
-        "p": 22,
-        "c": 3,
+        "p": 27,
+        "c": 4,
         "d": "2026-12-29",
         "in": "r/coolgithubprojects"
       },
@@ -1380,7 +1398,7 @@
         "s": "hn",
         "t": "Claymation with Three.js",
         "u": "https://news.ycombinator.com/item?id=51090336",
-        "p": 964,
+        "p": 966,
         "c": 161,
         "d": "2026-12-28"
       }
@@ -1821,7 +1839,7 @@
         "s": "reddit",
         "t": "KDE Plasma on Windows when ?",
         "u": "https://www.reddit.com/r/LinuxCirclejerk/comments/1yv9lgj/kde_plasma_on_windows_when/",
-        "p": 23,
+        "p": 25,
         "c": 9,
         "d": "2026-12-28",
         "in": "r/LinuxCirclejerk"
@@ -2035,7 +2053,7 @@
         "s": "reddit",
         "t": "Basalt 0.8.0 released",
         "u": "https://www.reddit.com/r/LocalLLM/comments/1ymc1zm/basalt_080_released/",
-        "p": 128,
+        "p": 129,
         "c": 33,
         "d": "2026-12-16",
         "in": "r/LocalLLM"
@@ -2185,7 +2203,7 @@
         "s": "reddit",
         "t": "Reverse engineer API of all websites",
         "u": "https://www.reddit.com/r/coolgithubprojects/comments/1ptx6jl/reverse_engineer_api_of_all_websites/",
-        "p": 186,
+        "p": 187,
         "c": 16,
         "d": "2025-12-23",
         "in": "r/coolgithubprojects"
@@ -2196,15 +2214,15 @@
         "s": "hn",
         "t": "Show HN: gpucc – An experimental fully GPU-based C compiler",
         "u": "https://news.ycombinator.com/item?id=51079151",
-        "p": 140,
-        "c": 71,
+        "p": 143,
+        "c": 72,
         "d": "2026-12-27"
       },
       {
         "s": "reddit",
         "t": "GitHub - kklemon/gpucc: An experimental fully GPU-based C compiler",
         "u": "https://www.reddit.com/r/linux/comments/1yxwidt/github_kklemongpucc_an_experimental_fully/",
-        "p": 11,
+        "p": 18,
         "c": 2,
         "d": "2026-12-31",
         "in": "r/linux"
@@ -2343,7 +2361,7 @@
         "s": "hn",
         "t": "Check if Claude Desktop's hidden device check ran on your computer",
         "u": "https://news.ycombinator.com/item?id=51093851",
-        "p": 1156,
+        "p": 1160,
         "c": 396,
         "d": "2026-12-28"
       },
@@ -2351,8 +2369,8 @@
         "s": "reddit",
         "t": "You can check if Umber Finch ran on your computer",
         "u": "https://www.reddit.com/r/ClaudeCode/comments/1ywoty1/you_can_check_if_umber_finch_ran_on_your_computer/",
-        "p": 88,
-        "c": 55,
+        "p": 91,
+        "c": 56,
         "d": "2026-12-29",
         "in": "r/ClaudeCode"
       },
@@ -2390,7 +2408,7 @@
         "s": "hn",
         "t": "Tailremote, a WebRTC desktop streaming that fits on a floppy",
         "u": "https://news.ycombinator.com/item?id=51036693",
-        "p": 158,
+        "p": 159,
         "c": 49,
         "d": "2026-12-24"
       }
@@ -2427,7 +2445,7 @@
         "s": "hn",
         "t": "Claude Desktop for Windows device checks: An analysis of Umber Finch",
         "u": "https://news.ycombinator.com/item?id=51081082",
-        "p": 41,
+        "p": 42,
         "c": 10,
         "d": "2026-12-28"
       },
@@ -2461,6 +2479,26 @@
         "c": 3,
         "d": "2026-12-04",
         "in": "r/opensource"
+      }
+    ],
+    "lusor-ai/phone-cli": [
+      {
+        "s": "reddit",
+        "t": "my experience wiring a real iphone + android into claude code without wrapping adb in bash",
+        "u": "https://www.reddit.com/r/MCPservers/comments/1yy3xta/my_experience_wiring_a_real_iphone_android_into/",
+        "p": 15,
+        "c": 1,
+        "d": "2026-12-31",
+        "in": "r/MCPservers"
+      },
+      {
+        "s": "reddit",
+        "t": "Tested phone-cli on a real iPhone + Android",
+        "u": "https://www.reddit.com/r/CLI/comments/1yxaedx/tested_phonecli_on_a_real_iphone_android/",
+        "p": 10,
+        "c": 1,
+        "d": "2026-12-30",
+        "in": "r/CLI"
       }
     ],
     "lymvista/DeskDive": [
@@ -3373,8 +3411,8 @@
         "s": "reddit",
         "t": "I JUST DOUBLED MY 3060 MUSE TOK!!!!!- physicsdolphin/nv-uefi-unlocker: UEFI pre-driver NVIDIA GPU unlocker",
         "u": "https://www.reddit.com/r/LowEndLocalAI/comments/1yy8m01/i_just_doubled_my_3060_muse_tok/",
-        "p": 84,
-        "c": 32,
+        "p": 150,
+        "c": 35,
         "d": "2026-12-31",
         "in": "r/LowEndLocalAI"
       }
@@ -3545,8 +3583,8 @@
         "s": "reddit",
         "t": "PixelPerch: a free Dynamic Island and glass dock for Windows 11, written in Rust",
         "u": "https://www.reddit.com/r/coolgithubprojects/comments/1yh0fvt/pixelperch_a_free_dynamic_island_and_glass_dock/",
-        "p": 11,
-        "c": 27,
+        "p": 12,
+        "c": 29,
         "d": "2026-12-09",
         "in": "r/coolgithubprojects"
       }
@@ -3691,8 +3729,8 @@
         "s": "hn",
         "t": "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s",
         "u": "https://news.ycombinator.com/item?id=51105330",
-        "p": 601,
-        "c": 166,
+        "p": 604,
+        "c": 169,
         "d": "2026-12-29"
       }
     ],
@@ -3764,6 +3802,16 @@
         "p": 4,
         "c": 0,
         "d": "2026-11-12"
+      }
+    ],
+    "sunmodza/picgrep": [
+      {
+        "s": "hn",
+        "t": "Show HN: Picgrep – ripgrep for images: cat{2} on sofa -dog, OCR, CLIP",
+        "u": "https://news.ycombinator.com/item?id=51129845",
+        "p": 227,
+        "c": 43,
+        "d": "2026-12-31"
       }
     ],
     "superdesigndev/treg": [
@@ -4303,8 +4351,8 @@
         "s": "hn",
         "t": "Shrooms.md – recreational drugs for your agent",
         "u": "https://news.ycombinator.com/item?id=51120843",
-        "p": 703,
-        "c": 190,
+        "p": 714,
+        "c": 191,
         "d": "2026-12-30"
       }
     ],
@@ -4406,6 +4454,16 @@
         "p": 391,
         "c": 146,
         "d": "2026-11-23"
+      }
+    ],
+    "Zefan-Cai/LastKV": [
+      {
+        "s": "hn",
+        "t": "Unified PyTorch+Triton lib for 1-layer shared KV cache inference and training",
+        "u": "https://news.ycombinator.com/item?id=51130214",
+        "p": 11,
+        "c": 0,
+        "d": "2026-12-31"
       }
     ],
     "zzet/gortex": [
